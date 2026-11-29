@@ -5,31 +5,37 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>النافذة</title>
 <style>
-  /* النافذة — THE WINDOW. One face, one unbroken shot, and a window that shrinks.
-     - The window is the biggest thing in every place and gets smaller with every age; he stands under it
-     - Each place gives way to the next differently: through the window, a tear, a whip, his eyes, a falling card, a clock hand
-     - The clock and the sky in the window run faster and faster
+  /* النافذة — THE WINDOW. A 9:16 torn-paper stop-motion journey through one life.
+     - He is born under a big window. It follows him out of the house and hangs in the sky ahead of him
+     - He walks to school, to university, drives, wastes nights; it gets smaller and he never looks up
+     - He sees his reflection, old. He runs after it; every time he gains on it, it pulls away, and he ages on the run
+     - Layers move at their own speed (parallax), everything is placed at 12 fps and boils like hand-placed paper
      - ?capture is used by tools/record.js, ?clean hides the controls. Space = play/pause, R = restart */
   @font-face { font-family: "Reem Kufi"; font-weight: 700; src: url("img/ReemKufi-Bold.woff2") format("woff2"); }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { width: 100%; height: 100%; background: #0b0a09; overflow: hidden; }
-  #stage { position: absolute; left: 50%; top: 50%; width: 1080px; height: 1920px; overflow: hidden; background: #0a0c12; direction: ltr; }
-  #scenes, #scenes div, #scenes img, .fx { position: absolute; left: 0; top: 0; }
-  #scenes { width: 1080px; height: 1920px; }
-  .layer { width: 1080px; height: 1920px; transform-origin: 540px 960px; isolation: isolate; }
-  .wall { width: 1080px; height: 1920px; }
-  .cut { filter: drop-shadow(0 14px 16px #000a); }
+  #stage { position: absolute; left: 50%; top: 50%; width: 1080px; height: 1920px; overflow: hidden; background: #e9dcc4; direction: ltr; }
+  #stage div, #stage img { position: absolute; left: 0; top: 0; }
+  .full { width: 1080px; height: 1920px; }
+  .cut { filter: drop-shadow(0 12px 12px #0007); }
+  .soft { filter: drop-shadow(0 8px 8px #0005); }
+  #sky { background-color: #eadcc2;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='400'><filter id='f'><feTurbulence type='fractalNoise' baseFrequency='.012 .05' numOctaves='4' seed='4'/><feColorMatrix values='0 0 0 0 .35  0 0 0 0 .25  0 0 0 0 .15  0 0 0 .28 0'/></filter><rect width='100%' height='100%' filter='url(%23f)'/></svg>"); }
+  #skyDark { background: #141c30; opacity: 0; mix-blend-mode: multiply; }
   .fx { inset: 0; width: 100%; height: 100%; pointer-events: none; }
-  #grade { mix-blend-mode: soft-light; } #lights { mix-blend-mode: screen; } #glow { mix-blend-mode: screen; }
-  #vig { background: radial-gradient(ellipse at 50% 48%, #0000 45%, #000a 100%); }
-  #grain { inset: -60px; width: auto; height: auto; opacity: .2; mix-blend-mode: overlay;
+  #grade { mix-blend-mode: soft-light; }
+  #vig { background: radial-gradient(ellipse at 50% 45%, #0000 45%, #000a 100%); }
+  #grain { inset: -60px !important; width: auto !important; height: auto !important; opacity: .22; mix-blend-mode: overlay;
     background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
+  #flash { background: #fff7e6; opacity: 0; }
   #black { background: #000; }
-  .hand { background: #2a1b14; border-radius: 4px; transform-origin: 50% 100%; }
-  #cap { position: absolute; left: 0; right: 0; top: 70px; display: flex; justify-content: center; }
-  .strip { direction: rtl; display: flex; gap: .26em; padding: .12em .5em .3em; font: 700 72px/1.35 "Reem Kufi", sans-serif;
+  .hand { background: #2a1b14; border-radius: 3px; transform-origin: 50% 100%; }
+  .bit { width: 16px; height: 12px; background: #f4ecdc; box-shadow: 0 3px 4px #0006; }
+  #cap { position: absolute; left: 0; right: 0; top: 70px; display: flex; justify-content: center; width: 1080px; }
+  .strip { position: relative !important; direction: rtl; display: flex; gap: .26em; padding: .12em .5em .3em; font: 700 70px/1.35 "Reem Kufi", sans-serif;
     color: #161e30; background: #f4ecdc; filter: drop-shadow(0 10px 8px #0009);
     clip-path: polygon(1% 6%, 12% 2%, 27% 5%, 44% 1%, 61% 4%, 80% 0, 99% 5%, 100% 52%, 98% 95%, 83% 100%, 64% 96%, 45% 100%, 26% 95%, 9% 99%, 0 93%, 2% 48%); }
+  .strip span { position: relative; }
   .strip span.red { color: #b23e2a; }
   #ui { position: fixed; left: 0; right: 0; bottom: 8px; display: flex; gap: 10px; justify-content: center; align-items: center; font: 14px sans-serif; color: #ccc; direction: ltr; }
   #ui input { width: 50vw; }
@@ -37,12 +43,21 @@
 </head>
 <body>
 <div id="stage">
-  <div id="scenes"></div>
-  <div class="fx" id="ripEdge"></div>
-  <div class="fx" id="sweep"></div>
-  <div class="fx" id="lights"></div>
+  <div id="out" class="full"><div id="cam" class="full">
+    <div id="sky" class="full"></div>
+    <div id="skyDark" class="full"></div>
+    <div id="clouds" class="full"></div>
+    <div id="far" class="full"></div>
+    <div id="winOut"></div>
+    <div id="strips" class="full"></div>
+    <div id="mid" class="full"></div>
+    <div id="hero" class="full"></div>
+    <div id="fg" class="full"></div>
+  </div></div>
+  <div id="home" style="width:3408px;height:1902px;transform-origin:0 0"></div>
   <div class="fx" id="grade"></div>
   <div class="fx" id="vig"></div>
+  <div class="fx" id="flash"></div>
   <div class="fx" id="black"></div>
   <div class="fx" id="grain"></div>
   <div id="cap"></div>
@@ -52,77 +67,128 @@
 <script>
 const Q = new URLSearchParams(location.search), CAPTURE = Q.has('capture');
 if (CAPTURE || Q.has('clean')) document.getElementById('ui').style.display = 'none';
-const $ = id => document.getElementById(id), stage = $('stage'), SZ = window.SIZES_DATA, TOTAL = 54;
+const $ = id => document.getElementById(id), stage = $('stage'), SZ = window.SIZES_DATA, TOTAL = 56;
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), lerp = (a, b, u) => a + (b - a) * u;
-const ease = u => u * u * (3 - 2 * u), out3 = u => 1 - Math.pow(1 - u, 3);
+const ease = u => u * u * (3 - 2 * u), out3 = u => 1 - Math.pow(1 - u, 3), in3 = u => u * u * u, lin = u => u;
 const seg = (t, a, b, e = ease) => e(clamp((t - a) / (b - a)));
 function K(t, keys, e = ease) {
   if (t <= keys[0][0]) return keys[0][1];
   for (let i = 1; i < keys.length; i++) if (t < keys[i][0]) return lerp(keys[i - 1][1], keys[i][1], e((t - keys[i - 1][0]) / (keys[i][0] - keys[i - 1][0])));
   return keys[keys.length - 1][1];
 }
-const lin = u => u, rnd = (a, b = 0) => { const x = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return x - Math.floor(x); };
-function el(parent, css, html) { const d = document.createElement('div'); if (css) d.style.cssText = css; if (html) d.innerHTML = html; parent.appendChild(d); return d; }
-function pic(parent, name, w, css = '') { const im = document.createElement('img'); im.src = `img/${name}.webp`; im.className = 'cut'; const s = SZ[name];
-  im.style.cssText = `width:${w}px;height:${w * s[1] / s[0]}px;${css}`; im._w = w; im._h = w * s[1] / s[0]; parent.appendChild(im); return im; }
+const rnd = (a, b = 0) => { const x = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return x - Math.floor(x); };
+function img(parent, name, h, cls = 'cut', css = '') {
+  const s = SZ[name], im = document.createElement('img'); im.src = `img/${name}.webp`; im.className = cls;
+  const w = h * s[0] / s[1]; im.style.cssText = `width:${w}px;height:${h}px;${css}`; im._w = w; im._h = h; im._cx = s[2] * h / s[1];
+  parent.appendChild(im); return im;
+}
+function div(parent, css, cls = '') { const d = document.createElement('div'); d.className = cls; d.style.cssText = css; parent.appendChild(d); return d; }
+// place a cut-out: x = its body centre, y = where it stands (its bottom), with paper boil
+function put(e, x, y, f, seed, rot = 0, sc = 1, extra = '') {
+  const j = (rnd(f, seed) - .5) * 3, k = (rnd(f, seed + 9) - .5) * 3, r = (rnd(f, seed + 17) - .5) * .7;
+  e.style.transform = `translate(${x - e._cx + j}px,${y - e._h + k}px) rotate(${rot + r}deg) scale(${sc})${extra}`;
+  e.style.transformOrigin = `${e._cx}px ${e._h}px`;
+}
 
-// ---------- the places. The window is the biggest thing in every one of them; he stands under it or beside it.
-// win: centre x, top, width at the start and end of the scene · who: picture, the point between the eyes (1500ths of the
-// picture width), where that point sits on screen, picture width on screen · clock: centre
-const S = [
-  { wall: 'home',   win: [540, 190, 1000, 960], who: { n: 'parents', mx: 770, my: 1060, x: 540, y: 1545, W: 800 }, clock: [950, 1560], shut: 1 },
-  { wall: 'class',  win: [540, 190, 860, 830],  who: { n: 'child',   mx: 740, my: 792,  x: 540, y: 1450, W: 750 }, clock: [112, 1330] },
-  { wall: 'uni',    win: [420, 190, 740, 710],  who: { n: 'grad',    mx: 725, my: 842,  x: 670, y: 1470, W: 750 }, clock: [150, 1320] },
-  { wall: 'party',  win: [610, 190, 620, 590],  who: { n: 'party',   mx: 760, my: 805,  x: 400, y: 1450, W: 750 }, clock: [150, 1010] },
-  { wall: 'office', win: [720, 190, 520, 490],  who: { n: 'm40',     mx: 762, my: 785,  x: 400, y: 1450, W: 750 }, clock: [880, 1060] },
-  { wall: 'old',    win: [740, 250, 420, 390],  who: { n: 'm60',     mx: 700, my: 775,  x: 420, y: 1450, W: 750 }, clock: [150, 560] },
-  { wall: 'old',    win: [540, 300, 360, 330],  who: { n: 'm80',     mx: 735, my: 790,  x: 540, y: 1450, W: 780 }, clock: [150, 620], shut: 1,
-    who2: { n: 'back', mx: 740, my: 640, x: 540, y: 1390, W: 780 } },
-];
-// how each place gives way to the next, and when
-const TR = [{ t: 7.2, k: 'window', a: 1.1, b: 1.0 }, { t: 13.6, k: 'rip', a: 0, b: .75 }, { t: 19.6, k: 'whip', a: .28, b: .4 },
-            { t: 26.2, k: 'eye', a: 1.0, b: .85 }, { t: 32.6, k: 'fall', a: 0, b: .95 }, { t: 38.6, k: 'clock', a: 0, b: 1.1 }];
-const TFLIP = 45, FR = SZ.frame[1] / SZ.frame[0], scenesEl = $('scenes');
-S.forEach((s, i) => {
-  s.root = el(scenesEl, 'width:1080px;height:1920px;overflow:hidden;background:#0a0c12');
-  s.camT = el(s.root, 'width:1080px;height:1920px'); s.cam = el(s.camT, 'width:1080px;height:1920px');
-  s.wallEl = document.createElement('img'); s.wallEl.src = `img/w_${s.wall}.webp`; s.wallEl.className = 'wall'; s.cam.appendChild(s.wallEl);
-  s.winEl = el(s.cam, 'transform-origin:0 0'); s.glow = el(s.winEl, 'mix-blend-mode:screen;border-radius:50%');
-  s.skyBox = el(s.winEl, 'overflow:hidden;background:#0a1020'); s.sky = document.createElement('img'); s.sky.src = 'img/sky.webp'; s.skyBox.appendChild(s.sky);
-  s.frame = pic(s.winEl, 'frame', 100);
-  if (s.shut) s.sh = [pic(s.winEl, 'shutters0', 50, 'transform-origin:0 50%'), pic(s.winEl, 'shutters1', 50, 'transform-origin:100% 50%')];
-  s.clockEl = el(s.cam, `left:${s.clock[0] - 95}px;top:${s.clock[1] - 99}px;width:190px;height:198px`); pic(s.clockEl, 'clock', 190);
-  s.hh = el(s.clockEl, 'left:91px;top:56px;width:8px;height:44px'); s.mh = el(s.clockEl, 'left:92px;top:32px;width:6px;height:68px'); s.hh.className = s.mh.className = 'hand';
-  s.mid = el(s.cam, '');
-  for (const w of [s.who, s.who2]) if (w) { const ox = w.mx / 1500 * w.W, oy = w.my / 1500 * w.W;
-    w.el = pic(s.cam, 'p_' + w.n, w.W, `left:${w.x - ox}px;top:${w.y - oy}px;transform-origin:${ox}px ${oy}px`); }
-  s.fg = el(s.cam, '');
-});
-// things that belong to one place
-const desks = pic(S[1].fg, 'desks', 1380, 'left:-150px;top:1710px');
-const caps = ['caps1', 'caps4', 'caps5'].map(n => pic(S[2].mid, n, 190));
-const disco = pic(S[3].mid, 'party0', 230, 'left:30px;top:120px;transform-origin:50% 0'), balloons = ['party2', 'party3', 'party4'].map(n => pic(S[3].mid, n, 180));
-const friends = [pic(S[3].fg, 'friends0', 470, 'left:610px;top:1230px;filter:brightness(.42) drop-shadow(0 0 20px #000)'), pic(S[3].fg, 'friends1', 430, 'left:820px;top:1330px;filter:brightness(.35) drop-shadow(0 0 20px #000)')];
-const phone = el(S[3].fg, 'left:80px;top:1440px;width:600px;height:700px;mix-blend-mode:screen;background:radial-gradient(closest-side, #a9d4ffb0, #6db4ff40 45%, #0000)');
-const pages = [0, 1, 2, 3, 4, 0, 2, 3].map(i => pic(S[4].mid, 'pages' + i, 150));
-
-// ---------- time runs faster: cumulative sky cycles and clock turns ----------
-const SKYC = [[0, .07], [7.2, .12], [8.2, .2], [13.6, .3], [14.3, .38], [19.6, .46], [20.5, .5], [26.2, 3.3], [32.6, 9.7], [38.6, 27.72], [39.6, 27.74], [45, 27.76], [47, 27.78], [50, 27.96]];
-const CLK = [[0, .02], [7.2, .1], [13.6, .5], [19.6, 1.6], [26.2, 5], [32.6, 16], [38.6, 52], [40, 52.3], [54, 52.3]];
+// ---------- the window (one for the house, one for the sky) ----------
 const SKY_P = [.085, .255, .42, .585, .7, .965];
 const SKY_C = [[250, 205, 195], [242, 186, 92], [150, 205, 236], [242, 122, 42], [216, 52, 40], [40, 56, 110]];
-function skyColor(pos) { let i = 0; while (i < 4 && pos > SKY_P[i + 1]) i++; const u = clamp((pos - SKY_P[i]) / (SKY_P[i + 1] - SKY_P[i])); return SKY_C[i].map((v, j) => Math.round(lerp(v, SKY_C[i + 1][j], u))); }
+function skyColor(p) { let i = 0; while (i < 4 && p > SKY_P[i + 1]) i++; const u = clamp((p - SKY_P[i]) / (SKY_P[i + 1] - SKY_P[i])); return SKY_C[i].map((v, j) => Math.round(lerp(v, SKY_C[i + 1][j], u))); }
+const FR = SZ.frame[1] / SZ.frame[0];
+function makeWindow(parent) {
+  const W = div(parent, 'transform-origin:0 0'), glow = div(W, 'mix-blend-mode:screen;border-radius:50%');
+  const box = div(W, 'overflow:hidden;background:#0a1020'), sky = document.createElement('img'); sky.src = 'img/sky.webp'; box.appendChild(sky);
+  const frame = img(W, 'frame', 100), sh = [img(W, 'shutters_0', 50, 'soft', 'transform-origin:0 50%'), img(W, 'shutters_1', 50, 'soft', 'transform-origin:100% 50%')];
+  return (cx, cy, w, open, pos, rs, L, f) => {
+    const h = w * FR, jx = (rnd(f, 71) - .5) * 2, jy = (rnd(f, 72) - .5) * 2;
+    W.style.transform = `translate(${cx - w / 2 + jx}px,${cy - h / 2 + jy}px)`;
+    frame.style.width = w + 'px'; frame.style.height = h + 'px';
+    box.style.cssText = `left:${w * .12}px;top:${h * .1}px;width:${w * .76}px;height:${h * .84}px;overflow:hidden;background:#0a1020;border-radius:${w * .38}px ${w * .38}px 0 0 / ${h * .33}px ${h * .33}px 0 0`;
+    const sw = w * 2.6, shh = sw * SZ.sky[1] / SZ.sky[0];
+    sky.style.cssText = `position:absolute;width:${sw}px;height:${shh}px;left:${-w * .9}px;top:${-(pos * shh - h * .42)}px`;
+    sh.forEach((e, k) => { e.style.cssText = `width:${w * .4}px;height:${h * .84}px;top:${h * .1}px;left:${k ? w * .5 : w * .1}px;transform-origin:${k ? '100%' : '0'} 50%;transform:scaleX(${lerp(1, .05, open)});display:${open > .97 ? 'none' : ''}`; });
+    const g = L * clamp(open * 1.4);
+    glow.style.cssText = `left:${-w * .9}px;top:${-h * .7}px;width:${w * 2.8}px;height:${h * 2.4}px;mix-blend-mode:screen;border-radius:50%;background:radial-gradient(closest-side, rgba(${rs},${.75 * g}), rgba(${rs},${.25 * g}) 45%, rgba(${rs},0))`;
+  };
+}
+
+// ---------- the house ----------
+const home = $('home'), HS = 1.5;
+const homeBg = img(home, 'b_home', 1268 * HS, '');
+const winHome = makeWindow(home);
+const horse = img(home, 'toys_3', 230), parents = img(home, 'parents', 980), babyCrawl = img(home, 'baby_0', 300), babyStand = img(home, 'baby_1', 430);
+
+// ---------- outside: one long street of places ----------
+const CX = 420, FEET = 1560, STEP = 2200;
+// name, where his feet stand in the picture (0..1 of its height), mirrored
+const PLACES = [['street', .83], ['school', .875], ['uni', .915], ['city', .8], ['night', .86], ['shop', .9], ['office', .89], ['autumn', .86], ['autumn', .86, 1], ['barren', .88], ['barren', .88, 1]];
+const strips = PLACES.map(([n, fl, m], i) => { const e = img($('strips'), 'b_' + n, 1268, ''); e._fl = fl; e._m = m; e._i = i; return e; });
+const farSky = [0, 1, 2].map(() => img($('far'), 'skyline', 344, '', 'opacity:.7')), farHill = [0, 1, 2].map(() => img($('far'), 'hills', 464, '', 'opacity:.75'));
+const clouds = [0, 1, 2, 3, 0, 2].map((k, i) => { const e = img($('clouds'), 'clouds_' + k, [150, 190, 170, 160, 120, 140][i], 'soft'); e._x = i * 520 + 80; e._y = [260, 520, 380, 640, 820, 300][i]; return e; });
+const winOut = makeWindow($('winOut'));
+// the near layer: poles and a strip of kerb, moving faster than the street
+const poles = Array.from({ length: 20 }, (_, i) => { const e = img($('fg'), 'poles_' + [0, 1, 3, 2][i % 4], 1180, '', 'filter:brightness(.75) blur(1.4px) drop-shadow(0 14px 14px #0008)'); e._x = 1300 + i * 1500; return e; });
+const poleClocks = poles.filter((_, i) => i % 4 === 2).map(e => { const c = div($('fg'), ''), h1 = div(c, 'left:-4px;top:-46px;width:8px;height:46px', 'hand'), h2 = div(c, 'left:-3px;top:-62px;width:6px;height:62px', 'hand'); c._p = e; c._h = [h1, h2]; return c; });
+
+const ground = [0, 1].map(() => img($('fg'), 'ground', 330, '', 'filter:brightness(.9)'));
+
+// him, at every age. Walks go through four pictures, runs through two
+const POSES = {
+  child: [['child_0', 'child_p', 'child_1', 'child_p'], 520, 4], teen: [['teen_0', 'teen_p', 'teen_1', 'teen_p'], 640, 4],
+  grad: [['grad_0', 'grad_p', 'grad_1', 'grad_p'], 680, 4], party: [['partyw_0', 'partyw_0', 'partyw_1', 'partyw_1'], 680, 4],
+  shock: [['shock'], 690, 1], run40: [['run40_0', 'run40_1'], 640, 7], run50: [['run50_0', 'run50_1'], 640, 7],
+  run60: [['run60_0', 'run60_1'], 630, 6], jog70: [['jog70_0', 'jog70_p', 'jog70_1', 'jog70_p'], 610, 7],
+  cane: [['cane_0', 'cane_p', 'cane_1', 'cane_p'], 600, 2.6], kneel: [['kneel'], 430, 1],
+};
+const PICS = {};
+for (const k in POSES) for (const n of POSES[k][0]) if (!PICS[k + n]) { PICS[k + n] = img($('hero'), n, POSES[k][1] * (n.endsWith('_p') ? 1.02 : 1)); PICS[k + n]._age = k; }
+const car = img($('hero'), 'car', 400, 'cut', '');
+const heroShadow = div($('hero'), 'width:300px;height:40px;border-radius:50%;background:radial-gradient(closest-side,#0007,#0000)');
+const refl = img($('mid'), 'refl', 560, '', 'mix-blend-mode:screen;filter:grayscale(.3) brightness(1.1) contrast(.9);opacity:0');
+// the life around him
+const ball = img($('hero'), 'toys_0', 120), bike = img($('strips'), 'toys_1', 260), kite = img($('mid'), 'toys_2', 230, 'soft');
+const birds = [0, 1, 2, 3, 4].map(k => img($('mid'), 'birds_' + k, 90, 'soft'));
+const caps = [0, 1, 2, 3].map(k => img($('mid'), 'caps_' + k, 150));
+const disco = img($('mid'), 'party_0', 360, 'soft'), balloons = [2, 3, 4].map(k => img($('mid'), 'party_' + k, 230, 'soft'));
+const gadgets = [0, 1, 2, 3, 4].map(k => img($('mid'), 'gadgets_' + k, [120, 170, 150, 140, 150][k], 'soft'));
+const friends = [0, 1].map(k => img($('fg'), 'friends_' + k, 760, '', 'filter:brightness(.35) drop-shadow(0 0 24px #000)'));
+const pages = Array.from({ length: 9 }, (_, i) => img($('mid'), 'pages_' + (i % 5), 120, 'soft'));
+const leaves = Array.from({ length: 14 }, (_, i) => img($('fg'), 'leaves_' + (i % 8), 70 + (i % 3) * 20, 'soft'));
+const bits = Array.from({ length: 14 }, () => div($('hero'), '', 'bit'));
+
+// ---------- the timeline ----------
+// where he is in the street (his feet, in world px), and which age he is
+const WX = [[5.6, 250], [12.6, 3265], [13.4, 3330], [18.2, 5537], [21.2, 7150], [21.4, 7200], [24.2, 9300], [24.4, 9330], [31.6, 11560], [32.2, 11630],
+  [36, 11630], [38.5, 13505], [41, 16255], [43.5, 19755], [45.5, 22755], [46.5, 23180], [47.5, 23355]];
+const AGES = [[5.6, 'child'], [13.0, 'teen'], [18.2, 'grad'], [21.3, 'car'], [24.3, 'party'], [32.2, 'shock'], [36, 'run40'], [38.5, 'run50'], [41, 'run60'], [43.5, 'jog70'], [45.5, 'cane'], [47.5, 'kneel']];
+const SWAPS = [13.0, 18.2, 21.3, 24.3, 36, 38.5, 41, 43.5, 45.5, 47.5];
+const ageAt = t => { let a = AGES[0][1]; for (const [s, n] of AGES) if (t >= s) a = n; return a; };
+// the sky in the window: how many days have gone by (the fraction is the time of day)
+const DAYS = [[0, .05], [5.6, .14], [13, .24], [18.2, .38], [21.3, .46], [24.3, .6], [32.2, 4.66], [36, 4.69], [41, 10.7], [45.5, 24.6], [47.5, 25.72], [50, 25.93], [56, 25.95]];
+// the window in the sky: centre x, centre y, width (screen px). It hangs ahead of him and shrinks with every age
+const WIN = [[5.6, 770, 560, 560], [13, 790, 560, 500], [18.2, 800, 555, 430], [21.3, 820, 545, 370], [24.3, 830, 540, 300], [32.2, 850, 520, 230], [36, 850, 520, 220],
+  [38.5, 870, 600, 170], [41, 880, 680, 125], [43.5, 880, 760, 85], [45.5, 870, 840, 55], [47.5, 850, 900, 46], [50, 845, 930, 40]];
+const CHASE = [36, 38.5, 41, 43.5, 45.5, 47.5];
+function winAt(t) {
+  const i = WIN.findIndex(k => k[0] > t), a = WIN[Math.max(0, i - 1)], b = WIN[i < 0 ? WIN.length - 1 : i], u = b === a ? 1 : clamp((t - a[0]) / (b[0] - a[0]));
+  let [x, y, w] = [1, 2, 3].map(j => lerp(a[j], b[j], t >= 36 ? lin(u) : ease(u)));
+  // in the chase: he gains on it for a while... and then it pulls away
+  const c = CHASE.findIndex((s, k) => t >= s && t < (CHASE[k + 1] || 0));
+  if (c >= 0) { const v = (t - CHASE[c]) / (CHASE[c + 1] - CHASE[c]); const g = seg(v, 0, .62) * (1 - seg(v, .62, .76, out3));
+    w *= 1 + .32 * g; x -= 70 * g; y -= 40 * g; }
+  return [x, y, w];
+}
 
 // ---------- captions ----------
 const LINES = [
-  { t: 1.8, w: ['يومَ', 'وُلدتَ…', 'فُتحت', 'لك', 'نافذة.'], red: [4], hide: 5.8 },
-  { t: 9.0, w: ['قالوا', 'لك:', 'الوقتُ', 'أمامك…', 'طويل.'], red: [4], hide: 13.0 },
-  { t: 21.2, w: ['فصدّقت.'], red: [0], hide: 25.0 },
-  { t: 27.8, w: ['غدًا…', 'لاحقًا…', 'حين', 'أتفرّغ.'], at: [27.8, 28.9, 30.0, 30.45], red: [0, 1], hide: 32.2 },
-  { t: 34.2, w: ['والنافذة…', 'لم', 'تكن', 'تنتظر.'], red: [1, 2, 3], hide: 38.2 },
-  { t: 40.6, w: ['التفتَّ', 'أخيرًا…'], red: [1], hide: 44.4 },
-  { t: 46.2, w: ['لكنّ', 'الشمسَ', 'كانت', 'تغيب.'], red: [3], hide: 49.6 },
-  { t: 50.6, w: ['نافذتُك', 'مفتوحةٌ', 'الآن…', 'فالتفت.'], red: [3], hide: 99, end: 1 },
+  { t: 1.6, w: ['يومَ', 'وُلدتَ…', 'فُتحت', 'لك', 'نافذة.'], red: [4], hide: 5.0 },
+  { t: 7.4, w: ['قالوا', 'لك:', 'الوقتُ', 'أمامك…', 'طويل.'], red: [4], hide: 11.8 },
+  { t: 19.2, w: ['فصدّقت.'], red: [0], hide: 22.4 },
+  { t: 25.4, w: ['غدًا…', 'لاحقًا…', 'حين', 'أتفرّغ.'], at: [25.4, 26.6, 27.8, 28.25], red: [0, 1], hide: 30.6 },
+  { t: 33.4, w: ['التفتَّ', 'أخيرًا…'], red: [1], hide: 35.8 },
+  { t: 37.2, w: ['والنافذة…', 'لم', 'تكن', 'تنتظر.'], red: [1, 2, 3], hide: 41.2 },
+  { t: 46.4, w: ['لكنّ', 'الشمسَ', 'كانت', 'تغيب.'], red: [3], hide: 50.2 },
+  { t: 51.6, w: ['نافذتُك', 'مفتوحةٌ', 'الآن…', 'فالتفت.'], red: [3], hide: 99, end: 1 },
 ];
 LINES.forEach(L => { L.at = L.at || L.w.map((_, i) => L.t + i * .42); });
 const cap = $('cap');
@@ -134,122 +200,129 @@ function drawCaption(t) {
     cap.innerHTML = `<div class="strip">${L.w.map((w, i) => `<span class="${L.red.includes(i) ? 'red' : ''}" style="visibility:${i < n ? 'visible' : 'hidden'}">${w}</span>`).join('')}</div>`; }
   const f = Math.floor((t - (L.at[0] - .08)) * 12), pop = [0.6, 1.08, 0.97][f] || 1;
   const jolt = L.at.slice(1).some(a => t >= a && t < a + 1 / 12) ? 1.03 : 1;
-  cap.style.top = (L.end ? 1000 : 60) + 'px';
+  cap.style.top = (L.end ? 880 : 70) + 'px';
   cap.firstChild.style.transform = `rotate(${-1.2 + (rnd(Math.floor(t * 6), 9) - .5) * .5}deg) scale(${pop * jolt})`;
-}
-
-// ---------- one place at time t ----------
-function drawScene(i, t, f12, sky) {
-  const s = S[i], t0 = i ? TR[i - 1].t : 0, t1 = i < TR.length ? TR[i].t : TOTAL, u = clamp((t - t0) / (t1 - t0));
-  // the window
-  const w = lerp(s.win[2], s.win[3], u), h = w * FR, wx = s.win[0] - w / 2, wy = s.win[1];
-  s.wc = [s.win[0], wy + h * .5, w];
-  s.winEl.style.transform = `translate(${wx}px,${wy}px)`;
-  s.frame.style.width = w + 'px'; s.frame.style.height = h + 'px';
-  s.skyBox.style.cssText += `;left:${w * .1}px;top:${h * .09}px;width:${w * .8}px;height:${h * .83}px;border-radius:${w * .4}px ${w * .4}px 0 0 / ${h * .36}px ${h * .36}px 0 0`;
-  const sw = w * 2.6, shh = sw * SZ.sky[1] / SZ.sky[0];
-  s.sky.style.cssText = `position:absolute;width:${sw}px;height:${shh}px;left:${-w * .9}px;top:${-(sky.pos * shh - h * .42)}px`;
-  let open = 1; if (i === 0) open = seg(t, .4, 2.4, out3); if (i === 6) open = 1 - seg(t, 47.6, 49.8);
-  if (s.sh) s.sh.forEach((e, k) => { e.style.cssText += `;width:${w * .42}px;height:${h * .86}px;top:${h * .07}px;left:${k ? w * .5 : w * .08}px;display:${open > .97 ? 'none' : ''}`; e.style.transform = `scaleX(${lerp(1, .06, open)})`; });
-  const L = sky.L * clamp(open * 1.5);
-  s.glow.style.cssText += `;left:${-w * .55}px;top:${-h * .45}px;width:${w * 2.1}px;height:${h * 1.9}px;background:radial-gradient(closest-side, rgba(${sky.rs},${.6 * L}), rgba(${sky.rs},0))`;
-  // the clock
-  s.mh.style.transform = `rotate(${sky.turns * 360}deg)`; s.hh.style.transform = `rotate(${sky.turns * 30 + 40}deg)`;
-  s.clockEl.style.transform = `rotate(${(rnd(f12, 5) - .5) * (t > 26 && t < 40 ? 3.5 : .6)}deg)`; s.clockEl.style.filter = i === 3 ? 'brightness(.6)' : '';
-  // him
-  const boil = (rnd(f12, i) - .5) * .5, bob = `translate(${(rnd(f12, i + 20) - .5) * 2}px,${Math.sin(t * 1.3 + i) * 3}px) rotate(${boil}deg)`;
-  s.who.el.style.transform = bob;
-  if (s.who2) { const a = seg(t, TFLIP - .45, TFLIP, lin), b = seg(t, TFLIP, TFLIP + .45, lin);
-    s.who.el.style.display = t < TFLIP ? '' : 'none'; s.who2.el.style.display = t < TFLIP ? 'none' : '';
-    s.who.el.style.transform = bob + ` scaleX(${Math.cos(a * Math.PI / 2)})`; s.who2.el.style.transform = bob + ` scaleX(${Math.sin(b * Math.PI / 2)})`; }
-  // each place moves the camera its own way
-  let cz = 1, cx = 0, cy = 0, rot = 0, org = [540, 960];
-  if (i === 0) { org = [540, 780]; cz = K(t, [[0, 1.75], [3.4, 1]], out3) * (1 + .03 * u); }                 // out of the window, down to them
-  if (i === 1) { org = [540, 1300]; cz = 1 + .07 * u; }                                                       // slow push
-  if (i === 2) { cz = 1.06; cx = lerp(34, -34, u); }                                                           // a drift across the hall
-  if (i === 3) { cz = 1.05 + .012 * Math.abs(Math.sin(t * 8.15)); rot = Math.sin(t * 1.7) * 1.1; cy = Math.sin(t * 2.9) * 5; }   // the room shakes with the music
-  if (i === 4) { org = [s.win[0], 500]; cz = 1 + .1 * u; }                                                    // creeping toward the window he glances at
-  if (i === 5) { cz = 1.07; rot = lerp(-1.6, 1.6, u); cx = lerp(-20, 20, u); }                                // the room tilts
-  if (i === 6) { org = [540, 470]; cz = 1 + .9 * seg(t, 46, 51.5); }                                          // over his shoulder, to the window
-  s.cam.style.transformOrigin = `${org[0]}px ${org[1]}px`;
-  s.cam.style.transform = `translate(${cx}px,${cy}px) scale(${cz}) rotate(${rot}deg)`;
-  if (i === 6) s.wallEl.style.filter = `brightness(${K(t, [[38.6, .88], [44, .7], [47, .7], [50, .3]])})`;
-  if (i === 1) desks.style.transform = `translateX(${(u - .5) * -30}px)`;
-  if (i === 2) caps.forEach((c, k) => { const T = 2.3, v = ((t - t0 + k * .77) % T) / T, x = [70, 330, 900][k] + (k - 1) * 40 * v;
-    c.style.transform = `translate(${x}px,${1500 - 3600 * v * (1 - v)}px) rotate(${v * [300, -260, 200][k]}deg)`; });
-  if (i === 3) {
-    disco.style.transform = `rotate(${Math.sin(t * 2) * 7}deg)`;
-    balloons.forEach((b, k) => { b.style.transform = `translate(${[880, 760, 950][k] + Math.sin(t * 1.4 + k * 2) * 14}px,${[930, 1010, 1120][k] + Math.sin(t * 1.9 + k) * 22}px) rotate(${Math.sin(t * 1.2 + k) * 6}deg)`; });
-    friends.forEach((e, k) => { e.style.transform = `translateY(${Math.abs(Math.sin(t * 4.07 + k * 1.3)) * -34}px) rotate(${Math.sin(t * 2.6 + k) * 2}deg)`; });
-    phone.style.opacity = .75 + .25 * rnd(f12, 61);
-  }
-  if (i === 4) pages.forEach((pg, k) => { const sp = lerp(.35, .9, u), v = ((t - t0) * sp + k * .31) % 1.25;
-    pg.style.transform = `translate(${[60, 880, 250, 760, 20, 940, 560, 180][k] + Math.sin(v * 7 + k) * 40}px,${-200 + v * 2300}px) rotate(${v * 240 * (k % 2 ? 1 : -1)}deg)`; });
 }
 
 // ---------- one frame ----------
 let ready = false;
-function draw(t) {
+function draw(T) {
   if (!ready) return;
-  t = clamp(t, 0, TOTAL);
-  const f12 = Math.floor(t * 12 + 1e-6);
-  const cyc = K(t, SKYC, lin), pos = lerp(.03, .97, cyc - Math.floor(cyc)), rgb = skyColor(pos), rs = rgb.join(',');
-  const night = seg(t, 47, 50);
-  const sky = { pos, rs, turns: K(t, CLK, lin), L: (.35 + .65 * Math.sin(Math.PI * clamp((pos - .03) / .8))) * (1 - .85 * night) };
-  let i = 0; while (i < TR.length && t >= TR[i].t) i++;
-  const prev = i ? TR[i - 1] : null, next = i < TR.length ? TR[i] : null;
-  const post = prev && t < prev.t + prev.b ? (t - prev.t) / prev.b : -1;      // 0..1 just after a change
-  const pre = next && next.a && t >= next.t - next.a ? (t - (next.t - next.a)) / next.a : -1;   // 0..1 just before one
-  S.forEach((s, j) => { const on = j === i || (j === i - 1 && post >= 0 && ['rip', 'fall', 'clock'].includes(prev.k));
-    s.root.style.display = on ? '' : 'none'; s.root.style.zIndex = j === i ? 1 : 0;
-    if (on) { drawScene(j, t, f12, sky); s.root.style.cssText += ';transform:none;filter:none;clip-path:none;-webkit-mask-image:none;mask-image:none'; s.camT.style.transform = 'none'; } });
-  const A = S[i], B = i ? S[i - 1] : null, ripEdge = $('ripEdge'), sweep = $('sweep'); ripEdge.style.display = sweep.style.display = 'none';
-  const zoomAt = (s, pt, Z) => { s.camT.style.transformOrigin = `${pt[0]}px ${pt[1]}px`; s.camT.style.transform = `scale(${Z})`; };
-  const intoWindow = s => [[s.wc[0], s.wc[1]], 2250 / s.wc[2]], intoEyes = s => [[s.who.x, s.who.y], 7];
-  // leaving
-  if (pre >= 0) {
-    if (next.k === 'window') { const [pt, Z] = intoWindow(A); zoomAt(A, pt, Math.exp(Math.log(Z) * pre * pre * pre)); }
-    if (next.k === 'eye') { const [pt, Z] = intoEyes(A); zoomAt(A, pt, Math.exp(Math.log(Z) * pre * pre * pre)); }
-    if (next.k === 'whip') A.root.style.cssText += `;transform:translateX(${-pre * pre * 1300}px) skewX(${-pre * 10}deg);filter:blur(${pre * 14}px)`;
+  T = clamp(T, 0, TOTAL);
+  const f = Math.floor(T * 12 + 1e-6), t = f / 12;                         // everything moves on twelves, like stop-motion
+  const days = K(t, DAYS, lin), pos = lerp(.03, .97, days - Math.floor(days)), rgb = skyColor(pos), rs = rgb.join(',');
+  const night = seg(t, 47.6, 50.2), L = (.4 + .6 * Math.sin(Math.PI * clamp((pos - .03) / .8))) * (1 - .8 * night);
+  const inHome = t < 5.6;
+  home.style.display = inHome ? '' : 'none'; $('out').style.display = inHome ? 'none' : '';
+
+  if (inHome) {
+    // the house: from the window, down to the baby, across to the open door, and through it
+    const cx = K(t, [[0, 1750], [1.4, 1750], [3.0, 1900], [4.6, 2950], [5.6, 3070]]), cy = K(t, [[0, 790], [1.4, 790], [2.8, 1000], [4.6, 980], [5.6, 990]]);
+    const z = K(t, [[0, 1.75], [1.4, 1.62], [3.0, .9], [4.6, .9], [5.6, 6.5]], u => t > 4.6 ? in3(u) : ease(u));
+    home.style.transform = `translate(${540 - cx * z + (rnd(f, 3) - .5) * 2}px,${960 - cy * z}px) scale(${z})`;
+    const open = seg(t, .3, 1.8, out3);
+    winHome(1750, 790, 640, open, pos, rs, L, f);
+    put(horse, 2420, 1690, f, 5); put(parents, 1020, 1600, f, 6, 0, 1, '');
+    const crawl = t < 3.2, bx = crawl ? K(t, [[1.2, 1450], [3.2, 1950]], lin) : K(t, [[3.2, 1950], [4.8, 2600]], lin);
+    babyCrawl.style.display = crawl ? '' : 'none'; babyStand.style.display = crawl ? 'none' : '';
+    put(crawl ? babyCrawl : babyStand, bx, 1700 - (f % 2 && !crawl ? 6 : 0), f, 7, crawl ? 0 : Math.sin(t * 9) * 3);
+  } else {
+    const wx = K(t, WX, u => u), camX = wx - CX, age = ageAt(t);
+    // camera: a slow breath; a push in when he sees himself; it shakes in the chase
+    const shake = t >= 36 && t < 47.5 ? 6 + 10 * seg(t, 36, 45) : t >= 21.3 && t < 24.3 ? 3 : 0;
+    let cz = 1 + .3 * seg(t, 32.4, 35.8) * (1 - seg(t, 35.9, 36.1)) + .06 * seg(t, 46, 50.5);
+    const ox = t >= 32.4 && t < 36.1 ? 640 : 540, oy = t >= 32.4 && t < 36.1 ? 1150 : 960;
+    const rot = t >= 36 && t < 47.5 ? -1.2 - .8 * Math.sin(t * 3) : 0;
+    const endZ = seg(t, 47.9, 50.4, u => u * u * (3 - 2 * u)), we = winAt(Math.min(t, 50));
+    const eo = seg(t, 47.9, 48.5);
+    $('cam').style.transformOrigin = endZ > 0 ? `${lerp(ox, we[0], eo)}px ${lerp(oy, we[1], eo)}px` : `${ox}px ${oy}px`;
+    cz *= Math.exp(Math.log(4.5) * endZ);
+    for (const id of ['strips', 'far', 'hero', 'fg', 'clouds', 'mid']) $(id).style.filter = endZ > 0 ? `blur(${(endZ * 7).toFixed(1)}px) brightness(${1 - .45 * endZ})` : '';
+    $('cam').style.transform = `translate(${(rnd(f, 1) - .5) * shake}px,${(rnd(f, 2) - .5) * shake}px) rotate(${rot}deg) scale(${cz})`;
+    $('skyDark').style.opacity = Math.max(K(t, [[23.6, 0], [24.6, .8], [31.8, .8], [32.6, 0]]), .7 * night);
+    // the street, the far skyline/hills, the clouds
+    strips.forEach(e => { const x = e._i * STEP - camX, y = FEET - e._fl * 1268;
+      e.style.display = x > -2400 && x < 1200 ? '' : 'none';
+      e.style.transform = `translate(${x}px,${y + (rnd(f, e._i) - .5) * 2}px)${e._m ? ` scaleX(-1)` : ''}`; e.style.transformOrigin = '1136px 0'; });
+    const city = seg(camX, 5600, 6600) * (1 - seg(camX, 12600, 13400));
+    [[farSky, 1894, 344, city], [farHill, 2002, 464, 1 - city]].forEach(([arr, w, h, a]) => arr.forEach((e, k) => {
+      const x = ((k * w - camX * .32) % (3 * w) + 3 * w) % (3 * w) - w; e.style.opacity = a * .8; e.style.transform = `translate(${x}px,${1150 - h}px)`; }));
+    clouds.forEach((e, i) => { const x = ((e._x - camX * .1 - t * 14) % 3200 + 3200) % 3200 - 600; put(e, x, e._y, f, 40 + i); e.style.opacity = 1 - .7 * $('skyDark').style.opacity; });
+    // the window
+    const [wx2, wy2, ww] = winAt(t), open = 1 - seg(t, 48.8, 50.2);
+    winOut(wx2, wy2, ww, open, pos, rs, L, f);
+    // near layer: poles and kerb, faster than the street
+    poles.forEach(e => { const x = e._x - camX * 1.35; e.style.display = x > -300 && x < 1400 && !(t > 31.8 && t < 36.2) ? '' : 'none'; put(e, x, 1830, f, 80, 0);
+      e.style.opacity = clamp((Math.abs(x - CX) - 110) / 220, .3, 1); });
+    poleClocks.forEach(c => { const p = c._p, x = p._x - camX * 1.35; c.style.display = p.style.display; c.style.opacity = p.style.opacity;
+      c.style.transform = `translate(${x}px,${1830 - 1180 + 118}px) scale(1.3)`; const turns = K(t, [[5.6, 0], [24, 3], [32.2, 14], [36, 14.2], [47.5, 90], [56, 90]], lin);
+      c._h[0].style.transform = `rotate(${turns * 30}deg)`; c._h[1].style.transform = `rotate(${turns * 360}deg)`; });
+    ground.forEach((e, k) => { const x = ((k * 3200 - camX * 1.35) % 6400 + 6400) % 6400 - 3200; e.style.transform = `translate(${x}px,1700px)`; });
+
+    // him
+    for (const k in PICS) PICS[k].style.display = 'none';
+    car.style.display = 'none';
+    const swap = SWAPS.find(s => t >= s && t < s + .34);
+    const pop = swap ? [1.12, .94, 1.04, 1][Math.floor((t - swap) * 12)] || 1 : 1;
+    if (age === 'car') {
+      car.style.display = ''; put(car, CX + 80, FEET + 70 + (f % 2 ? -5 : 0), f, 60, (rnd(f, 61) - .5) * 1.2, pop, ' scaleX(-1)');
+    } else {
+      const [names, h, rate] = POSES[age], speed = age === 'shock' || age === 'kneel' ? 0 : rate;
+      const n = names[Math.floor(t * speed) % names.length], e = PICS[age + n];
+      e.style.display = '';
+      const run = age.startsWith('run') || age === 'jog70', bob = speed ? (Math.floor(t * speed) % 2 ? -10 : 0) * (run ? 1.6 : 1) : 0;
+      const dash = run ? 40 * Math.sin((t - 36) * .9) : 0;                // he surges forward on screen when he runs
+      put(e, CX + dash, FEET + 16 + bob, f, 50, run ? -3 : 0, pop);
+      e.style.filter = `drop-shadow(0 12px 12px #0007) brightness(${swap && t - swap < 1 / 12 ? 2.2 : 1})`;
+      heroShadow.style.transform = `translate(${CX + dash - 150}px,${FEET - 10}px)`;
+    }
+    bits.forEach((b, i) => { const v = swap ? (t - swap) / .34 : 0, a = rnd(i, Math.floor(swap || 0)) * Math.PI * 2, r = 80 + 260 * v * rnd(i, 3);
+      b.style.display = swap ? '' : 'none'; b.style.transform = `translate(${CX + Math.cos(a) * r}px,${1200 + Math.sin(a) * r * .8 + 200 * v * v}px) rotate(${a * 90 + v * 400}deg)`; });
+    // the reflection in the shop window: him, old
+    const rf = seg(t, 33.0, 34.4) * (1 - seg(t, 35.6, 36.0));
+    refl.style.opacity = .6 * rf * (.85 + .15 * rnd(f, 90));
+    refl.style.transform = `translate(${11961 - camX - 300 + (rnd(f, 91) - .5) * 4}px,${880}px) scaleX(-1)`;
+
+    // the life around him
+    const vis = (e, a, b) => { e.style.display = t >= a && t < b ? '' : 'none'; return t >= a && t < b; };
+    if (vis(ball, 5.6, 13)) put(ball, CX + 260 + 40 * Math.sin(t * 2), FEET + 10 - Math.abs(Math.sin(t * 4.2)) * 60, f, 30, t * 420);
+    if (vis(bike, 5.6, 13)) put(bike, 1700 - camX, FEET + 8, f, 31);
+    if (vis(kite, 5.6, 14)) put(kite, 260 + 40 * Math.sin(t * 1.3), 760 + 30 * Math.sin(t * 2.1), f, 32, Math.sin(t * 1.7) * 12);
+    birds.forEach((b, i) => { const a = [6.5, 8.2, 15.5, 37, 39, 42][i] || 6.5, d = 4 - (a > 30 ? 1.8 : 0);
+      if (vis(b, a, a + d)) { const v = (t - a) / d; put(b, lerp(-120, 1250, v), lerp(900 - i * 60, 380 + i * 40, v) + Math.sin(t * 9 + i) * 12, f, 33 + i, -8); b.style.transform += ` scale(${f % 2 ? 1 : .92},1)`; } });
+    caps.forEach((c, i) => { const a = 18.3 + i * .25; if (vis(c, a, a + 2.4)) { const v = (t - a) / 2.4;
+      put(c, CX + [-150, 40, 200, 330][i] + 120 * v, FEET - 500 - 1100 * v + 1500 * v * v, f, 36 + i, v * [500, -420, 360, -300][i]); } });
+    const nightOn = t >= 24.3 && t < 32.2;
+    if (vis(disco, 24.3, 32.2)) put(disco, 200, 380, f, 40, Math.sin(t * 2.2) * 6);
+    balloons.forEach((b, i) => { if (vis(b, 24.3, 32.2)) put(b, [760, 900, 980][i] + Math.sin(t * 1.3 + i) * 20, 1180 - ((t - 24.3) * 60 + i * 150) % 500, f, 41 + i, Math.sin(t + i) * 6); });
+    gadgets.forEach((g, i) => { if (vis(g, 24.6 + i * .5, 32.2)) { const a = t * .7 + i * 1.25; put(g, CX + Math.cos(a) * 330, 1000 + Math.sin(a) * 160 - 60 * Math.sin(t * 2 + i), f, 44 + i, Math.sin(t * 1.5 + i) * 10); } });
+    friends.forEach((e, i) => { if (vis(e, 24.3, 32.2)) put(e, 9500 + i * 900 - camX * 1.2, 1960 - Math.abs(Math.sin(t * 4.1 + i)) * 40, f, 48 + i); });
+    pages.forEach((p, i) => { const a = 37.4 + i * .42; if (vis(p, a, a + 1.6)) { const v = (t - a) / 1.6; put(p, lerp(1200, -200, v), 700 + i * 70 + Math.sin(v * 9 + i) * 60, f, 52 + i, v * 600 * (i % 2 ? 1 : -1)); } });
+    leaves.forEach((l, i) => { const a = 40 + i * .45; if (vis(l, a, a + 1.4)) { const v = (t - a) / 1.4; put(l, lerp(1200, -150, v), 900 + (i * 137) % 900 + Math.sin(v * 8 + i) * 50, f, 60 + i, v * 700); } });
+    const beat = Math.floor(t * 2.6);
+    $('grade').style.background = nightOn ? (beat % 2 ? '#e0409040' : '#30c8c040') : `rgba(${rs},${(.22 * L + .06).toFixed(3)})`;
   }
-  // arriving
-  if (post >= 0) {
-    const o = out3(post);
-    if (prev.k === 'window') { const [pt, Z] = intoWindow(A); zoomAt(A, pt, Math.exp(Math.log(Z) * (1 - o))); }
-    if (prev.k === 'eye') { const [pt, Z] = intoEyes(A); zoomAt(A, pt, Math.exp(Math.log(Z) * (1 - o))); }
-    if (prev.k === 'whip') A.root.style.cssText += `;transform:translateX(${(1 - o) * 1300}px) skewX(${(1 - o) * -10}deg);filter:blur(${(1 - o) * 14}px)`;
-    if (prev.k === 'rip') {                              // the page tears off from right to left
-      const edge = d => { const pts = []; for (let y = -20; y <= 1960; y += 60) pts.push(`${1500 - post * 2000 + d + y * .16 + (rnd(y, f12 % 3) - .5) * 46}px ${y}px`); return `polygon(1400px -20px, ${pts.join(', ')}, 1400px 1960px)`; };
-      A.root.style.clipPath = edge(0); ripEdge.style.display = ''; ripEdge.style.zIndex = 1; ripEdge.style.background = '#f4ecdc'; ripEdge.style.clipPath = edge(-26);
-    }
-    if (prev.k === 'fall') {                             // the whole place falls flat like a card, and the next one was behind it
-      B.root.style.zIndex = 2; const g = post * post;
-      B.root.style.cssText += `;transform-origin:50% 100%;transform:perspective(1700px) rotateX(${-g * 89}deg);filter:brightness(${1 - g * .6})`;
-    }
-    if (prev.k === 'clock') {                            // a clock hand sweeps the old room away
-      const th = ease(post) * 360, c = A.clock, m = `conic-gradient(from 0deg at ${c[0]}px ${c[1]}px, #000 ${th}deg, #0000 ${th}deg)`;
-      A.root.style.webkitMaskImage = m; A.root.style.maskImage = m;
-      sweep.style.display = ''; sweep.style.cssText += `;left:${c[0] - 9}px;top:${c[1] - 2600}px;width:18px;height:2600px;background:#f4ecdc;box-shadow:0 0 0 3px #2a1b14, 0 0 30px #000;transform-origin:50% 100%;transform:rotate(${th}deg);inset:auto auto auto auto;left:${c[0] - 9}px;top:${c[1] - 2600}px`;
-    }
-  }
-  $('scenes').style.transform = `translate(${Math.sin(t * .5) * 4}px,0)`;
-  const calm = pre < 0 && post < 0, beat = Math.floor(t * 3), party = i === 3 && calm;
-  $('lights').style.background = party ? `radial-gradient(circle 620px at ${beat % 2 ? 18 : 82}% ${28 + 10 * (beat % 3)}%, ${beat % 2 ? '#e0409055' : '#30c8c055'}, #0000)` : 'none';
-  const speed = (K(t + .05, SKYC, lin) - K(t - .05, SKYC, lin)) * 10;
-  $('grade').style.background = `rgba(${rs},${(.34 / (1 + speed * 4) + .06).toFixed(3)})`;
-  $('black').style.opacity = Math.max(K(t, [[0, 1], [.5, .3], [1.6, 0]]), night * .5, K(t, [[53.3, 0], [54, 1]]));
-  $('grain').style.transform = `translate(${rnd(f12, 3) * 50}px,${rnd(f12, 4) * 50}px)`;
-  drawCaption(t);
+  if (inHome) $('grade').style.background = `rgba(${rs},${(.22 * L + .08).toFixed(3)})`;
+  $('flash').style.opacity = Math.max(K(t, [[5.2, 0], [5.6, 1], [6.3, 0]]), ...SWAPS.map(s => t >= s && t < s + .17 ? .25 : 0));
+  $('black').style.opacity = Math.max(K(t, [[0, 1], [.6, 0]]), K(t, [[49.6, 0], [51.2, .93]]), K(t, [[55.3, 0], [56, 1]]));
+  $('grain').style.transform = `translate(${rnd(f, 3) * 50}px,${rnd(f, 4) * 50}px)`;
+  drawCaption(T);
 }
 
+// sound cues for tools/sound.py: footsteps from the drawings themselves
 const CUES = { total: TOTAL, lines: LINES.map(L => ({ start: L.at[0], end: Math.min(L.hide, TOTAL), text: L.w.join(' ') })),
-  pops: [], falls: [33.4], sheets: [13.6, 27.8, 28.9, 30.0], whoosh: [6.3, 19.3, 25.4, 38.6], cuts: [7.2, 26.2], open: .4, close: 47.6, slam: 49.8, turn: 44.5, hand: [],
-  ticks: [[9, 20, 26.5, 33, 38.5], [1, .7, .42, .24, .12]], party: [20, 26], silence: [40, 44.4] };
+  steps: [], swaps: SWAPS, car: [21.3, 24.3], party: [24.3, 32.2], freeze: [32.4, 36], chase: [36, 47.5], open: .3, close: 48.8, slam: 50.2, door: 5.2 };
+for (let f = Math.round(5.6 * 12); f < 47.5 * 12; f++) {
+  const t = f / 12, age = ageAt(t); if (!POSES[age]) continue;
+  const [names, , rate] = POSES[age]; if (rate < 2) continue;
+  const a = Math.floor(t * rate), b = Math.floor((t - 1 / 12) * rate);
+  if (a !== b && a % 2 === 0) CUES.steps.push([+t.toFixed(3), age.startsWith('run') || age === 'jog70' ? 2 : age === 'cane' ? 3 : 1]);
+}
 
 let playing = false, tz = 0, cur = 0;
 (async () => {
   await Promise.all([...document.images].map(im => im.decode().catch(() => 0)));
-  await document.fonts.load('700 72px "Reem Kufi"', 'نافذة');
+  await document.fonts.load('700 70px "Reem Kufi"', 'نافذة');
   ready = true; draw(0);
   window.__TOTAL = TOTAL; window.__CUES = CUES; window.__seek = tt => draw(tt); window.__ready = true;
   if (!CAPTURE) { fit(); addEventListener('resize', fit); play(); }

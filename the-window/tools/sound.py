@@ -1,5 +1,5 @@
-"""Foley for THE WINDOW (no music): a heartbeat, a clock that speeds up, paper cards popping up and
-falling flat, the sky sliding past, shutters, and a low room tone.  usage: sound.py cues.json out.wav"""
+"""Foley for THE WINDOW (no music): footsteps from the drawings, a clock that speeds up, the car, a party through
+a wall, a heartbeat when he sees himself, wind in the chase, and the shutters closing.  usage: sound.py cues.json out.wav"""
 import sys, json, wave
 import numpy as np
 C = json.load(open(sys.argv[1])); SR = 44100; N = int(C['total'] * SR)
@@ -7,44 +7,38 @@ out = np.zeros((N, 2)); rng = np.random.default_rng(4)
 def put(t, s, g=1.0, pan=0.0):
     i = int(t * SR)
     if i >= N or i < 0: return
-    s = s[:N - i] * g; out[i:i + len(s), 0] += s * (1 - pan) / 2 * 2 ** .5; out[i:i + len(s), 1] += s * (1 + pan) / 2 * 2 ** .5
+    s = s[:N - i] * g; out[i:i + len(s), 0] += s * (1 - pan); out[i:i + len(s), 1] += s * (1 + pan)
 def env(n, a, d): x = np.arange(n) / SR; return np.minimum(x / a, 1) * np.exp(-x / d)
 def noise(dur, lo, hi):
     n = int(dur * SR); f = np.fft.rfft(rng.standard_normal(n)); fr = np.fft.rfftfreq(n, 1 / SR)
     f[(fr < lo) | (fr > hi)] = 0; x = np.fft.irfft(f, n); return x / (np.abs(x).max() + 1e-9)
 def thump(f=55, d=.16): n = int(.5 * SR); x = np.arange(n) / SR; return np.sin(2 * np.pi * f * x * (1 + .6 * np.exp(-x / .03))) * env(n, .004, d)
-def tick(hi=False): n = int(.06 * SR); return noise(.06, 1800 if hi else 1200, 7000) * env(n, .0006, .008) + .4 * np.sin(2 * np.pi * (2400 if hi else 1900) * np.arange(n) / SR) * env(n, .0005, .006)
-def flap(d=.22, lo=500, hi=6000): n = int(d * SR); return noise(d, lo, hi) * env(n, .01, d / 3)
-def whoosh(d=1.4): n = int(d * SR); x = np.linspace(0, 1, n); return noise(d, 150, 2600) * np.sin(np.pi * x) ** 2
-def creak(d=1.8):
-    n = int(d * SR); x = np.arange(n) / SR; f = 180 + 90 * np.sin(x * 5) + 40 * rng.standard_normal(n).cumsum() / 200
-    return np.sign(np.sin(2 * np.pi * np.cumsum(f) / SR)) * .12 * np.sin(np.pi * x / d) ** 2 * (.5 + .5 * np.sin(x * 43)) + noise(d, 300, 1500) * .1 * np.sin(np.pi * x / d)
-sil0, sil1 = C['silence']
-# room tone and a low drone that swells toward the sunset and drops out for the two hands
+def tick(hi=False): n = int(.06 * SR); return noise(.06, 1500 if hi else 1100, 7000) * env(n, .0006, .008)
+def step(kind): d = [.09, .12, .08][kind - 1]; n = int(d * SR); return noise(d, 150, 2200) * env(n, .002, d / 4) + .5 * thump(70 + 30 * kind, .04)[:n]
+def whoosh(d=1.0): n = int(d * SR); x = np.linspace(0, 1, n); return noise(d, 200, 3000) * np.sin(np.pi * x) ** 2
+def creak(d=1.6):
+    n = int(d * SR); x = np.arange(n) / SR; f = 170 + 80 * np.sin(x * 5)
+    return np.sign(np.sin(2 * np.pi * np.cumsum(f) / SR)) * .1 * np.sin(np.pi * x / d) ** 2 * (.5 + .5 * np.sin(x * 43)) + noise(d, 300, 1500) * .1 * np.sin(np.pi * x / d)
 x = np.arange(N) / SR
-tone = np.interp(x, [0, 3, 25, 36, sil0, sil0 + .5, sil1, sil1 + 1.5, 47, C['total']], [0, .5, .7, 1, 1, 0, 0, .7, .5, 0])
-drone = (np.sin(2 * np.pi * 55 * x) + .5 * np.sin(2 * np.pi * 82.5 * x + np.sin(x * .3)) + .3 * np.sin(2 * np.pi * 110.4 * x)) * .05
-air = noise(C['total'], 80, 900)[:N] * .025
-for ch in (0, 1): out[:, ch] += (drone + air) * tone
-# heartbeat in the dark, and again on the glass
-for t0, n_, g in ((0.15, 4, .9), (sil0 + .9, 3, .55)):
-    for k in range(n_): put(t0 + k * .78, thump(52), g); put(t0 + k * .78 + .24, thump(44, .12), g * .6)
-# the clock: one tick a second at five, four a second by the time he turns
-tk = C['ticks']; t = tk[0][0]; k = 0
-while t < sil0:
-    put(t, tick(k % 2), .16 + .22 * (t - tk[0][0]) / (sil0 - tk[0][0]), pan=(.25 if k % 2 else -.25)); t += np.interp(t, tk[0], tk[1]); k += 1
-# the party: a muffled kick through the wall
+f0, f1 = C['freeze']; c0, c1 = C['chase']
+tone = np.interp(x, [0, 2, f0, f0 + .4, f1, f1 + .3, c1, C['slam'], C['total']], [.3, .6, .6, 0, 0, .8, 1, .4, 0])
+air = noise(C['total'], 80, 700)[:N] * .03
+wind = noise(C['total'], 300, 4000)[:N] * np.interp(x, [c0, c1, c1 + 1], [0, .22, 0]) * (x >= c0)
+for ch in (0, 1): out[:, ch] += air * tone + wind
+for k in range(4): put(.2 + k * .8, thump(52), .8); put(.44 + k * .8, thump(44, .12), .5)              # a heartbeat in the dark
+for k in range(5): put(f0 + .3 + k * .72, thump(50), .9); put(f0 + .54 + k * .72, thump(42, .12), .55)  # and when he sees himself
+t, k = 5.6, 0                                                                                            # the clock speeds up
+while t < c1:
+    if not (f0 + .3 < t < f1): put(t, tick(k % 2), .1 + .18 * (t - 5.6) / (c1 - 5.6), pan=(.3 if k % 2 else -.3))
+    t += np.interp(t, [5.6, 21, 32, 36, 46], [.9, .6, .35, .25, .1]); k += 1
+for t, kind in C['steps']: put(t, step(kind), [.35, .55, .4][kind - 1])
+for t in C['swaps']: put(t - .3, whoosh(.6), .35)
+a, b = C['car']; n = int((b - a) * SR); xx = np.arange(n) / SR
+put(a, (np.sin(2 * np.pi * (48 + 6 * xx) * xx) * .5 + noise(b - a, 60, 400)[:n] * .5) * np.minimum(1, np.minimum(xx / .3, (b - a - xx) / .4)), .35)
 t = C['party'][0]
-while t < C['party'][1]: put(t, thump(58, .12), .55); t += .385
-for t in C['pops']: put(t, flap(.16, 900, 8000), .5); put(t + .05, thump(120, .05), .25)
-for t in C['falls']: put(t, flap(.3, 200, 3000), .7); put(t, thump(70, .09), .5)
-for t in C['sheets']: put(t - .35, flap(.3, 2000, 9000), .3); put(t, flap(.08, 600, 5000), .45)
-for t in C['whoosh']: put(t, whoosh(), .32)
-for t in C['cuts']: put(t - .05, thump(38, .35), .8); put(t, flap(.12, 100, 1200), .5)
-put(C['open'], creak(2.2), .55); put(C['close'], creak(2.5), .5)
-put(C['turn'], whoosh(1.1), .4); put(C['turn'] + 1.15, thump(60, .2), .5)
-for t in C['hand']: put(t, thump(90, .07), .45)
-put(C['slam'], thump(48, .5), 1.0); put(C['slam'], flap(.35, 150, 2500), .8)
-out = np.tanh(out * 1.3) * .85
+while t < C['party'][1]: put(t, thump(58, .12), .5); put(t + .19, noise(.05, 4000, 9000) * env(int(.05 * SR), .001, .01), .15); t += .385
+put(C['door'], creak(1.0), .4); put(C['open'], creak(1.8), .45); put(C['close'], creak(1.6), .5)
+put(C['slam'], thump(46, .6), 1.0); put(C['slam'], noise(.35, 150, 2500) * env(int(.35 * SR), .002, .08), .7)
+out = np.tanh(out * 1.2) * .85
 w = wave.open(sys.argv[2], 'wb'); w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR)
 w.writeframes((out * 32767).astype(np.int16).tobytes()); w.close()
