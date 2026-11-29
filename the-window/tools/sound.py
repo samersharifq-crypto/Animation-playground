@@ -30,9 +30,12 @@ for ch in (0, 1): out[:, ch] += (drone + air) * tone
 for t0, n_, g in ((0.15, 4, .9), (sil0 + .9, 3, .55)):
     for k in range(n_): put(t0 + k * .78, thump(52), g); put(t0 + k * .78 + .24, thump(44, .12), g * .6)
 # the clock: one tick a second at five, four a second by the time he turns
-t = 5.0; k = 0
+tk = C['ticks']; t = tk[0][0]; k = 0
 while t < sil0:
-    put(t, tick(k % 2), .16 + .22 * (t - 5) / 33, pan=(.25 if k % 2 else -.25)); t += np.interp(t, [5, 17, 25, 31, sil0], [1, .8, .55, .33, .22]); k += 1
+    put(t, tick(k % 2), .16 + .22 * (t - tk[0][0]) / (sil0 - tk[0][0]), pan=(.25 if k % 2 else -.25)); t += np.interp(t, tk[0], tk[1]); k += 1
+# the party: a muffled kick through the wall
+t = C['party'][0]
+while t < C['party'][1]: put(t, thump(58, .12), .55); t += .385
 for t in C['pops']: put(t, flap(.16, 900, 8000), .5); put(t + .05, thump(120, .05), .25)
 for t in C['falls']: put(t, flap(.3, 200, 3000), .7); put(t, thump(70, .09), .5)
 for t in C['sheets']: put(t - .35, flap(.3, 2000, 9000), .3); put(t, flap(.08, 600, 5000), .45)

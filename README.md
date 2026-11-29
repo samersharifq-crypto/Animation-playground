@@ -167,9 +167,9 @@ At the end it is calm: the city slides away, one lit window is left, and he is s
 
 ## the-window/ — «النافذة»
 
-A 50-second vertical (9:16) paper pop-up film in a real 3D room (CSS 3D, one moving camera). A life passes as one day in a window: a torn-paper sky slides behind the frame from dawn to night, and it is the only colour in a sepia halftone world. Each age is a paper card that pops up from the floor while the one before it falls flat and stays there. The man keeps his back to the window until he is old; the card spins on its heel, and its other side is the man at 80.
+A 53-second vertical (9:16) halftone paper-collage film about time. One face, one unbroken shot: his eyes stay on the same spot of the screen while the camera pushes in through them and pulls back out years later, somewhere else. Newborn with his parents → schoolboy → graduate → the party years → the office → alone at home → an old man who finally turns to the window.
 
-Camera: pull-back from the opening shutters, a low orbit, a push-in with a tilt, a rack focus, a dolly zoom, an overhead shot of the fallen selves, and a close-up of two palms on the glass.
+The window is behind him in every place and gets smaller with every age. The wall clock and the torn-paper sky in the window (the only colour) run faster and faster, then stop.
 
 - `index.html`: the playable film (space = play/pause, R = restart, `?clean` hides the controls).
 - `the-window.mp4`: the rendered 1080×1920 video with foley (no music).
