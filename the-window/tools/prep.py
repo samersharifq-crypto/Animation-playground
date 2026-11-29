@@ -34,8 +34,8 @@ def cut(name, holes=False, maxw=1000, split=False, canvas=False, fade_below=None
         if o.width > maxw: o = o.resize((maxw, int(o.height * maxw / o.width)), Image.LANCZOS)
         save(o, (out or name) + (str(i) if split else ''))
 
-for n in ['parents', 'baby', 'child', 'grad', 'ref', 'm40', 'm60', 'm80', 'back']: cut('p_' + n, canvas=True, maxw=1200)
-cut('desks', maxw=1400); cut('clock', maxw=500); cut('phone', maxw=400); cut('frame', holes=True)
+for n in ['parents', 'baby', 'child', 'grad', 'party', 'm40', 'm60', 'm80', 'back']: cut('p_' + n, canvas=True, maxw=1200)
+cut('desks', maxw=1400); cut('clock', maxw=500); cut('frame', holes=True)
 cut('shutters', split=True, maxw=400); cut('friends', split=True, maxw=700); cut('pages', split=True, maxw=300)
 cut('caps', split=True, maxw=420, fade_below=.6); cut('party', split=True, maxw=420, fade_below=.6)
 

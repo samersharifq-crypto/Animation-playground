@@ -17,7 +17,7 @@ const dir = path.join(__dirname, '..'), fps = 24;
   fs.writeFileSync(path.join(dir, 'narration-timing.srt'), C.lines.map((l, i) => `${i + 1}\n${ts(l.start)} --> ${ts(l.end)}\n${l.text}\n`).join('\n'));
   const silent = path.join(dir, '.video-silent.mp4');
   const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(fps), '-i', '-', '-c:v', 'libx264',
-    '-profile:v', 'main', '-level', '4.0', '-preset', 'slow', '-crf', '29', '-pix_fmt', 'yuv420p', silent], { stdio: ['pipe', 'inherit', 'inherit'] });
+    '-profile:v', 'main', '-level', '4.0', '-preset', 'slow', '-crf', '33', '-pix_fmt', 'yuv420p', silent], { stdio: ['pipe', 'inherit', 'inherit'] });
   for (const w of [0, 1, 2]) { await pg.evaluate(t => window.__seek(t), w); await pg.screenshot({ type: 'jpeg' }); }
   const n = Math.ceil(total * fps);
   for (let i = 0; i < n; i++) {
