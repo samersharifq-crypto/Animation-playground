@@ -164,3 +164,14 @@ At the end it is calm: the city slides away, one lit window is left, and he is s
 - `torn-paper-lucid.mp4` is the 1080×1920 video. `torn-paper-lucid-16x9.mp4` and `torn-paper-lucid-1x1.mp4` show the same film mounted on kraft paper for landscape and square feeds.
 - **Voice-over**: `narration-timing.srt` has each Arabic line with its exact on-screen timing. Record it, save it as `narration.mp3` next to `index.html`, and the player plays it in sync. Running `node torn-paper-lucid/tools/record.js` then mixes it into all three videos (needs Playwright, ffmpeg, python3 + numpy).
 - `img/` holds the photo cut-outs from an earlier version; the current film doesn't use them.
+
+## the-window/ — «النافذة»
+
+A 50-second vertical (9:16) paper pop-up film in a real 3D room (CSS 3D, one moving camera). A life passes as one day in a window: a torn-paper sky slides behind the frame from dawn to night, and it is the only colour in a sepia halftone world. Each age is a paper card that pops up from the floor while the one before it falls flat and stays there. The man keeps his back to the window until he is old; the card spins on its heel, and its other side is the man at 80.
+
+Camera: pull-back from the opening shutters, a low orbit, a push-in with a tilt, a rack focus, a dolly zoom, an overhead shot of the fallen selves, and a close-up of two palms on the glass.
+
+- `index.html`: the playable film (space = play/pause, R = restart, `?clean` hides the controls).
+- `the-window.mp4`: the rendered 1080×1920 video with foley (no music).
+- `narration-timing.srt`: the Arabic narration lines with their on-screen timings. Put a voice-over at `narration.mp3` and `node the-window/tools/record.js` mixes it in.
+- `tools/prep.py` cuts the generated collage images into the film's assets, `tools/sound.py` builds the foley, `tools/shots.js` makes a contact sheet of stills.
