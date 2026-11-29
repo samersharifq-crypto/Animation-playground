@@ -1,6 +1,6 @@
-"""Sound for THE WINDOW: a soft music box at the birth, air and birds when the window opens, paper footsteps
-from the drawings, a wooden clock that speeds up, the car, a party through a wall, a heartbeat when he sees himself,
-wind in the chase, and a low bell when the shutters close.  usage: sound.py cues.json out.wav"""
+"""Foley for THE WINDOW, no music: a wooden latch and air when the window opens, birds, paper footsteps from the
+drawings, a wooden clock that speeds up, the car, a party through a wall, a heartbeat when he sees himself,
+wind in the chase, and the shutters banging shut.  usage: sound.py cues.json out.wav"""
 import sys, json, wave
 import numpy as np
 C = json.load(open(sys.argv[1])); SR = 44100; N = int(C['total'] * SR)
@@ -38,11 +38,9 @@ room = noise(C['total'], 60, 500)[:N] * .025 * np.interp(x, [0, 2, f0, f0 + .4, 
 wind = noise(C['total'], 300, 3500)[:N] * np.interp(x, [c0, c0 + 2, c1, c1 + 1.5], [0, .1, .17, 0]) * (x >= c0)
 for ch in (0, 1): out[:, ch] += room + wind
 
-# the birth: a music box, soft and slow, while the window opens
-MB = [(0.3, 72), (0.9, 76), (1.5, 79), (2.1, 84), (2.9, 83), (3.5, 79), (4.1, 76), (4.7, 77), (5.3, 79)]
-for t, m in MB: put(t, tone(440 * 2 ** ((m - 69) / 12), 2.5, .9), .16, pan=(m - 78) / 20)
-for t, m in [(.3, 48), (2.1, 53), (4.1, 55)]: put(t, tone(440 * 2 ** ((m - 69) / 12), 3.5, 1.6, ((1, 1), (2, .2))), .12)
-put(C['open'], air(2.2), .12); put(C['open'] + .9, bell(1568, 3), .05, .3)
+# the birth: a wooden latch, the shutters swinging open, air coming in
+def latch(): n = int(.12 * SR); return noise(.12, 600, 5000) * env(n, .001, .015) + .4 * thump(160, .03)[:n]
+put(C['open'] - .05, latch(), .35); put(C['open'] + .1, air(2.2), .14); put(C['open'] + 1.3, thump(110, .05), .22); put(C['open'] + 1.45, thump(95, .05), .18)
 birds(1.6, 5.2, .035); birds(5.8, 21, .06)
 put(C['door'], tone(220, .3, .05, ((1, 1), (3.1, .4))) + noise(.3, 400, 3000)[:int(.3 * SR)] * env(int(.3 * SR), .002, .03), .25)
 put(C['door'] + .3, air(1.2), .15)
@@ -59,10 +57,9 @@ t = C['party'][0]
 while t < C['party'][1]: put(t, thump(60, .1), .3); t += .385
 # he sees himself: everything drops away, a heartbeat
 for k in range(5): put(f0 + .3 + k * .75, thump(48, .14), .55); put(f0 + .52 + k * .75, thump(42, .1), .32)
-put(f0 + .2, bell(392, 5), .07)
-# the end: the shutters close, a low bell, and the music box again, slower
-put(C['close'], air(1.4), .1); put(C['slam'], thump(60, .12), .45); put(C['slam'], bell(196, 6), .12)
-for i, (t, m) in enumerate([(51.6, 84), (52.6, 79), (53.6, 76), (54.8, 72)]): put(t, tone(440 * 2 ** ((m - 69) / 12), 2.6, 1.1), .12)
+# the end: the shutters bang shut, then only the wind dying away
+put(C['close'], air(1.4), .1); put(C['slam'] - .04, latch(), .3); put(C['slam'], thump(70, .18), .6); put(C['slam'] + .09, thump(85, .1), .3)
+put(C['slam'] + .2, noise(3.5, 150, 1200) * np.linspace(1, 0, int(3.5 * SR)) ** 2, .06)
 
 out = np.tanh(out * 1.1) * .9
 w = wave.open(sys.argv[2], 'wb'); w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR)
