@@ -25,6 +25,9 @@
     background-image: repeating-linear-gradient(#0000 0 13px, #6b523a44 13px 15px); box-shadow: 0 0 0 3px #f4ecdc; }
   /* 2D passes over the 3D picture */
   .fx { position: absolute; inset: 0; pointer-events: none; }
+  #insert { background: #1a0d0a; overflow: hidden; display: none; }
+  #insBg { position: absolute; inset: -200px; }
+  #insFace { position: absolute; left: -40px; bottom: -80px; width: 1180px; transform-origin: 60% 40%; }
   #bloom { mix-blend-mode: screen; }
   #grade { mix-blend-mode: soft-light; }
   #vig { background: radial-gradient(ellipse at 50% 46%, #0000 42%, #000b 100%); }
@@ -45,6 +48,7 @@
 <body>
 <div id="stage">
   <div id="world"></div>
+  <div class="fx" id="insert"><div id="insBg"></div><img id="insFace" src="img/face80.webp"></div>
   <div class="fx" id="bloom"></div>
   <div class="fx" id="grade"></div>
   <div class="fx" id="vig"></div>
@@ -86,7 +90,7 @@ const sky = el(world, 'plane', `width:900px;height:2410px`, `<img src="img/sky.w
 const skyBack = el(world, '', `width:2600px;height:2600px;background:#04060b;transform:translate3d(-1200px,-2400px,-420px)`);
 const wall = el(world, 'plane', `width:${RW}px;height:${RH}px;transform:translate3d(${-RW / 2}px,${-RH}px,0)`, twoTone('wall'));
 const floor = el(world, 'plane', `width:${RW}px;height:${RD}px;overflow:hidden;transform:translate3d(${-RW / 2}px,0,0) rotateX(90deg)`, twoTone('floor') + '<div id="shaft" style="mix-blend-mode:screen"></div>');
-const ceil = el(world, 'plane', `width:${RW}px;height:${RD}px;transform:translate3d(${-RW / 2}px,${-RH}px,0) rotateX(90deg)`, twoTone('floor'));
+const ceil = el(world, 'plane', `width:${RW}px;height:${RD}px;transform:translate3d(${-RW / 2}px,${-RH}px,0) rotateX(90deg)`, twoTone('ceil'));
 const sideL = el(world, 'plane', `width:${RD}px;height:${RH}px;transform:translate3d(${-RW / 2}px,${-RH}px,0) rotateY(-90deg)`, twoTone('side'));
 const sideR = el(world, 'plane', `width:${RD}px;height:${RH}px;transform:translate3d(${RW / 2}px,${-RH}px,0) rotateY(-90deg)`, twoTone('side'));
 const ROOM = [wall, floor, ceil, sideL, sideR];
@@ -94,7 +98,7 @@ const shaft = floor.querySelector('#shaft');
 shaft.style.cssText += `;left:${WIN.x + RW / 2 - 650}px;top:0;width:1300px;height:${RD}px;transform-origin:50% 0`;
 const frame = el(world, '', `transform:translate3d(${WIN.x - WIN.w / 2}px,${WIN.y - WIN.h / 2}px,6px)`, `<img src="img/frame.webp" style="width:${WIN.w}px;height:${WIN.h}px;filter:drop-shadow(0 8px 10px #000a)">`);
 // shutters: hinged on the frame, they swing into the room
-const SH = { w: 252, h: 520 };
+const SH = { w: 212, h: 520 };
 const shut = [-1, 1].map((s, i) => el(world, '', `transform-style:preserve-3d`, `<img src="img/shutters${i}.webp" style="width:${SH.w}px;height:${SH.h}px;left:${s < 0 ? 0 : -SH.w}px;transform-origin:50% 50%">`));
 
 // the hand of the child on the far side of the glass, and the old hand on this side
@@ -110,9 +114,9 @@ const CARDS = {
   child: { img: 'age6', h: 430, ax: .42, flip: 1, x: -110, z: 640, up: 5.3, down: 11.0, fall: { a: 55, b: 90 },
     extra: `<img src="img/toys.webp" style="width:320px;height:143px;left:-470px;top:-140px;transform:translateZ(40px)">` },
   youth: { img: 'age20', h: 520, ax: .42, flip: 1, x: -130, z: 640, up: 11.3, down: 17.0, fall: { a: -60, b: -90 },
-    extra: `<div id="phone" style="left:-232px;top:-318px;width:44px;height:80px;border-radius:8px;background:#dff1ff;box-shadow:0 0 0 4px #1b2334,0 0 40px 8px #9fd0ff99,0 0 160px 50px #6db4ff44;transform:translateZ(6px) rotate(-24deg)"></div>` },
+    extra: `<img id="phone" class="nofx" src="img/phone.webp" style="width:50px;height:91px;left:-236px;top:-322px;transform:translateZ(6px) rotate(-24deg);filter:brightness(1.15) drop-shadow(0 0 26px #9fd0ff) drop-shadow(0 0 90px #6db4ffaa)">` },
   man: { img: 'age40', h: 700, ax: .42, flip: 1, x: -60, z: 620, up: 17.3, down: 25.0, fall: { a: 55, b: -90 },
-    extra: `<div style="left:-760px;top:-330px;width:540px;height:330px;overflow:hidden;transform:translateZ(46px)"><img src="img/desk.webp" style="width:848px;height:330px;left:-308px"></div>` },
+    extra: `<img src="img/desk.webp" style="width:440px;height:394px;left:-690px;top:-394px;transform:translateZ(46px)">` },
   old: { img: 'age60', h: 900, ax: .5, flip: 1, x: P0.x, z: P0.z, up: 25.3, down: 45.0, fall: { a: 6, b: -90 }, slow: 1,
     backImg: { img: 'age80', h: 925, ax: .3 } },
   chair: { img: 'chair', h: 540, ax: .45, x: 300, z: 760, up: 25.7, down: 99, fall: { a: 0, b: 90 } },
@@ -138,12 +142,12 @@ function buildCard(k, c) {
   c.shImg = c.sh.firstChild;
 }
 // three sheets of paper that land on the desk: tomorrow… later… when I have time
-const sheets = [19.0, 20.6, 22.2].map(() => el(world, 'sheet'));
+const sheets = [19.0, 20.6, 22.2].map((_, i) => el(world, '', '', `<img src="img/sheets${i}.webp" style="width:78px;height:162px;left:-39px;top:-81px">`));
 // dust in the light
 const motes = Array.from({ length: 46 }, (_, i) => ({ el: el(world, 'mote'), x: -380 + rnd(i, 1) * 900, y: -1350 + rnd(i, 2) * 1250, z: 120 + rnd(i, 3) * 1000 }));
 
 // ---------- the sky: 0 dawn · 1 morning · 2 noon · 3 afternoon · 4 sunset · 5 night ----------
-const SKY_Y = [.085, .255, .42, .585, .7, .95];
+const SKY_Y = [.085, .255, .42, .585, .7, .965];
 const SKY_C = [[250, 205, 195], [242, 186, 92], [150, 205, 236], [242, 122, 42], [216, 52, 40], [58, 78, 140]];
 const SKY_L = [.6, 1, 1, .95, .85, .3], SHADOW_LEN = [1.5, 1.1, .7, 1.5, 2.2, 1.2];
 const table = (T, s) => { const i = Math.min(4, Math.floor(s)), u = s - i; return Array.isArray(T[i]) ? T[i].map((v, j) => lerp(v, T[i + 1][j], u)) : lerp(T[i], T[i + 1], u); };
@@ -248,7 +252,7 @@ function draw(t) {
     const turn = k === 'old' ? seg(t, 32.7, 33.9) * 180 : 0;
     c.spin.style.transform = `rotateY(${turn}deg)`;
     const lit = (.42 + .62 * mood * (.5 + .5 * L)) * (dn >= 1 ? .8 : 1) + (k === 'chair' ? .75 * seg(t, 45.5, 47) : 0);
-    for (const im of c.spin.querySelectorAll('img')) im.style.filter = `brightness(${lit.toFixed(2)}) ${dn > 0 ? '' : dof(c.z)}`;
+    for (const im of c.spin.querySelectorAll('img:not(.nofx)')) im.style.filter = `brightness(${lit.toFixed(2)}) ${dn > 0 ? '' : dof(c.z)}`;
     // shadow on the floor, thrown away from the window like the hand of a sundial
     const dx = c.x - WIN.x, ang = -Math.atan2(dx, c.z) * 180 / Math.PI + sun * 1.6 + (top ? (t - 28.2) * 9 : 0);
     c.shImg.style.transform = `rotate(${ang}deg) scale(${turn > 90 ? -1 : 1},${-table(SHADOW_LEN, s)})`;
@@ -259,7 +263,7 @@ function draw(t) {
   sheets.forEach((e, i) => {
     const t0 = [19.0, 20.6, 22.2][i], u = seg(t, t0 - .5, t0, x => x * x);
     e.style.display = t > t0 - .5 && t < 25 ? '' : 'none';
-    e.style.transform = `translate3d(${-440 + i * 48}px,${lerp(-1500, -352 - i * 5, u)}px,${690 + i * 4}px) rotateX(${lerp(200, 84, u)}deg) rotateZ(${lerp(120, 12 - i * 14, u)}deg)`;
+    e.style.transform = `translate3d(${-500 + i * 46}px,${lerp(-1500, -400 - i * 4, u)}px,${680 + i * 5}px) rotateX(${lerp(220, 82, u)}deg) rotateZ(${lerp(130, 14 - i * 16, u)}deg)`;
   });
   motes.forEach((m, i) => {
     const y = ((m.y + t * (6 + 9 * rnd(i, 5)) + 1400) % 1300) - 1380;
@@ -275,12 +279,21 @@ function draw(t) {
   handChild.style.transform = `translate3d(${WIN.x - 82}px,${lerp(WIN.y + 330, WIN.y - 120, ch)}px,-26px) rotateZ(${11 + (rnd(f12, 32) - .5) * .8}deg)`;
   handChild.firstChild.style.filter = `brightness(1.08) drop-shadow(0 0 22px rgba(255,236,200,${.8 * ch}))`;
 
+  // insert shot: his face, the first time the light of the window touches it
+  const ins = t >= 34.5 && t < 36.7, iu = clamp((t - 34.5) / 2.2);
+  $('insert').style.display = ins ? 'block' : 'none'; world.style.visibility = ins ? 'hidden' : '';
+  if (ins) {
+    $('insBg').style.background = `radial-gradient(circle 900px at ${95 - iu * 6}% 12%, rgba(${rgb},.95), rgba(${rgb},.35) 45%, #1a0d0a 80%)`;
+    $('insFace').style.transform = `translate(${-30 * iu}px,${(rnd(f12, 41) - .5) * 3}px) scale(${1 + .1 * iu}) rotate(${(rnd(f12, 42) - .5) * .5}deg)`;
+    $('insFace').style.filter = `brightness(${.82 + .25 * iu}) drop-shadow(-24px 30px 40px #000c)`;
+  }
+
   // 2D passes: bloom on the window, colour of the hour, flashes on the cuts, black
   const sr = stage.getBoundingClientRect(), fr = frame.firstChild.getBoundingClientRect(), k = 1080 / sr.width;
   const bx = ((fr.left + fr.right) / 2 - sr.left) * k, by = ((fr.top + fr.bottom) / 2 - sr.top) * k, br = Math.max(260, fr.width * k * 1.25);
-  $('bloom').style.background = top ? 'none' : `radial-gradient(circle ${br}px at ${bx}px ${by}px, rgba(${rgb},${.6 * L}), rgba(${rgb},0))`;
+  $('bloom').style.background = top ? 'none' : ins ? `radial-gradient(circle 1100px at 100% 8%, rgba(${rgb},.55), rgba(${rgb},0))` : `radial-gradient(circle ${br}px at ${bx}px ${by}px, rgba(${rgb},${.6 * L}), rgba(${rgb},0))`;
   $('grade').style.background = `rgba(${rgb},${(.3 * L + .12).toFixed(3)})`;
-  const cuts = [5.3, 11.3, 17.3, 25.3, 28.2, 31, 44];
+  const cuts = [5.3, 11.3, 17.3, 25.3, 28.2, 31, 34.5, 36.7, 44];
   $('flash').style.opacity = Math.max(0, ...cuts.map(c => t >= c && t < c + .17 ? .32 * (1 - (t - c) / .17) : 0));
   $('black').style.opacity = Math.max(K(t, [[0, 1], [.5, .25], [1.4, 0]]), K(t, [[46.6, 0], [48.2, .55]]), K(t, [[49.4, 0], [50, 1]]));
   $('grain').style.transform = `translate(${rnd(f12, 3) * 50}px,${rnd(f12, 4) * 50}px)`;
@@ -290,7 +303,7 @@ function draw(t) {
 // sound cues for tools/sound.py
 const CUES = { total: TOTAL, lines: LINES.map(L => ({ start: L.at[0], end: Math.min(L.hide, TOTAL), text: L.w.join(' ') })),
   pops: Object.values(CARDS).map(c => c.up), falls: Object.values(CARDS).filter(c => c.down < 90).map(c => c.down + .45),
-  sheets: [19.0, 20.6, 22.2], whoosh: [4.7, 10.8, 16.8, 24.8, 41.6], open: .8, close: 44.3, slam: 47, turn: 32.7, hand: [39.5, 40.4], cuts: [28.2, 31, 44],
+  sheets: [19.0, 20.6, 22.2], whoosh: [4.7, 10.8, 16.8, 24.8, 41.6], open: .8, close: 44.3, slam: 47, turn: 32.7, hand: [39.5, 40.4], cuts: [28.2, 31, 34.5, 44],
   silence: [38.6, 41.5] };
 
 // ---------- boot ----------
