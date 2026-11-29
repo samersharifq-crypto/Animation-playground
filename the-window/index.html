@@ -6,16 +6,16 @@
 <title>النافذة</title>
 <style>
   /* النافذة — THE WINDOW. One face, one unbroken shot, and a window that shrinks.
-     - His eyes stay on the same spot of the screen for the whole film; the camera pushes in through them
-       and pulls back out a few years later, somewhere else
-     - The window behind him gets smaller with every age; the clock and the sky in the window run faster
+     - The window is the biggest thing in every place and gets smaller with every age; he stands under it
+     - Each place gives way to the next differently: through the window, a tear, a whip, his eyes, a falling card, a clock hand
+     - The clock and the sky in the window run faster and faster
      - ?capture is used by tools/record.js, ?clean hides the controls. Space = play/pause, R = restart */
   @font-face { font-family: "Reem Kufi"; font-weight: 700; src: url("img/ReemKufi-Bold.woff2") format("woff2"); }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { width: 100%; height: 100%; background: #0b0a09; overflow: hidden; }
   #stage { position: absolute; left: 50%; top: 50%; width: 1080px; height: 1920px; overflow: hidden; background: #0a0c12; direction: ltr; }
-  #scene, #scene div, #scene img, .fx { position: absolute; left: 0; top: 0; }
-  #scene { width: 1080px; height: 1920px; }
+  #scenes, #scenes div, #scenes img, .fx { position: absolute; left: 0; top: 0; }
+  #scenes { width: 1080px; height: 1920px; }
   .layer { width: 1080px; height: 1920px; transform-origin: 540px 960px; isolation: isolate; }
   .wall { width: 1080px; height: 1920px; }
   .cut { filter: drop-shadow(0 14px 16px #000a); }
@@ -37,12 +37,9 @@
 </head>
 <body>
 <div id="stage">
-  <div id="scene">
-    <div class="layer" id="Lwall"></div>
-    <div class="layer" id="Lmid"></div>
-    <div class="layer" id="Lface"></div>
-    <div class="layer" id="Lfg"></div>
-  </div>
+  <div id="scenes"></div>
+  <div class="fx" id="ripEdge"></div>
+  <div class="fx" id="sweep"></div>
   <div class="fx" id="lights"></div>
   <div class="fx" id="grade"></div>
   <div class="fx" id="vig"></div>
@@ -55,7 +52,7 @@
 <script>
 const Q = new URLSearchParams(location.search), CAPTURE = Q.has('capture');
 if (CAPTURE || Q.has('clean')) document.getElementById('ui').style.display = 'none';
-const $ = id => document.getElementById(id), stage = $('stage'), SZ = window.SIZES_DATA, TOTAL = 53;
+const $ = id => document.getElementById(id), stage = $('stage'), SZ = window.SIZES_DATA, TOTAL = 54;
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), lerp = (a, b, u) => a + (b - a) * u;
 const ease = u => u * u * (3 - 2 * u), out3 = u => 1 - Math.pow(1 - u, 3);
 const seg = (t, a, b, e = ease) => e(clamp((t - a) / (b - a)));
@@ -69,65 +66,63 @@ function el(parent, css, html) { const d = document.createElement('div'); if (cs
 function pic(parent, name, w, css = '') { const im = document.createElement('img'); im.src = `img/${name}.webp`; im.className = 'cut'; const s = SZ[name];
   im.style.cssText = `width:${w}px;height:${w * s[1] / s[0]}px;${css}`; im._w = w; im._h = w * s[1] / s[0]; parent.appendChild(im); return im; }
 
-// ---------- the ages. mx,my,d = the point between his eyes and the distance between them, in 1500ths of the picture width
-const EX = 540, EY = 960;             // where his eyes are on screen, always
-const P = [
-  { n: 'parents', mx: 770, my: 1060, d: 110, rest: 73.3, wall: 0 },
-  { n: 'baby',    mx: 730, my: 985,  d: 340, rest: 300, wall: 0 },
-  { n: 'child',   mx: 740, my: 792,  d: 260, rest: 215, wall: 1 },
-  { n: 'grad',    mx: 725, my: 842,  d: 250, rest: 215, wall: 2 },
-  { n: 'party',   mx: 760, my: 805,  d: 240, rest: 215, wall: 3 },
-  { n: 'm40',     mx: 762, my: 785,  d: 245, rest: 215, wall: 4 },
-  { n: 'm60',     mx: 700, my: 775,  d: 230, rest: 215, wall: 5 },
-  { n: 'm80',     mx: 735, my: 790,  d: 290, rest: 215, wall: 5 },
-  { n: 'back',    mx: 740, my: 640,  d: 260, rest: 215, wall: 5 },
+// ---------- the places. The window is the biggest thing in every one of them; he stands under it or beside it.
+// win: centre x, top, width at the start and end of the scene · who: picture, the point between the eyes (1500ths of the
+// picture width), where that point sits on screen, picture width on screen · clock: centre
+const S = [
+  { wall: 'home',   win: [540, 190, 1000, 960], who: { n: 'parents', mx: 770, my: 1060, x: 540, y: 1545, W: 800 }, clock: [950, 1560], shut: 1 },
+  { wall: 'class',  win: [540, 190, 860, 830],  who: { n: 'child',   mx: 740, my: 792,  x: 540, y: 1450, W: 750 }, clock: [112, 1330] },
+  { wall: 'uni',    win: [420, 190, 740, 710],  who: { n: 'grad',    mx: 725, my: 842,  x: 670, y: 1470, W: 750 }, clock: [150, 1320] },
+  { wall: 'party',  win: [610, 190, 620, 590],  who: { n: 'party',   mx: 760, my: 805,  x: 400, y: 1450, W: 750 }, clock: [150, 1010] },
+  { wall: 'office', win: [720, 190, 520, 490],  who: { n: 'm40',     mx: 762, my: 785,  x: 400, y: 1450, W: 750 }, clock: [880, 1060] },
+  { wall: 'old',    win: [740, 250, 420, 390],  who: { n: 'm60',     mx: 700, my: 775,  x: 420, y: 1450, W: 750 }, clock: [150, 560] },
+  { wall: 'old',    win: [540, 300, 360, 330],  who: { n: 'm80',     mx: 735, my: 790,  x: 540, y: 1450, W: 780 }, clock: [150, 620], shut: 1,
+    who2: { n: 'back', mx: 740, my: 640, x: 540, y: 1390, W: 780 } },
 ];
-const TM = [6.0, 8.2, 14.3, 20.3, 26.8, 33.3, 39.3, 45.0];   // the moment each age becomes the next
-const PEAK = 1500, DIN = 1.0, DOUT = .8, FLIP = 7;           // eye distance on screen at the peak of a push-in
-const WALLS = ['home', 'class', 'uni', 'party', 'office', 'old'];
-const Lwall = $('Lwall'), Lmid = $('Lmid'), Lface = $('Lface'), Lfg = $('Lfg');
-const walls = WALLS.map(w => { const im = document.createElement('img'); im.src = `img/w_${w}.webp`; im.className = 'wall'; Lwall.appendChild(im); return im; });
-P.forEach(p => { const W = p.rest / (p.d / 1500), ox = p.mx / 1500 * W, oy = p.my / 1500 * W;
-  p.el = pic(Lface, 'p_' + p.n, W, `left:${EX - ox}px;top:${EY - oy}px;transform-origin:${ox}px ${oy}px`); });
-
-// the window, on the wall
-const win = el(Lwall, 'transform-origin:0 0'), glow = el(win, 'mix-blend-mode:screen;border-radius:50%');
-const skyBox = el(win, 'overflow:hidden;background:#0a1020'), sky = document.createElement('img'); sky.src = 'img/sky.webp'; skyBox.appendChild(sky);
-const frame = pic(win, 'frame', 100), shL = pic(win, 'shutters0', 50, 'transform-origin:0 50%'), shR = pic(win, 'shutters1', 50, 'transform-origin:100% 50%');
-const FR = SZ.frame[1] / SZ.frame[0];
-// the clock, on the wall
-const clock = el(Lwall, 'left:28px;top:560px;width:170px;height:177px'); pic(clock, 'clock', 170);
-const hh = el(clock, 'left:81px;top:50px;width:8px;height:40px'), mh = el(clock, 'left:82px;top:28px;width:6px;height:62px'); hh.className = mh.className = 'hand';
-
+// how each place gives way to the next, and when
+const TR = [{ t: 7.2, k: 'window', a: 1.1, b: 1.0 }, { t: 13.6, k: 'rip', a: 0, b: .75 }, { t: 19.6, k: 'whip', a: .28, b: .4 },
+            { t: 26.2, k: 'eye', a: 1.0, b: .85 }, { t: 32.6, k: 'fall', a: 0, b: .95 }, { t: 38.6, k: 'clock', a: 0, b: 1.1 }];
+const TFLIP = 45, FR = SZ.frame[1] / SZ.frame[0], scenesEl = $('scenes');
+S.forEach((s, i) => {
+  s.root = el(scenesEl, 'width:1080px;height:1920px;overflow:hidden;background:#0a0c12');
+  s.camT = el(s.root, 'width:1080px;height:1920px'); s.cam = el(s.camT, 'width:1080px;height:1920px');
+  s.wallEl = document.createElement('img'); s.wallEl.src = `img/w_${s.wall}.webp`; s.wallEl.className = 'wall'; s.cam.appendChild(s.wallEl);
+  s.winEl = el(s.cam, 'transform-origin:0 0'); s.glow = el(s.winEl, 'mix-blend-mode:screen;border-radius:50%');
+  s.skyBox = el(s.winEl, 'overflow:hidden;background:#0a1020'); s.sky = document.createElement('img'); s.sky.src = 'img/sky.webp'; s.skyBox.appendChild(s.sky);
+  s.frame = pic(s.winEl, 'frame', 100);
+  if (s.shut) s.sh = [pic(s.winEl, 'shutters0', 50, 'transform-origin:0 50%'), pic(s.winEl, 'shutters1', 50, 'transform-origin:100% 50%')];
+  s.clockEl = el(s.cam, `left:${s.clock[0] - 95}px;top:${s.clock[1] - 99}px;width:190px;height:198px`); pic(s.clockEl, 'clock', 190);
+  s.hh = el(s.clockEl, 'left:91px;top:56px;width:8px;height:44px'); s.mh = el(s.clockEl, 'left:92px;top:32px;width:6px;height:68px'); s.hh.className = s.mh.className = 'hand';
+  s.mid = el(s.cam, '');
+  for (const w of [s.who, s.who2]) if (w) { const ox = w.mx / 1500 * w.W, oy = w.my / 1500 * w.W;
+    w.el = pic(s.cam, 'p_' + w.n, w.W, `left:${w.x - ox}px;top:${w.y - oy}px;transform-origin:${ox}px ${oy}px`); }
+  s.fg = el(s.cam, '');
+});
 // things that belong to one place
-const desks = pic(Lfg, 'desks', 1380, 'left:-150px;top:1500px');
-const caps = ['caps1', 'caps4', 'caps5'].map(n => pic(Lmid, n, 190));
-const disco = pic(Lmid, 'party0', 210, 'left:40px;top:150px;transform-origin:50% 0'), balloons = ['party2', 'party3', 'party4'].map(n => pic(Lmid, n, 170));
-const friends = [pic(Lfg, 'friends0', 520, 'left:-170px;top:1180px;filter:brightness(.45) drop-shadow(0 0 20px #000)'), pic(Lfg, 'friends1', 520, 'left:730px;top:1210px;filter:brightness(.45) drop-shadow(0 0 20px #000)')];
-const phone = el(Lfg, 'left:200px;top:1180px;width:600px;height:760px;mix-blend-mode:screen;background:radial-gradient(closest-side, #a9d4ffb0, #6db4ff40 45%, #0000)');   // the light of his phone
-const pages = [0, 1, 2, 3, 4, 0, 2, 3].map(i => pic(Lmid, 'pages' + i, 150));
-const BY = { 1: [desks], 2: caps, 3: [disco, ...balloons, ...friends, phone], 4: pages };   // wall index → its things
+const desks = pic(S[1].fg, 'desks', 1380, 'left:-150px;top:1710px');
+const caps = ['caps1', 'caps4', 'caps5'].map(n => pic(S[2].mid, n, 190));
+const disco = pic(S[3].mid, 'party0', 230, 'left:30px;top:120px;transform-origin:50% 0'), balloons = ['party2', 'party3', 'party4'].map(n => pic(S[3].mid, n, 180));
+const friends = [pic(S[3].fg, 'friends0', 470, 'left:610px;top:1230px;filter:brightness(.42) drop-shadow(0 0 20px #000)'), pic(S[3].fg, 'friends1', 430, 'left:820px;top:1330px;filter:brightness(.35) drop-shadow(0 0 20px #000)')];
+const phone = el(S[3].fg, 'left:80px;top:1440px;width:600px;height:700px;mix-blend-mode:screen;background:radial-gradient(closest-side, #a9d4ffb0, #6db4ff40 45%, #0000)');
+const pages = [0, 1, 2, 3, 4, 0, 2, 3].map(i => pic(S[4].mid, 'pages' + i, 150));
 
 // ---------- time runs faster: cumulative sky cycles and clock turns ----------
-const SKYC = [[0, .07], [6, .09], [9, .2], [14.3, .3], [15.5, .38], [20.3, .46], [21.5, .5], [26.8, 3.2], [33.3, 9.6], [39.3, 27.72], [40.4, 27.74], [45, 27.76], [47, 27.78], [50, 27.96]];
-const CLK = [[0, .02], [8, .1], [14.3, .5], [20.3, 1.6], [26.8, 5], [33.3, 16], [39.3, 52], [40.6, 52.3], [53, 52.3]];
+const SKYC = [[0, .07], [7.2, .12], [8.2, .2], [13.6, .3], [14.3, .38], [19.6, .46], [20.5, .5], [26.2, 3.3], [32.6, 9.7], [38.6, 27.72], [39.6, 27.74], [45, 27.76], [47, 27.78], [50, 27.96]];
+const CLK = [[0, .02], [7.2, .1], [13.6, .5], [19.6, 1.6], [26.2, 5], [32.6, 16], [38.6, 52], [40, 52.3], [54, 52.3]];
 const SKY_P = [.085, .255, .42, .585, .7, .965];
 const SKY_C = [[250, 205, 195], [242, 186, 92], [150, 205, 236], [242, 122, 42], [216, 52, 40], [40, 56, 110]];
 function skyColor(pos) { let i = 0; while (i < 4 && pos > SKY_P[i + 1]) i++; const u = clamp((pos - SKY_P[i]) / (SKY_P[i + 1] - SKY_P[i])); return SKY_C[i].map((v, j) => Math.round(lerp(v, SKY_C[i + 1][j], u))); }
-// the window: width and where it hangs
-const WW = [[0, 960], [7.9, 940], [8.5, 720], [14, 700], [14.6, 540], [20, 520], [20.6, 400], [26.5, 380], [27.1, 280], [33, 262], [33.6, 180], [39, 168], [39.6, 112], [53, 104]];
-const WX = [[0, 540], [26.5, 540], [27.1, 800], [39, 800], [39.6, 540], [53, 540]];
 
 // ---------- captions ----------
 const LINES = [
-  { t: 1.6, w: ['يومَ', 'وُلدتَ…', 'فُتحت', 'لك', 'نافذة.'], red: [4], hide: 5.2 },
-  { t: 9.8, w: ['قالوا', 'لك:', 'الوقتُ', 'أمامك…', 'طويل.'], red: [4], hide: 13.4 },
-  { t: 22.2, w: ['فصدّقت.'], red: [0], hide: 25.8 },
-  { t: 28.4, w: ['غدًا…', 'لاحقًا…', 'حين', 'أتفرّغ.'], at: [28.4, 29.5, 30.6, 31.05], red: [0, 1], hide: 32.4 },
-  { t: 34.9, w: ['والنافذة…', 'لم', 'تكن', 'تنتظر.'], red: [1, 2, 3], hide: 38.4 },
-  { t: 41.0, w: ['التفتَّ', 'أخيرًا…'], red: [1], hide: 44.4 },
-  { t: 46.2, w: ['لكنّ', 'الشمسَ', 'كانت', 'تغيب.'], red: [3], hide: 49.4 },
-  { t: 50.3, w: ['نافذتُك', 'مفتوحةٌ', 'الآن…', 'فالتفت.'], red: [3], hide: 99, end: 1 },
+  { t: 1.8, w: ['يومَ', 'وُلدتَ…', 'فُتحت', 'لك', 'نافذة.'], red: [4], hide: 5.8 },
+  { t: 9.0, w: ['قالوا', 'لك:', 'الوقتُ', 'أمامك…', 'طويل.'], red: [4], hide: 13.0 },
+  { t: 21.2, w: ['فصدّقت.'], red: [0], hide: 25.0 },
+  { t: 27.8, w: ['غدًا…', 'لاحقًا…', 'حين', 'أتفرّغ.'], at: [27.8, 28.9, 30.0, 30.45], red: [0, 1], hide: 32.2 },
+  { t: 34.2, w: ['والنافذة…', 'لم', 'تكن', 'تنتظر.'], red: [1, 2, 3], hide: 38.2 },
+  { t: 40.6, w: ['التفتَّ', 'أخيرًا…'], red: [1], hide: 44.4 },
+  { t: 46.2, w: ['لكنّ', 'الشمسَ', 'كانت', 'تغيب.'], red: [3], hide: 49.6 },
+  { t: 50.6, w: ['نافذتُك', 'مفتوحةٌ', 'الآن…', 'فالتفت.'], red: [3], hide: 99, end: 1 },
 ];
 LINES.forEach(L => { L.at = L.at || L.w.map((_, i) => L.t + i * .42); });
 const cap = $('cap');
@@ -139,8 +134,57 @@ function drawCaption(t) {
     cap.innerHTML = `<div class="strip">${L.w.map((w, i) => `<span class="${L.red.includes(i) ? 'red' : ''}" style="visibility:${i < n ? 'visible' : 'hidden'}">${w}</span>`).join('')}</div>`; }
   const f = Math.floor((t - (L.at[0] - .08)) * 12), pop = [0.6, 1.08, 0.97][f] || 1;
   const jolt = L.at.slice(1).some(a => t >= a && t < a + 1 / 12) ? 1.03 : 1;
-  cap.style.top = (L.end ? 900 : 70) + 'px';
+  cap.style.top = (L.end ? 1000 : 60) + 'px';
   cap.firstChild.style.transform = `rotate(${-1.2 + (rnd(Math.floor(t * 6), 9) - .5) * .5}deg) scale(${pop * jolt})`;
+}
+
+// ---------- one place at time t ----------
+function drawScene(i, t, f12, sky) {
+  const s = S[i], t0 = i ? TR[i - 1].t : 0, t1 = i < TR.length ? TR[i].t : TOTAL, u = clamp((t - t0) / (t1 - t0));
+  // the window
+  const w = lerp(s.win[2], s.win[3], u), h = w * FR, wx = s.win[0] - w / 2, wy = s.win[1];
+  s.wc = [s.win[0], wy + h * .5, w];
+  s.winEl.style.transform = `translate(${wx}px,${wy}px)`;
+  s.frame.style.width = w + 'px'; s.frame.style.height = h + 'px';
+  s.skyBox.style.cssText += `;left:${w * .1}px;top:${h * .09}px;width:${w * .8}px;height:${h * .83}px;border-radius:${w * .4}px ${w * .4}px 0 0 / ${h * .36}px ${h * .36}px 0 0`;
+  const sw = w * 2.6, shh = sw * SZ.sky[1] / SZ.sky[0];
+  s.sky.style.cssText = `position:absolute;width:${sw}px;height:${shh}px;left:${-w * .9}px;top:${-(sky.pos * shh - h * .42)}px`;
+  let open = 1; if (i === 0) open = seg(t, .4, 2.4, out3); if (i === 6) open = 1 - seg(t, 47.6, 49.8);
+  if (s.sh) s.sh.forEach((e, k) => { e.style.cssText += `;width:${w * .42}px;height:${h * .86}px;top:${h * .07}px;left:${k ? w * .5 : w * .08}px;display:${open > .97 ? 'none' : ''}`; e.style.transform = `scaleX(${lerp(1, .06, open)})`; });
+  const L = sky.L * clamp(open * 1.5);
+  s.glow.style.cssText += `;left:${-w * .55}px;top:${-h * .45}px;width:${w * 2.1}px;height:${h * 1.9}px;background:radial-gradient(closest-side, rgba(${sky.rs},${.6 * L}), rgba(${sky.rs},0))`;
+  // the clock
+  s.mh.style.transform = `rotate(${sky.turns * 360}deg)`; s.hh.style.transform = `rotate(${sky.turns * 30 + 40}deg)`;
+  s.clockEl.style.transform = `rotate(${(rnd(f12, 5) - .5) * (t > 26 && t < 40 ? 3.5 : .6)}deg)`; s.clockEl.style.filter = i === 3 ? 'brightness(.6)' : '';
+  // him
+  const boil = (rnd(f12, i) - .5) * .5, bob = `translate(${(rnd(f12, i + 20) - .5) * 2}px,${Math.sin(t * 1.3 + i) * 3}px) rotate(${boil}deg)`;
+  s.who.el.style.transform = bob;
+  if (s.who2) { const a = seg(t, TFLIP - .45, TFLIP, lin), b = seg(t, TFLIP, TFLIP + .45, lin);
+    s.who.el.style.display = t < TFLIP ? '' : 'none'; s.who2.el.style.display = t < TFLIP ? 'none' : '';
+    s.who.el.style.transform = bob + ` scaleX(${Math.cos(a * Math.PI / 2)})`; s.who2.el.style.transform = bob + ` scaleX(${Math.sin(b * Math.PI / 2)})`; }
+  // each place moves the camera its own way
+  let cz = 1, cx = 0, cy = 0, rot = 0, org = [540, 960];
+  if (i === 0) { org = [540, 780]; cz = K(t, [[0, 1.75], [3.4, 1]], out3) * (1 + .03 * u); }                 // out of the window, down to them
+  if (i === 1) { org = [540, 1300]; cz = 1 + .07 * u; }                                                       // slow push
+  if (i === 2) { cz = 1.06; cx = lerp(34, -34, u); }                                                           // a drift across the hall
+  if (i === 3) { cz = 1.05 + .012 * Math.abs(Math.sin(t * 8.15)); rot = Math.sin(t * 1.7) * 1.1; cy = Math.sin(t * 2.9) * 5; }   // the room shakes with the music
+  if (i === 4) { org = [s.win[0], 500]; cz = 1 + .1 * u; }                                                    // creeping toward the window he glances at
+  if (i === 5) { cz = 1.07; rot = lerp(-1.6, 1.6, u); cx = lerp(-20, 20, u); }                                // the room tilts
+  if (i === 6) { org = [540, 470]; cz = 1 + .9 * seg(t, 46, 51.5); }                                          // over his shoulder, to the window
+  s.cam.style.transformOrigin = `${org[0]}px ${org[1]}px`;
+  s.cam.style.transform = `translate(${cx}px,${cy}px) scale(${cz}) rotate(${rot}deg)`;
+  if (i === 6) s.wallEl.style.filter = `brightness(${K(t, [[38.6, .88], [44, .7], [47, .7], [50, .3]])})`;
+  if (i === 1) desks.style.transform = `translateX(${(u - .5) * -30}px)`;
+  if (i === 2) caps.forEach((c, k) => { const T = 2.3, v = ((t - t0 + k * .77) % T) / T, x = [70, 330, 900][k] + (k - 1) * 40 * v;
+    c.style.transform = `translate(${x}px,${1500 - 3600 * v * (1 - v)}px) rotate(${v * [300, -260, 200][k]}deg)`; });
+  if (i === 3) {
+    disco.style.transform = `rotate(${Math.sin(t * 2) * 7}deg)`;
+    balloons.forEach((b, k) => { b.style.transform = `translate(${[880, 760, 950][k] + Math.sin(t * 1.4 + k * 2) * 14}px,${[930, 1010, 1120][k] + Math.sin(t * 1.9 + k) * 22}px) rotate(${Math.sin(t * 1.2 + k) * 6}deg)`; });
+    friends.forEach((e, k) => { e.style.transform = `translateY(${Math.abs(Math.sin(t * 4.07 + k * 1.3)) * -34}px) rotate(${Math.sin(t * 2.6 + k) * 2}deg)`; });
+    phone.style.opacity = .75 + .25 * rnd(f12, 61);
+  }
+  if (i === 4) pages.forEach((pg, k) => { const sp = lerp(.35, .9, u), v = ((t - t0) * sp + k * .31) % 1.25;
+    pg.style.transform = `translate(${[60, 880, 250, 760, 20, 940, 560, 180][k] + Math.sin(v * 7 + k) * 40}px,${-200 + v * 2300}px) rotate(${v * 240 * (k % 2 ? 1 : -1)}deg)`; });
 }
 
 // ---------- one frame ----------
@@ -149,82 +193,58 @@ function draw(t) {
   if (!ready) return;
   t = clamp(t, 0, TOTAL);
   const f12 = Math.floor(t * 12 + 1e-6);
-  let i = 0; while (i < TM.length && t >= TM[i]) i++;                    // the age on screen
-  const p = P[i], t0 = i ? TM[i - 1] : 0, t1 = i < TM.length ? TM[i] : TOTAL;
-  // camera: push in through his eyes, pull back out
-  const zA = i < TM.length && i !== FLIP ? PEAK / p.rest : 1, zB = i && i - 1 !== FLIP ? (i === 1 ? 1 : PEAK / p.rest) : 1;
-  let z = 1 + .05 * clamp((t - t0) / (t1 - t0));
-  if (i === 0) z = K(t, [[0, 1.5], [2.6, 1]], out3) * (1 + .04 * clamp(t / 5));
-  const uin = clamp((t - (t1 - DIN)) / DIN), uout = clamp((t - t0) / DOUT);
-  if (uin > 0 && zA > 1) z *= Math.exp(Math.log(zA / z) * uin * uin * uin);
-  if (uout < 1 && zB > 1) z = Math.exp(lerp(Math.log(zB), Math.log(z), out3(uout)));
-  const E = z * p.rest;                                                   // eye distance on screen now
-  const X = .26, nearT = Math.min(t - t0, t1 - t);
-  // faces
-  P.forEach((q, j) => {
-    let a = j === i ? 1 : 0, sx = 1;
-    if (j === i + 1 && t1 - t < X / 2) a = 0;                              // the next one waits under the cut
-    if (j === i - 1 && t - t0 < X && i - 1 !== FLIP) a = 1 - (t - t0) / X; // the one before dissolves away
-    if (j === i && i && t - t0 < X && i - 1 !== FLIP) a = 1;
-    if (i === FLIP && j === FLIP) sx = Math.cos(seg(t, t1 - .45, t1, lin) * Math.PI / 2);
-    if (i === FLIP + 1 && j === i) sx = Math.sin(seg(t, t0, t0 + .45, lin) * Math.PI / 2);
-    q.el.style.display = a > 0 ? '' : 'none'; if (a <= 0) return;
-    const boil = (rnd(f12, j) - .5) * .5;
-    q.el.style.opacity = a; q.el.style.zIndex = j === i ? 1 : 2;
-    q.el.style.transform = `translate(${(rnd(f12, j + 20) - .5) * 2}px,${Math.sin(t * 1.3) * 3}px) scale(${E / q.rest * sx},${E / q.rest}) rotate(${boil}deg)`;
-  });
-  // wall, window and clock sit far behind him; the things in front fly past
-  const zw = 1 + (z - 1) * .22, zm = 1 + (z - 1) * .5, zf = 1 + (z - 1) * 1.7;
-  const push = i === 8 ? seg(t, 46, 51) : 0;                               // the last move: over his shoulder, toward the window
-  $('scene').style.transform = `translate(${Math.sin(t * .5) * 5}px,0) scale(${1 + push * .55})`; $('scene').style.transformOrigin = '540px 330px';
-  Lwall.style.transform = `scale(${zw})`; Lmid.style.transform = `scale(${zm})`; Lfg.style.transform = `scale(${zf})`;
-  const wi = p.wall, wprev = i ? P[i - 1].wall : wi;
-  walls.forEach((w, j) => { let a = j === wi ? 1 : 0; if (j === wprev && j !== wi && t - t0 < X) a = 1; w.style.opacity = a; w.style.zIndex = j === wi ? 0 : -1;
-    w.style.filter = j === 5 ? `brightness(${K(t, [[39.3, .9], [44, .7], [47, .7], [50, .3]])})` : ''; });
-  for (const k in BY) BY[k].forEach(e => { e.style.display = +k === wi && nearT > .12 ? '' : 'none'; });
-
-  // the window
-  const cyc = K(t, SKYC, lin), fr = cyc - Math.floor(cyc), pos = lerp(.03, .97, fr), rgb = skyColor(pos), rs = rgb.join(',');
-  const w = K(t, WW), h = w * FR, wx = K(t, WX) - w / 2, wy = K(t, [[0, 120], [7.9, 120], [8.5, 200], [14.6, 230]]);
-  const open = i === 8 ? 1 - seg(t, 47.4, 49.6) : seg(t, .3, 2.0, out3), night = i === 8 ? seg(t, 47, 50) : 0;
-  win.style.transform = `translate(${wx}px,${wy}px)`;
-  frame.style.cssText += `;width:${w}px;height:${h}px`;
-  skyBox.style.cssText += `;left:${w * .1}px;top:${h * .09}px;width:${w * .8}px;height:${h * .83}px;border-radius:${w * .4}px ${w * .4}px 0 0 / ${h * .36}px ${h * .36}px 0 0`;
-  const sw = w * 2.6, shh = sw * SZ.sky[1] / SZ.sky[0];
-  sky.style.cssText = `position:absolute;width:${sw}px;height:${shh}px;left:${-w * .9}px;top:${-(pos * shh - h * .42)}px`;
-  [shL, shR].forEach((s, k) => { s.style.cssText += `;width:${w * .42}px;height:${h * .86}px;top:${h * .07}px;left:${k ? w * .5 : w * .08}px;display:${open > .97 ? 'none' : ''}`;
-    s.style.transform = `scaleX(${lerp(1, .06, open)})`; });
-  const L = (.35 + .65 * Math.sin(Math.PI * clamp((pos - .03) / .8))) * (1 - .85 * night) * clamp(open * 1.5);
-  glow.style.cssText += `;left:${-w * .7}px;top:${-h * .6}px;width:${w * 2.4}px;height:${h * 2.2}px;background:radial-gradient(closest-side, rgba(${rs},${.55 * L}), rgba(${rs},0))`;
-  // the clock
-  const turns = K(t, CLK, lin); mh.style.transform = `rotate(${turns * 360}deg)`; hh.style.transform = `rotate(${turns * 30 + 40}deg)`;
-  clock.style.transform = `rotate(${(rnd(f12, 5) - .5) * (t > 26 && t < 40 ? 3 : .6)}deg)`; clock.style.filter = `brightness(${wi === 3 ? .55 : 1})`;
-
-  // classroom, graduation, party, office
-  if (wi === 2) caps.forEach((c, k) => { const T = 2.3, u = ((t - t0 + k * .77) % T) / T, x = [150, 830, 380][k] + (k - 1) * 40 * u;
-    c.style.transform = `translate(${x}px,${1250 - 3400 * u * (1 - u)}px) rotate(${u * [300, -260, 200][k]}deg)`; });
-  if (wi === 3) {
-    disco.style.transform = `rotate(${Math.sin(t * 2) * 6}deg)`;
-    balloons.forEach((b, k) => { b.style.transform = `translate(${[820, 930, 30][k] + Math.sin(t * 1.4 + k * 2) * 14}px,${[560, 760, 800][k] + Math.sin(t * 1.9 + k) * 22}px) rotate(${Math.sin(t * 1.2 + k) * 6}deg)`; });
-    friends.forEach((fr_, k) => { fr_.style.transform = `translateY(${Math.abs(Math.sin(t * 5.2 + k * 1.3)) * -34}px) rotate(${Math.sin(t * 2.6 + k) * 2}deg)`; });
-    phone.style.opacity = .75 + .25 * rnd(f12, 61);
+  const cyc = K(t, SKYC, lin), pos = lerp(.03, .97, cyc - Math.floor(cyc)), rgb = skyColor(pos), rs = rgb.join(',');
+  const night = seg(t, 47, 50);
+  const sky = { pos, rs, turns: K(t, CLK, lin), L: (.35 + .65 * Math.sin(Math.PI * clamp((pos - .03) / .8))) * (1 - .85 * night) };
+  let i = 0; while (i < TR.length && t >= TR[i].t) i++;
+  const prev = i ? TR[i - 1] : null, next = i < TR.length ? TR[i] : null;
+  const post = prev && t < prev.t + prev.b ? (t - prev.t) / prev.b : -1;      // 0..1 just after a change
+  const pre = next && next.a && t >= next.t - next.a ? (t - (next.t - next.a)) / next.a : -1;   // 0..1 just before one
+  S.forEach((s, j) => { const on = j === i || (j === i - 1 && post >= 0 && ['rip', 'fall', 'clock'].includes(prev.k));
+    s.root.style.display = on ? '' : 'none'; s.root.style.zIndex = j === i ? 1 : 0;
+    if (on) { drawScene(j, t, f12, sky); s.root.style.cssText += ';transform:none;filter:none;clip-path:none;-webkit-mask-image:none;mask-image:none'; s.camT.style.transform = 'none'; } });
+  const A = S[i], B = i ? S[i - 1] : null, ripEdge = $('ripEdge'), sweep = $('sweep'); ripEdge.style.display = sweep.style.display = 'none';
+  const zoomAt = (s, pt, Z) => { s.camT.style.transformOrigin = `${pt[0]}px ${pt[1]}px`; s.camT.style.transform = `scale(${Z})`; };
+  const intoWindow = s => [[s.wc[0], s.wc[1]], 2250 / s.wc[2]], intoEyes = s => [[s.who.x, s.who.y], 7];
+  // leaving
+  if (pre >= 0) {
+    if (next.k === 'window') { const [pt, Z] = intoWindow(A); zoomAt(A, pt, Math.exp(Math.log(Z) * pre * pre * pre)); }
+    if (next.k === 'eye') { const [pt, Z] = intoEyes(A); zoomAt(A, pt, Math.exp(Math.log(Z) * pre * pre * pre)); }
+    if (next.k === 'whip') A.root.style.cssText += `;transform:translateX(${-pre * pre * 1300}px) skewX(${-pre * 10}deg);filter:blur(${pre * 14}px)`;
   }
-  if (wi === 4) pages.forEach((pg, k) => { const sp = lerp(.35, .9, clamp((t - t0) / 6)), u = ((t - t0) * sp + k * .31) % 1.25;
-    pg.style.transform = `translate(${[60, 880, 250, 760, 20, 940, 660, 180][k] + Math.sin(u * 7 + k) * 40}px,${-200 + u * 1900}px) rotate(${u * 240 * (k % 2 ? 1 : -1)}deg)`; });
-  const beat = Math.floor(t * 3), party = wi === 3 && nearT > .12 ? 1 : 0;
-  $('lights').style.background = party ? `radial-gradient(circle 620px at ${beat % 2 ? 18 : 82}% ${28 + 10 * (beat % 3)}%, ${beat % 2 ? '#e0409055' : '#30c8c055'}, #0000), radial-gradient(circle 500px at 50% 80%, #7db8ff40, #0000)` : 'none';
-
-  // colour of the hour over everything (gentle when the days race, so nothing strobes), night at the end
+  // arriving
+  if (post >= 0) {
+    const o = out3(post);
+    if (prev.k === 'window') { const [pt, Z] = intoWindow(A); zoomAt(A, pt, Math.exp(Math.log(Z) * (1 - o))); }
+    if (prev.k === 'eye') { const [pt, Z] = intoEyes(A); zoomAt(A, pt, Math.exp(Math.log(Z) * (1 - o))); }
+    if (prev.k === 'whip') A.root.style.cssText += `;transform:translateX(${(1 - o) * 1300}px) skewX(${(1 - o) * -10}deg);filter:blur(${(1 - o) * 14}px)`;
+    if (prev.k === 'rip') {                              // the page tears off from right to left
+      const edge = d => { const pts = []; for (let y = -20; y <= 1960; y += 60) pts.push(`${1500 - post * 2000 + d + y * .16 + (rnd(y, f12 % 3) - .5) * 46}px ${y}px`); return `polygon(1400px -20px, ${pts.join(', ')}, 1400px 1960px)`; };
+      A.root.style.clipPath = edge(0); ripEdge.style.display = ''; ripEdge.style.zIndex = 1; ripEdge.style.background = '#f4ecdc'; ripEdge.style.clipPath = edge(-26);
+    }
+    if (prev.k === 'fall') {                             // the whole place falls flat like a card, and the next one was behind it
+      B.root.style.zIndex = 2; const g = post * post;
+      B.root.style.cssText += `;transform-origin:50% 100%;transform:perspective(1700px) rotateX(${-g * 89}deg);filter:brightness(${1 - g * .6})`;
+    }
+    if (prev.k === 'clock') {                            // a clock hand sweeps the old room away
+      const th = ease(post) * 360, c = A.clock, m = `conic-gradient(from 0deg at ${c[0]}px ${c[1]}px, #000 ${th}deg, #0000 ${th}deg)`;
+      A.root.style.webkitMaskImage = m; A.root.style.maskImage = m;
+      sweep.style.display = ''; sweep.style.cssText += `;left:${c[0] - 9}px;top:${c[1] - 2600}px;width:18px;height:2600px;background:#f4ecdc;box-shadow:0 0 0 3px #2a1b14, 0 0 30px #000;transform-origin:50% 100%;transform:rotate(${th}deg);inset:auto auto auto auto;left:${c[0] - 9}px;top:${c[1] - 2600}px`;
+    }
+  }
+  $('scenes').style.transform = `translate(${Math.sin(t * .5) * 4}px,0)`;
+  const calm = pre < 0 && post < 0, beat = Math.floor(t * 3), party = i === 3 && calm;
+  $('lights').style.background = party ? `radial-gradient(circle 620px at ${beat % 2 ? 18 : 82}% ${28 + 10 * (beat % 3)}%, ${beat % 2 ? '#e0409055' : '#30c8c055'}, #0000)` : 'none';
   const speed = (K(t + .05, SKYC, lin) - K(t - .05, SKYC, lin)) * 10;
   $('grade').style.background = `rgba(${rs},${(.34 / (1 + speed * 4) + .06).toFixed(3)})`;
-  $('black').style.opacity = Math.max(K(t, [[0, 1], [.5, .3], [1.6, 0]]), night * .5, K(t, [[52.3, 0], [53, 1]]));
+  $('black').style.opacity = Math.max(K(t, [[0, 1], [.5, .3], [1.6, 0]]), night * .5, K(t, [[53.3, 0], [54, 1]]));
   $('grain').style.transform = `translate(${rnd(f12, 3) * 50}px,${rnd(f12, 4) * 50}px)`;
   drawCaption(t);
 }
 
 const CUES = { total: TOTAL, lines: LINES.map(L => ({ start: L.at[0], end: Math.min(L.hide, TOTAL), text: L.w.join(' ') })),
-  pops: [], falls: [], sheets: [28.4, 29.5, 30.6], whoosh: TM.slice(0, 7).map(x => x - .7), cuts: TM.slice(1, 7), open: .3, close: 47.4, slam: 49.6, turn: 44.5, hand: [],
-  ticks: [[9, 21, 27, 34, 39.5], [1, .7, .42, .24, .12]], party: [21, 26.6], silence: [40.4, 44.4] };
+  pops: [], falls: [33.4], sheets: [13.6, 27.8, 28.9, 30.0], whoosh: [6.3, 19.3, 25.4, 38.6], cuts: [7.2, 26.2], open: .4, close: 47.6, slam: 49.8, turn: 44.5, hand: [],
+  ticks: [[9, 20, 26.5, 33, 38.5], [1, .7, .42, .24, .12]], party: [20, 26], silence: [40, 44.4] };
 
 let playing = false, tz = 0, cur = 0;
 (async () => {
