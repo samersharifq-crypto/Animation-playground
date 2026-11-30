@@ -8,13 +8,16 @@
   /* النافذة — THE WINDOW. A 9:16 torn-paper stop-motion journey through one life.
      - He is born under a big window. It follows him out of the house and hangs in the sky ahead of him
      - He walks to school, to university, drives, wastes nights; it gets smaller and he never looks up
-     - He sees his reflection, old. He runs after it; every time he gains on it, it pulls away, and he ages on the run
+     - At a shop window he touches his grey hair and understands. He runs after it; every time he gains on it, it pulls away, and he ages on the run
      - Layers move at their own speed (parallax), everything is placed at 12 fps and boils like hand-placed paper
      - ?capture is used by tools/record.js, ?clean hides the controls. Space = play/pause, R = restart */
   @font-face { font-family: "Reem Kufi"; font-weight: 700; src: url("img/ReemKufi-Bold.woff2") format("woff2"); }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { width: 100%; height: 100%; background: #0b0a09; overflow: hidden; }
-  #stage { position: absolute; left: 50%; top: 50%; width: 1080px; height: 1920px; overflow: hidden; background: #e9dcc4; direction: ltr; }
+  #stage { position: absolute; left: 50%; top: 50%; width: 1080px; height: 1920px; overflow: hidden; background: #e9dcc4; direction: ltr;
+    perspective: 1600px; perspective-origin: 540px 960px; }
+  #out, #cam, #home, #ycam, .plane { transform-style: preserve-3d; }
+  #youth { perspective: 1600px; perspective-origin: 540px 960px; }
   #stage div, #stage img { position: absolute; left: 0; top: 0; }
   .full { width: 1080px; height: 1920px; }
   .cut { filter: drop-shadow(0 12px 12px #0007); }
@@ -87,7 +90,8 @@ function div(parent, css, cls = '') { const d = document.createElement('div'); d
 // place a cut-out: x = its body centre, y = where it stands (its bottom), with paper boil
 function put(e, x, y, f, seed, rot = 0, sc = 1, extra = '') {
   const j = (rnd(f, seed) - .5) * 3, k = (rnd(f, seed + 9) - .5) * 3, r = (rnd(f, seed + 17) - .5) * .7;
-  e.style.transform = `translate(${x - e._cx + j}px,${y - e._h + k}px) rotate(${rot + r}deg) scale(${sc})${extra}`;
+  const ty = Math.sin(f / 12 * .8 + seed * 1.7) * 7;
+  e.style.transform = `translate(${x - e._cx + j}px,${y - e._h + k}px) rotate(${rot + r}deg) rotateY(${ty.toFixed(2)}deg) scale(${sc})${extra}`;
   e.style.transformOrigin = `${e._cx}px ${e._h}px`;
 }
 
@@ -144,11 +148,19 @@ function paperDisc(kind) {
   return d;
 }
 const sun = paperDisc('sun'), moon = paperDisc('moon');
+// depth of each layer (px, + is toward the camera); each plane is scaled back so the straight-on picture is unchanged,
+// and every move of the camera then shows real parallax and perspective
+const P3 = 1600, depthOf = z => `translateZ(${z}px) scale(${(P3 - z) / P3})`;
+function plane(e, z) { e.classList.add('plane'); e.style.transformOrigin = '540px 960px'; e.style.transform = depthOf(z); e.style.width = '1080px'; e.style.height = '1920px'; }
+[['sky', -1300], ['skyDark', -1300], ['clouds', -950], ['far', -650], ['winOut', -480], ['strips', -170], ['mid', -70], ['hero', 0], ['fg', 280]].forEach(([id, z]) => plane($(id), z));
 // the end: a young man today, head down in his phone, under a window that is wide open. On «فالتفت» he looks up
 const ycam = $('ycam'), YT = 51.0, YTURN = 53.86, YWIN = [700, 600, 560];
-const ySun = img(ycam, 'sun', 230, 'soft'), yClouds = [0, 2, 3].map(k => img(ycam, 'clouds_' + k, [170, 150, 140][k] || 150, 'soft'));
-const yWin = makeWindow(ycam), yStreet = img(ycam, 'b_street', 1268, '');
-const yA = img(ycam, 'youth_a', 700), yB = img(ycam, 'youth_b', 700), yBirds = [0, 3, 1].map(k => img(ycam, 'birds_' + k, 80, 'soft'));
+const yBg = div(ycam, ''), yWinL = div(ycam, ''), yStreetL = div(ycam, ''), yHeroL = div(ycam, ''), yFg = div(ycam, '');
+yBg.appendChild(ycam.firstElementChild);
+const ySun = img(yBg, 'sun', 230, 'soft'), yClouds = [0, 2, 3].map(k => img(yBg, 'clouds_' + k, [170, 150, 140][k] || 150, 'soft'));
+const yWin = makeWindow(yWinL), yStreet = img(yStreetL, 'b_street', 1268, '');
+const yA = img(yHeroL, 'youth_a', 700), yB = img(yHeroL, 'youth_b', 700), yBirds = [0, 3, 1].map(k => img(yFg, 'birds_' + k, 80, 'soft'));
+[[yBg, -1100], [yWinL, -450], [yStreetL, -150], [yHeroL, 0], [yFg, 160]].forEach(([e, z]) => plane(e, z));
 // the near layer: poles and a strip of kerb, moving faster than the street
 const poles = Array.from({ length: 20 }, (_, i) => { const e = img($('fg'), 'poles_' + [0, 1, 3, 2][i % 4], 1180, '', 'filter:brightness(.75) blur(1.4px) drop-shadow(0 14px 14px #0008)'); e._x = 1300 + i * 1500; return e; });
 const poleClocks = poles.filter((_, i) => i % 4 === 2).map(e => { const c = div($('fg'), ''), h1 = div(c, 'left:-4px;top:-46px;width:8px;height:46px', 'hand'), h2 = div(c, 'left:-3px;top:-62px;width:6px;height:62px', 'hand'); c._p = e; c._h = [h1, h2]; return c; });
@@ -156,7 +168,7 @@ const poleClocks = poles.filter((_, i) => i % 4 === 2).map(e => { const c = div(
 const HOUSE1 = 16870, HOUSE2 = 19620;      // his parents' door (they wave), and the same door years later (an empty chair)
 const houses = [HOUSE1, HOUSE2].map(X => { const e = img($('strips'), 'house', 766, 'cut'); e._X = X; return e; });
 const oldParents = img($('strips'), 'oldparents', 560), chair = img($('strips'), 'chair', 330);
-const ground = [0, 1].map(() => img($('fg'), 'ground', 330, '', 'filter:brightness(.9)'));
+const ground = div($('hero'), 'left:-200px;width:1480px;height:380px;background:url(img/ground.webp) 0 0/4053px 380px repeat-x;filter:brightness(.85) contrast(1.05)');
 
 // him, at every age. Walks go through four pictures, runs through two
 const POSES = {
@@ -170,7 +182,6 @@ const PICS = {};
 for (const k in POSES) for (const n of POSES[k][0]) if (!PICS[k + n]) { PICS[k + n] = img($('hero'), n, POSES[k][1] * (n.endsWith('_p') ? 1.02 : 1)); PICS[k + n]._age = k; }
 const car = img($('hero'), 'car', 400, 'cut', '');
 const heroShadow = div($('hero'), 'width:300px;height:40px;border-radius:50%;background:radial-gradient(closest-side,#0007,#0000)');
-const refl = img($('mid'), 'refl', 560, '', 'mix-blend-mode:screen;filter:grayscale(.3) brightness(1.1) contrast(.9);opacity:0');
 // the life around him
 const ball = img($('hero'), 'toys_0', 120), bike = img($('strips'), 'toys_1', 260), kite = img($('mid'), 'toys_2', 230, 'soft');
 const birds = [0, 1, 2, 3, 4].map(k => img($('mid'), 'birds_' + k, 90, 'soft'));
@@ -249,13 +260,13 @@ function draw(T) {
     // the house: from the window, down to the baby, across to the open door, and through it
     const cx = K(t, [[0, 1750], [1.4, 1750], [3.0, 1900], [4.6, 2950], [5.6, 3070]]), cy = K(t, [[0, 790], [1.4, 790], [2.8, 1000], [4.6, 980], [5.6, 990]]);
     const z = K(t, [[0, 1.75], [1.4, 1.62], [3.0, .9], [4.6, .9], [5.6, 6.5]], u => t > 4.6 ? in3(u) : ease(u));
-    home.style.transform = `translate(${540 - cx * z + (rnd(f, 3) - .5) * 2}px,${960 - cy * z}px) scale(${z})`;
+    home.style.transform = `translate(${540 - cx * z + (rnd(f, 3) - .5) * 2}px,${960 - cy * z}px) scale(${z}) rotateY(${(Math.sin(t * .6) * 3).toFixed(2)}deg) rotateX(${(-1 + Math.sin(t * .4)).toFixed(2)}deg)`;
     const open = seg(t, .3, 1.8, out3);
     winHome(1750, 790, 640, open, pos, rs, L, f);
-    put(horse, 2420, 1690, f, 5); put(parents, 1020, 1600, f, 6, 0, 1, '');
+    put(horse, 2420, 1690, f, 5, 0, 1, ' translateZ(60px)'); put(parents, 1020, 1600, f, 6, 0, 1, ' translateZ(110px)');
     const crawl = t < 3.2, bx = crawl ? K(t, [[1.2, 1450], [3.2, 1950]], lin) : K(t, [[3.2, 1950], [4.8, 2600]], lin);
     babyCrawl.style.display = crawl ? '' : 'none'; babyStand.style.display = crawl ? 'none' : '';
-    put(crawl ? babyCrawl : babyStand, bx, 1700 - (f % 2 && !crawl ? 6 : 0), f, 7, crawl ? 0 : Math.sin(t * 9) * 3);
+    put(crawl ? babyCrawl : babyStand, bx, 1700 - (f % 2 && !crawl ? 6 : 0), f, 7, crawl ? 0 : Math.sin(t * 9) * 3, 1, ' translateZ(150px)');
   } else {
     const wx = K(t, WX, u => u), camX = wx - CX, age = ageAt(t);
     // camera: a slow breath; a push in when he sees himself; it shakes in the chase
@@ -268,7 +279,10 @@ function draw(T) {
     $('cam').style.transformOrigin = endZ > 0 ? `${lerp(ox, we[0], eo)}px ${lerp(oy, we[1], eo)}px` : `${ox}px ${oy}px`;
     cz *= Math.exp(Math.log(4.5) * endZ);
     for (const id of ['strips', 'far', 'hero', 'fg', 'clouds', 'mid']) $(id).style.filter = endZ > 0 ? `blur(${(endZ * 7).toFixed(1)}px) brightness(${1 - .45 * endZ})` : '';
-    $('cam').style.transform = `translate(${(rnd(f, 1) - .5) * shake}px,${(rnd(f, 2) - .5) * shake}px) rotate(${rot}deg) scale(${cz})`;
+    const nightOn = t >= 24.3 && t < 32.2, chase = t >= 36 && t < 47.5 ? 1 : 0;
+    const yaw = Math.sin(t * .33) * 2.6 + chase * Math.sin(t * 1.2) * 2.4 - 1.2 * seg(t, 32.4, 35.8) * (1 - seg(t, 35.9, 36.1));
+    const pitch = -1.6 + Math.sin(t * .23 + 1) * 1.1 - chase * 1.2, dolly = Math.sin(t * .21) * 90;
+    $('cam').style.transform = `translate(${(rnd(f, 1) - .5) * shake}px,${(rnd(f, 2) - .5) * shake}px) rotate(${rot}deg) scale(${cz}) translateZ(${dolly.toFixed(1)}px) rotateY(${yaw.toFixed(2)}deg) rotateX(${pitch.toFixed(2)}deg)`;
     $('skyDark').style.opacity = Math.max(K(t, [[23.6, 0], [24.6, .8], [31.8, .8], [32.6, 0]]), .7 * night);
     // the street, the far skyline/hills, the clouds
     strips.forEach(e => { const x = e._i * STEP - camX, y = FEET - e._fl * 1268;
@@ -302,7 +316,7 @@ function draw(T) {
     poleClocks.forEach(c => { const p = c._p, x = p._x - camX * 1.35; c.style.display = p.style.display; c.style.opacity = p.style.opacity;
       c.style.transform = `translate(${x}px,${1830 - 1180 + 118}px) scale(1.3)`; const turns = K(t, [[5.6, 0], [24, 3], [32.2, 14], [36, 14.2], [47.5, 90], [56, 90]], lin);
       c._h[0].style.transform = `rotate(${turns * 30}deg)`; c._h[1].style.transform = `rotate(${turns * 360}deg)`; });
-    ground.forEach((e, k) => { const x = ((k * 3200 - camX * 1.35) % 6400 + 6400) % 6400 - 3200; e.style.transform = `translate(${x}px,1700px)`; });
+    ground.style.transform = `translate(0px,${FEET - 6}px)`; ground.style.backgroundPositionX = `${(-camX - 200) % 4053}px`;
 
     // him
     for (const k in PICS) PICS[k].style.display = 'none';
@@ -324,10 +338,6 @@ function draw(T) {
     }
     bits.forEach((b, i) => { const v = swap ? (t - swap) / .34 : 0, a = rnd(i, Math.floor(swap || 0)) * Math.PI * 2, r = 80 + 260 * v * rnd(i, 3);
       b.style.display = swap ? '' : 'none'; b.style.transform = `translate(${CX + Math.cos(a) * r}px,${1200 + Math.sin(a) * r * .8 + 200 * v * v}px) rotate(${a * 90 + v * 400}deg)`; });
-    // the reflection in the shop window: him, old
-    const rf = seg(t, 33.0, 34.4) * (1 - seg(t, 35.6, 36.0));
-    refl.style.opacity = .6 * rf * (.85 + .15 * rnd(f, 90));
-    refl.style.transform = `translate(${11961 - camX - 300 + (rnd(f, 91) - .5) * 4}px,${880}px) scaleX(-1)`;
 
     // the life around him
     const vis = (e, a, b) => { e.style.display = t >= a && t < b ? '' : 'none'; return t >= a && t < b; };
@@ -338,7 +348,6 @@ function draw(T) {
       if (vis(b, a, a + d)) { const v = (t - a) / d; put(b, lerp(-120, 1250, v), lerp(900 - i * 60, 380 + i * 40, v) + Math.sin(t * 9 + i) * 12, f, 33 + i, -8); b.style.transform += ` scale(${f % 2 ? 1 : .92},1)`; } });
     caps.forEach((c, i) => { const a = 18.3 + i * .25; if (vis(c, a, a + 2.4)) { const v = (t - a) / 2.4;
       put(c, CX + [-150, 40, 200, 330][i] + 120 * v, FEET - 500 - 1100 * v + 1500 * v * v, f, 36 + i, v * [500, -420, 360, -300][i]); } });
-    const nightOn = t >= 24.3 && t < 32.2;
     if (vis(disco, 24.3, 32.2)) put(disco, 200, 380, f, 40, Math.sin(t * 2.2) * 6);
     balloons.forEach((b, i) => { if (vis(b, 24.3, 32.2)) put(b, [760, 900, 980][i] + Math.sin(t * 1.3 + i) * 20, 1180 - ((t - 24.3) * 60 + i * 150) % 500, f, 41 + i, Math.sin(t + i) * 6); });
     gadgets.forEach((g, i) => { if (vis(g, 24.6 + i * .5, 32.2)) { const a = t * .7 + i * 1.25; put(g, CX + Math.cos(a) * 330, 1000 + Math.sin(a) * 160 - 60 * Math.sin(t * 2 + i), f, 44 + i, Math.sin(t * 1.5 + i) * 10); } });
@@ -346,6 +355,7 @@ function draw(T) {
     pages.forEach((p, i) => { const a = 37.4 + i * .42; if (vis(p, a, a + 1.6)) { const v = (t - a) / 1.6; put(p, lerp(1200, -200, v), 700 + i * 70 + Math.sin(v * 9 + i) * 60, f, 52 + i, v * 600 * (i % 2 ? 1 : -1)); } });
     leaves.forEach((l, i) => { const a = 40 + i * .45; if (vis(l, a, a + 1.4)) { const v = (t - a) / 1.4; put(l, lerp(1200, -150, v), 900 + (i * 137) % 900 + Math.sin(v * 8 + i) * 50, f, 60 + i, v * 700); } });
     const beat = Math.floor(t * 2.6);
+    heroShadow.style.display = 'none';
     $('grade').style.background = nightOn ? (beat % 2 ? '#e0409040' : '#30c8c040') : `rgba(${rs},${(.22 * L + .06).toFixed(3)})`;
   }
   if (inHome) $('grade').style.background = `rgba(${rs},${(.22 * L + .08).toFixed(3)})`;
@@ -354,7 +364,7 @@ function draw(T) {
   if (inYouth) {
     const u = seg(t, 54.25, 56, u => u * u * (3 - 2 * u)), turned = t >= YTURN;
     ycam.style.transformOrigin = `${YWIN[0]}px ${YWIN[1]}px`;
-    ycam.style.transform = `translate(${(540 - YWIN[0]) * u}px,${(960 - YWIN[1]) * u}px) scale(${(1 + .05 * seg(t, YT, 54.2)) * (1 + 1.05 * u)})`;
+    ycam.style.transform = `translate(${(540 - YWIN[0]) * u}px,${(960 - YWIN[1]) * u}px) scale(${(1 + .05 * seg(t, YT, 54.2)) * (1 + 1.05 * u)}) rotateY(${(Math.sin(t * .5) * 3 * (1 - u)).toFixed(2)}deg) rotateX(${(-1.5 * (1 - u)).toFixed(2)}deg)`;
     const ypos = lerp(.07, .2, seg(t, YT, 56)), yrgb = skyColor(ypos).join(',');
     put(ySun, 960, lerp(700, 430, seg(t, YT, 56)), f, 120, t * 6);
     yClouds.forEach((c, i) => put(c, ([120, 420, 900][i] + t * 12) % 1200, [330, 220, 470][i], f, 121 + i));
