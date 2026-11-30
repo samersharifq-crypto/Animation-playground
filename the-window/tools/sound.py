@@ -61,6 +61,10 @@ for k in range(5): put(f0 + .3 + k * .75, thump(48, .14), .55); put(f0 + .52 + k
 put(C['close'], air(1.4), .1); put(C['slam'] - .04, latch(), .3); put(C['slam'], thump(70, .18), .6); put(C['slam'] + .09, thump(85, .1), .3)
 put(C['slam'] + .2, noise(3.5, 150, 1200) * np.linspace(1, 0, int(3.5 * SR)) ** 2, .06)
 
+# the end: a new morning, birds; he looks up into the light; the shutters swing closed and the film starts again
+y0, yturn, yclose = C['youth']
+birds(y0 + .2, C['total'] - .3, .05); put(yturn - .1, air(1.6), .16); put(yclose, air(.6), .08); put(C['total'] - .08, latch(), .2)
+
 out = np.tanh(out * 1.1) * .9
 w = wave.open(sys.argv[2], 'wb'); w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR)
 w.writeframes((out * 32767).astype(np.int16).tobytes()); w.close()
