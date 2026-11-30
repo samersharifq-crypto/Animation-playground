@@ -98,14 +98,17 @@ const FR = SZ.frame[1] / SZ.frame[0];
 function makeWindow(parent) {
   const W = div(parent, 'transform-origin:0 0'), glow = div(W, 'mix-blend-mode:screen;border-radius:50%');
   const box = div(W, 'overflow:hidden;background:#0a1020'), sky = document.createElement('img'); sky.src = 'img/sky.webp'; box.appendChild(sky);
+  const mem = document.createElement('img'); mem.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 25%;opacity:0;filter:sepia(.35) contrast(1.05)'; box.appendChild(mem);
   const frame = img(W, 'frame', 100), sh = [img(W, 'shutters_0', 50, 'soft', 'transform-origin:0 50%'), img(W, 'shutters_1', 50, 'soft', 'transform-origin:100% 50%')];
-  return (cx, cy, w, open, pos, rs, L, f) => {
+  return (cx, cy, w, open, pos, rs, L, f, memName = null, memA = 0) => {
     const h = w * FR, jx = (rnd(f, 71) - .5) * 2, jy = (rnd(f, 72) - .5) * 2;
     W.style.transform = `translate(${cx - w / 2 + jx}px,${cy - h / 2 + jy}px)`;
     frame.style.width = w + 'px'; frame.style.height = h + 'px';
     box.style.cssText = `left:${w * .12}px;top:${h * .1}px;width:${w * .76}px;height:${h * .84}px;overflow:hidden;background:#0a1020;border-radius:${w * .38}px ${w * .38}px 0 0 / ${h * .33}px ${h * .33}px 0 0`;
     const sw = w * 2.6, shh = sw * SZ.sky[1] / SZ.sky[0];
     sky.style.cssText = `position:absolute;width:${sw}px;height:${shh}px;left:${-w * .9}px;top:${-(pos * shh - h * .42)}px`;
+    if (memName && mem._n !== memName) { mem.src = `img/${memName}.webp`; mem._n = memName; }
+    mem.style.opacity = memA; mem.style.background = '#efe3cc';
     sh.forEach((e, k) => { e.style.cssText = `width:${w * .4}px;height:${h * .84}px;top:${h * .1}px;left:${k ? w * .5 : w * .1}px;transform-origin:${k ? '100%' : '0'} 50%;transform:scaleX(${lerp(1, .05, open)});display:${open > .97 ? 'none' : ''}`; });
     const g = L * clamp(open * 1.4);
     glow.style.cssText = `left:${-w * .9}px;top:${-h * .7}px;width:${w * 2.8}px;height:${h * 2.4}px;mix-blend-mode:screen;border-radius:50%;background:radial-gradient(closest-side, rgba(${rs},${.75 * g}), rgba(${rs},${.25 * g}) 45%, rgba(${rs},0))`;
@@ -126,6 +129,20 @@ const strips = PLACES.map(([n, fl, m], i) => { const e = img($('strips'), 'b_' +
 const farSky = [0, 1, 2].map(() => img($('far'), 'skyline', 344, '', 'opacity:.7')), farHill = [0, 1, 2].map(() => img($('far'), 'hills', 464, '', 'opacity:.75'));
 const clouds = [0, 1, 2, 3, 0, 2].map((k, i) => { const e = img($('clouds'), 'clouds_' + k, [150, 190, 170, 160, 120, 140][i], 'soft'); e._x = i * 520 + 80; e._y = [260, 520, 380, 640, 820, 300][i]; return e; });
 const winOut = makeWindow($('winOut'));
+const celestial = div($('clouds'), '');
+function paperDisc(kind) {
+  const n = kind + '_c';
+  if (SZ[kind]) return img(celestial, kind, kind === 'sun' ? 190 : 160, 'soft');
+  const d = div(celestial, ''); d._cx = 90; d._h = 180;
+  d.innerHTML = kind === 'sun'
+    ? `<div style="width:180px;height:180px;border-radius:50%;background:#f4ecdc;clip-path:polygon(50% 0,61% 6%,75% 4%,82% 15%,95% 22%,94% 37%,100% 50%,94% 63%,95% 78%,82% 85%,75% 96%,61% 94%,50% 100%,39% 94%,25% 96%,18% 85%,5% 78%,6% 63%,0 50%,6% 37%,5% 22%,18% 15%,25% 4%,39% 6%)"></div>
+       <div style="left:20px;top:20px;width:140px;height:140px;border-radius:50%;background:radial-gradient(circle at 40% 38%,#ffd36a,#f0a23a 60%,#d9772c);box-shadow:inset 0 0 0 6px #f4ecdc"></div>
+       <div style="left:20px;top:20px;width:140px;height:140px;border-radius:50%;opacity:.35;mix-blend-mode:multiply;background:radial-gradient(#7a4a1a 1.4px,#0000 1.6px) 0 0/7px 7px"></div>`
+    : `<div style="width:170px;height:170px;border-radius:50%;background:#f4ecdc;-webkit-mask:radial-gradient(circle at 72% 38%,#0000 54px,#000 55px);mask:radial-gradient(circle at 72% 38%,#0000 54px,#000 55px)"></div>
+       <div style="left:8px;top:8px;width:154px;height:154px;border-radius:50%;background:radial-gradient(circle at 35% 45%,#f6f1dc,#d9cfb0);-webkit-mask:radial-gradient(circle at 70% 36%,#0000 60px,#000 61px);mask:radial-gradient(circle at 70% 36%,#0000 60px,#000 61px)"></div>`;
+  return d;
+}
+const sun = paperDisc('sun'), moon = paperDisc('moon');
 // the near layer: poles and a strip of kerb, moving faster than the street
 const poles = Array.from({ length: 20 }, (_, i) => { const e = img($('fg'), 'poles_' + [0, 1, 3, 2][i % 4], 1180, '', 'filter:brightness(.75) blur(1.4px) drop-shadow(0 14px 14px #0008)'); e._x = 1300 + i * 1500; return e; });
 const poleClocks = poles.filter((_, i) => i % 4 === 2).map(e => { const c = div($('fg'), ''), h1 = div(c, 'left:-4px;top:-46px;width:8px;height:46px', 'hand'), h2 = div(c, 'left:-3px;top:-62px;width:6px;height:62px', 'hand'); c._p = e; c._h = [h1, h2]; return c; });
@@ -174,21 +191,25 @@ function winAt(t) {
   let [x, y, w] = [1, 2, 3].map(j => lerp(a[j], b[j], t >= 36 ? lin(u) : ease(u)));
   // in the chase: he gains on it for a while... and then it pulls away
   const c = CHASE.findIndex((s, k) => t >= s && t < (CHASE[k + 1] || 0));
-  if (c >= 0) { const v = (t - CHASE[c]) / (CHASE[c + 1] - CHASE[c]); const g = seg(v, 0, .62) * (1 - seg(v, .62, .76, out3));
-    w *= 1 + .32 * g; x -= 70 * g; y -= 40 * g; }
-  return [x, y, w];
+  let g = 0;
+  if (c >= 0) { const v = (t - CHASE[c]) / (CHASE[c + 1] - CHASE[c]); g = seg(v, .1, .6) * (1 - seg(v, .6, .74, out3));
+    const near = 330;                                   // as he gains on it, it comes close enough to see a memory in it...
+    w = lerp(w, near, g); x = lerp(x, 720, g); y = lerp(y, 640, g); }   // ...then it pulls away again, smaller
+  return [x, y, w, g, c];
 }
 
 // ---------- captions ----------
+// the voice-over: each line starts at t; `at` are the word onsets measured in the recording
+const W = (t, offs) => offs.map(o => +(t + o).toFixed(2));
 const LINES = [
-  { t: 1.6, w: ['يومَ', 'وُلدتَ…', 'فُتحت', 'لك', 'نافذة.'], red: [4], hide: 5.0 },
-  { t: 7.4, w: ['قالوا', 'لك:', 'الوقتُ', 'أمامك…', 'طويل.'], red: [4], hide: 11.8 },
-  { t: 19.2, w: ['فصدّقت.'], red: [0], hide: 22.4 },
-  { t: 25.4, w: ['غدًا…', 'لاحقًا…', 'حين', 'أتفرّغ.'], at: [25.4, 26.6, 27.8, 28.25], red: [0, 1], hide: 30.6 },
-  { t: 33.4, w: ['التفتَّ', 'أخيرًا…'], red: [1], hide: 35.8 },
-  { t: 37.2, w: ['والنافذة…', 'لم', 'تكن', 'تنتظر.'], red: [1, 2, 3], hide: 41.2 },
-  { t: 46.4, w: ['لكنّ', 'الشمسَ', 'كانت', 'تغيب.'], red: [3], hide: 50.2 },
-  { t: 51.6, w: ['نافذتُك', 'مفتوحةٌ', 'الآن…', 'فالتفت.'], red: [3], hide: 99, end: 1 },
+  { t: 1.4, w: ['يومَ', 'وُلدتَ…', 'فُتحت', 'لك', 'نافذة.'], at: W(1.4, [.05, .4, 1.6, 2.1, 2.4]), red: [4], hide: 5.1 },
+  { t: 7.4, w: ['قالوا', 'لك:', 'الوقتُ', 'أمامك…', 'طويل.'], at: W(7.4, [.05, .4, 1.17, 1.6, 2.3]), red: [4], hide: 11.8 },
+  { t: 19.2, w: ['فصدّقت.'], at: W(19.2, [.05]), red: [0], hide: 22.4 },
+  { t: 25.4, w: ['غدًا…', 'لاحقًا…', 'حين', 'أتفرّغ.'], at: W(25.4, [.05, 1.07, 2.2, 2.55]), red: [0, 1], hide: 30.6 },
+  { t: 33.4, w: ['التفتَّ', 'أخيرًا…'], at: W(33.4, [.05, .75]), red: [1], hide: 35.8 },
+  { t: 37.2, w: ['والنافذة…', 'لم', 'تكن', 'تنتظر.'], at: W(37.2, [.05, 1.43, 1.75, 2.1]), red: [1, 2, 3], hide: 41.2 },
+  { t: 46.4, w: ['لكنّ', 'الشمسَ', 'كانت', 'تغيب.'], at: W(46.4, [.05, .45, 1.1, 1.65]), red: [3], hide: 50.2 },
+  { t: 51.4, w: ['نافذتُك', 'مفتوحةٌ', 'الآن…', 'فالتفت.'], at: W(51.4, [.05, .8, 1.5, 2.46]), red: [3], hide: 99, end: 1 },
 ];
 LINES.forEach(L => { L.at = L.at || L.w.map((_, i) => L.t + i * .42); });
 const cap = $('cap');
@@ -247,10 +268,20 @@ function draw(T) {
     const city = seg(camX, 5600, 6600) * (1 - seg(camX, 12600, 13400));
     [[farSky, 1894, 344, city], [farHill, 2002, 464, 1 - city]].forEach(([arr, w, h, a]) => arr.forEach((e, k) => {
       const x = ((k * w - camX * .32) % (3 * w) + 3 * w) % (3 * w) - w; e.style.opacity = a * .8; e.style.transform = `translate(${x}px,${1150 - h}px)`; }));
+    celestial.style.opacity = 1;
     clouds.forEach((e, i) => { const x = ((e._x - camX * .1 - t * 14) % 3200 + 3200) % 3200 - 600; put(e, x, e._y, f, 40 + i); e.style.opacity = 1 - .7 * $('skyDark').style.opacity; });
     // the window
-    const [wx2, wy2, ww] = winAt(t), open = 1 - seg(t, 48.8, 50.2);
-    winOut(wx2, wy2, ww, open, pos, rs, L, f);
+    const [wx2, wy2, ww, gain, ci] = winAt(t), open = 1 - seg(t, 48.8, 50.2);
+    // his life, backwards, in the window: parents, graduation, school, first steps, the cradle
+    const MEM = ['parents', 'grad_p', 'child_0', 'baby_1', 'baby_0'];
+    winOut(wx2, wy2, ww, open, pos, rs, L, f, ci >= 0 ? MEM[Math.min(ci, 4)] : null, ci >= 0 ? clamp(gain * 1.6 - .3) : 0);
+    // the sun and the moon, rising and setting over the street as the days go by
+    const dayU = clamp((pos - .02) / .72), nightU = clamp((pos - .74) / .24);
+    const arc = (u, s) => [lerp(1180, -120, u), 560 - 430 * Math.sin(Math.PI * u), s];
+    const [sx, sy] = arc(dayU), [mx, my] = arc(nightU);
+    sun.style.display = pos < .76 && dayU > 0 ? '' : 'none'; moon.style.display = pos > .73 ? '' : 'none';
+    put(sun, sx, sy + 90, f, 95, t * 8); put(moon, mx, my + 80, f, 96, -14);
+    sun.style.filter = `drop-shadow(0 0 40px rgba(${rs},.9)) drop-shadow(0 8px 8px #0005) saturate(${1 + .4 * Math.sin(Math.PI * dayU)})`;
     // near layer: poles and kerb, faster than the street
     poles.forEach(e => { const x = e._x - camX * 1.35; e.style.display = x > -300 && x < 1400 && !(t > 31.8 && t < 36.2) ? '' : 'none'; put(e, x, 1830, f, 80, 0);
       e.style.opacity = clamp((Math.abs(x - CX) - 110) / 220, .3, 1); });
