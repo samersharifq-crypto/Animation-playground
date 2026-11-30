@@ -167,9 +167,9 @@ At the end it is calm: the city slides away, one lit window is left, and he is s
 
 ## the-window/ — «النافذة»
 
-A 56-second vertical (9:16) torn-paper stop-motion journey through one life, built from halftone paper cut-outs on parallax layers. He is born under a big window, crawls, stands and walks out of the door. The window follows him and hangs in the sky ahead while he walks to school, graduates, drives and wastes his nights; it gets smaller and he never looks up. In a shop window he sees himself old. He runs after it, ageing at every stride, and every time he gains on it, it pulls away, until he falls to his knees and its shutters close.
+A 56-second vertical (9:16) torn-paper stop-motion journey through one life, built from halftone paper cut-outs on layers set at real depths behind one moving 3D camera. He is born under a big window, crawls, stands and walks out of the door. The window follows him and hangs in the sky ahead while he walks to school, graduates, drives and wastes his nights; the sun and moon cross the sky faster and faster, and the window gets smaller. At a shop window he touches his grey hair and understands. He runs after it, ageing at every stride. Each time he gains on it, it comes close and shows a moment of his life (backwards), then pulls away. He passes his parents waving at their door, and later the same door with an empty chair, until he falls to his knees and its shutters close. Then a young man today, head down in his phone, looks up at a wide-open window, and the last frame runs into the first so the Short loops.
 
-The torn-paper sky in the window is the only colour, and the days in it run faster and faster. Walks and runs are cycled from the generated poses at 12 fps, each age swaps in with a burst of paper scraps, and the footsteps in the foley come from the drawings.
+The torn-paper sky in the window is the only colour. Walks and runs are cycled from the generated poses at 12 fps, each age swaps in with a burst of paper scraps, and the foley (no music) has footsteps taken from the drawings. There is no voice-over yet; the captions are timed for one.
 
 - `index.html`: the playable film (space = play/pause, R = restart, `?clean` hides the controls).
 - `the-window.mp4`: the rendered 1080×1920 video with foley (no music).
