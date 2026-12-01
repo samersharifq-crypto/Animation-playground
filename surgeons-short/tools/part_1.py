@@ -1,207 +1,252 @@
-"""Surgeons short - opening 0:00-0:16 (vertical 1080x1920). Timing is the script plan until the voice arrives."""
-import os, sys, math
+"""Surgeons short - opening 0:00-0:16, vertical 1080x1920, one continuous side-scrolling paper diorama.
+He runs to the right; his worries chase him from behind (left) until he reaches the bottle; then 1846.
+Timing follows the script plan until the voice arrives."""
+import os, sys, math, functools
 os.environ["BASIRA_W"], os.environ["BASIRA_H"] = "1080", "1920"
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageDraw, ImageFilter, ImageOps
 import basira_engine as E
 from assets import PROJ
 
-E.setup(PROJ, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "font", "ReemKufi.ttf"))
+E.setup(PROJ, os.path.join(HERE, "..", "font", "ReemKufi.ttf"))
 E.FADES = False
 E.AMBER_WORDS.update({"يبتسم"})
 W, H = E.W, E.H
 RED = (196, 44, 30)
 AMBER = (232, 150, 50)
-DARK = (34, 26, 20)       # dark sepia paper ("in the dark")
-SEPIA = (92, 70, 50)
+WALL = (222, 208, 182)
+LOWER = (96, 80, 62)
 
-def V(t):                  # recording time -> video time (identity until the voice exists)
-    return t
+GROUND_Y = 1450            # feet line
+BAND_TOP = 880             # top of the buildings strip
+
+# ------------------------------------------------------------------ world strips (built once)
+def torn_alpha(im, seed, top=True, bottom=False, amp=7):
+    a = Image.new("L", im.size, 0); d = ImageDraw.Draw(a)
+    r = np.random.default_rng(seed); w, h = im.size
+    tp = [(x, (8 + r.normal(0, amp)) if top else 0) for x in range(0, w + 12, 12)]
+    bp = [(x, (h - 8 + r.normal(0, amp)) if bottom else h) for x in range(w + 12, -12, -12)]
+    d.polygon(tp + bp, fill=255)
+    out = im.convert("RGBA"); out.putalpha(a); return out
+
+@functools.lru_cache(None)
+def building_strip():
+    """Long horizontal strip of real buildings cut from the vertical street backgrounds, torn top edge."""
+    tiles = []
+    for name, box in (("BG3", (60, 260, 1378, 1450)), ("BG1", (60, 420, 1378, 1540)),
+                      ("BG3", (60, 380, 1378, 1500)), ("BG1", (60, 300, 1378, 1420))):
+        im = Image.open(f"{PROJ}/bg/{name}.png").convert("RGB").crop(box)
+        im = ImageOps.mirror(im) if len(tiles) % 2 else im
+        hh = GROUND_Y - BAND_TOP + 40
+        im = im.resize((int(im.width * hh / im.height), hh), Image.LANCZOS)
+        tiles.append(im)
+    w = sum(t.width for t in tiles)
+    strip = Image.new("RGB", (w, tiles[0].height)); x = 0
+    for t in tiles: strip.paste(t, (x, 0)); x += t.width
+    strip = Image.blend(strip, Image.new("RGB", strip.size, WALL), 0.38)     # paler: background layer
+    return torn_alpha(strip, 3, top=True)
+
+@functools.lru_cache(None)
+def curb_strip():
+    """Light paper pavement strip with slab joints (like the reference's sidewalk)."""
+    w, h = 1600, 70
+    im = Image.new("RGB", (w, h), (214, 204, 186)); d = ImageDraw.Draw(im)
+    for x in range(0, w, 160): d.line((x, 6, x - 10, h), fill=(170, 158, 138), width=3)
+    d.line((0, 14, w, 14), fill=(236, 230, 216), width=6)
+    return torn_alpha(im, 9, top=True, bottom=True, amp=3)
+
+@functools.lru_cache(None)
+def lower_strip():
+    """Dark cracked-earth band under the street (cut from BG2's dry ground)."""
+    im = Image.open(f"{PROJ}/bg/BG2.png").convert("RGB").crop((170, 1960, 1270, 2380))
+    hh = H - GROUND_Y + 20
+    im = im.resize((int(im.width * hh / im.height), hh), Image.LANCZOS)
+    im = Image.blend(im, Image.new("RGB", im.size, LOWER), 0.45)
+    tiles = [im, ImageOps.mirror(im)] * 2
+    strip = Image.new("RGB", (sum(t.width for t in tiles), hh)); x = 0
+    for t in tiles: strip.paste(t, (x, 0)); x += t.width
+    return torn_alpha(strip, 12, top=True, amp=6)
+
+@functools.lru_cache(None)
+def cloud(seed, w):
+    r = np.random.default_rng(seed); h = int(w * 0.42)
+    im = Image.new("RGBA", (w + 40, h + 40), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    for i in range(6):
+        cx = 20 + w * (0.15 + 0.7 * i / 5) + r.normal(0, 10); rad = w * r.uniform(0.14, 0.24)
+        d.ellipse((cx - rad, h + 10 - rad * 1.7, cx + rad, h + 10), fill=(238, 230, 214, 255))
+    d.rectangle((20, h - 14, w + 20, h + 14), fill=(238, 230, 214, 255))
+    a = im.getchannel("A").filter(ImageFilter.GaussianBlur(1.5)).point(lambda v: 255 if v > 120 else 0)
+    im.putalpha(a)
+    edge = a.filter(ImageFilter.MaxFilter(9))
+    out = Image.new("RGBA", im.size, (250, 246, 236, 0)); out.putalpha(edge)
+    out.alpha_composite(im)
+    return out
+
+def wrap_paste(c, strip, offset, y):
+    x = -(int(offset) % strip.width)
+    while x < W:
+        E.safe(c, strip, x, y)
+        x += strip.width
+
+def world(c, t, f, scroll):
+    """Paper diorama: wall + clouds, buildings strip, ground strip, darker lower band."""
+    c.alpha_composite(E.paper_bg(f, WALL))
+    for i, (seed, w, y, sp) in enumerate(((1, 330, 520, 22), (2, 250, 760, 30), (3, 380, 640, 18))):
+        x = (900 - i * 470 - scroll * sp / 100) % (W + 600) - 300
+        E.paste(c, cloud(seed, w), x, y, seed=200 + i, f=f, shadow=True)
+    wrap_paste(c, building_strip(), scroll * 0.55, BAND_TOP)
+    wrap_paste(c, lower_strip(), scroll * 1.15, GROUND_Y + 40)
+    wrap_paste(c, curb_strip(), scroll, GROUND_Y - 20)
 
 # ------------------------------------------------------------------ helpers
-def sc(name, h):
-    return E.scaled(name, int(h))
+def sc(name, h, flip=False):
+    im = E.scaled(name, int(h))
+    return ImageOps.mirror(im) if flip else im
 
-def put(c, name, h, x, y, f, seed, rot=0.0, alpha=1.0, boil=True):
-    E.paste(c, sc(name, h), x, y, rot=rot, seed=seed, f=f, alpha=alpha, boil=boil)
+def put(c, name, h, x, y, f, seed, rot=0.0, alpha=1.0, flip=False, shadow=True):
+    E.paste(c, sc(name, h, flip), x, y, rot=rot, seed=seed, f=f, alpha=alpha, shadow=shadow)
 
-def sparks(c, t, f, cx, cy, n=22, spread=520, speed=1.0, seed=5, alpha=1.0, inward=False):
-    """Red torn-paper embers of pain, swirling around / chasing a point."""
-    d = ImageDraw.Draw(c, "RGBA")
-    r = np.random.default_rng(seed)
+def feet(name, h, x, gy, f, seed, rot=0.0, alpha=1.0, c=None, flip=False):
+    """Place a cut-out with its bottom edge on the ground line."""
+    put(c, name, h, x, gy - h / 2, f, seed, rot=rot, alpha=alpha, flip=flip)
+
+def sparks(c, t, f, cx, cy, n=14, spread=260, seed=5, alpha=1.0):
+    """Red torn-paper embers of pain trailing the chasers."""
+    d = ImageDraw.Draw(c, "RGBA"); r = np.random.default_rng(seed); tt = round(t * 12) / 12
     for i in range(n):
-        a0 = r.uniform(0, 2 * math.pi); rad = r.uniform(0.35, 1.0) * spread
-        w = r.uniform(0.6, 1.4) * speed * (1 if i % 2 else -1)
-        ph = r.uniform(0, 1)
-        tt = round(t * 12) / 12
-        a = a0 + w * tt
-        k = ((tt * 0.6 * speed + ph) % 1.0)
-        rr = rad * (1 - 0.6 * k) if inward else rad * (0.6 + 0.4 * math.sin(tt * 2 + ph * 6))
-        x, y = cx + math.cos(a) * rr, cy + math.sin(a) * rr * 0.8
-        s = r.uniform(14, 30) * (1.2 - 0.4 * k)
-        ang = (f // 2 + i) % 5 * 0.7
+        ph = r.uniform(0, 1); k = (tt * 0.9 + ph) % 1.0
+        x = cx - spread * 0.2 + spread * 1.1 * k + r.normal(0, 30)
+        y = cy + r.uniform(-1, 1) * spread * 0.5 - 60 * math.sin(k * 3 + i)
+        s = r.uniform(10, 22) * (1.1 - 0.6 * k); ang = (f // 2 + i) % 5 * 0.7
         pts = [(x + s * math.cos(ang + j * 2.1), y + s * math.sin(ang + j * 2.1)) for j in range(3)]
-        d.polygon(pts, fill=(255, 120, 70, int(90 * alpha)))
-        d.polygon([(px * 0.8 + x * 0.2, py * 0.8 + y * 0.2) for px, py in pts], fill=RED + (int(255 * alpha),))
+        d.polygon(pts, fill=RED + (int(255 * alpha * (1 - 0.5 * k)),))
 
 def glow(c, cx, cy, rx, ry, color=AMBER, a=150, blur=90):
     lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     ImageDraw.Draw(lay).ellipse((cx - rx, cy - ry, cx + rx, cy + ry), fill=color + (a,))
     c.alpha_composite(lay.filter(ImageFilter.GaussianBlur(blur)))
 
-def shake(f, t, t0, dur=0.35, amp=26):
+def shake(f, t, t0, dur=0.3, amp=24):
     if t0 <= t < t0 + dur:
         r = np.random.default_rng(f); k = 1 - (t - t0) / dur
         return r.normal(0, amp * k), r.normal(0, amp * k)
-    return 0, 0
+    return 0.0, 0.0
 
-def slide(t, t0, dist=1300, d=0.25):
-    """Fast horizontal whip: element arrives from the right (Arabic reading direction)."""
-    return dist * (1 - E.step(t, t0, t0 + d))
+# ------------------------------------------------------------------ the chase (0 - 9 s)
+T_ARRIVE = 7.4        # world stops: he reaches the bottle
 
-def bg(name, f, zoom=1.12, pan=0.5, blur=0.0, sat=0.95, center=None):
-    return E.image_bg(name, f, pan=pan, zoom=zoom, blur=blur, sat=sat, center=center)
+def scroll_at(t):
+    """Distance travelled (px); the world slows to a stop at T_ARRIVE."""
+    v = 560.0
+    if t <= 6.4: return v * t
+    u = min(t, T_ARRIVE) - 6.4
+    return v * 6.4 + v * (u - u * u / (2 * (T_ARRIVE - 6.4)))
 
-# ------------------------------------------------------------------ S1 0.0-2.0  runs toward camera
-def s1(t, f, c):
-    z = 1.10 + 0.10 * E.step(t, 0, 2.0)
-    c.alpha_composite(bg("BG1", f, zoom=z, blur=1.2))
-    k = E.step(t, 0.0, 2.0)
-    h = 880 + 520 * k
-    bob = 14 if f % 2 else 0
-    sparks(c, t, f, 540, 1150 - 120 * k, n=26, spread=430 + 200 * k, speed=1.6, seed=11)
-    put(c, "M2", h, 540, 1180 + 120 * k - bob, f, 21)
+# chasers: (name, height, enter time, slot x, slot y, seed); they come in from the left on their word
+CHASERS = [("P1", 330, 0.55, 300, 1020, 301),    # time   («كل ألم»)
+           ("P2", 470, 2.00, 120, 1180, 302),    # العمل
+           ("P3", 330, 2.75, 230, 640, 303),     # الديون
+           ("P6", 330, 3.50, -20, 860, 304),     # هموم البيت
+           ("P4", 220, 4.10, 380, 780, 305),
+           ("P5", 250, 5.20, 260, 1360, 306),
+           ("P7", 380, 5.60, 30, 1420, 307)]
+RUN_X = 640
 
-# ------------------------------------------------------------------ S2 2.0-5.0  word cuts
-CUTS = [(2.00, "P2", 1100, (540, 1080)),   # العمل
-        (2.75, "P3", 760, (540, 1060)),    # الديون
-        (3.50, "P6", 820, (540, 1100)),    # هموم البيت
-        (4.10, "P1", 820, (540, 1080)),
-        (4.40, "P4", 620, (540, 1080))]
+def chaser_pos(i, t):
+    name, h, t0, sx, sy, seed = CHASERS[i]
+    k = E.step(t, t0, t0 + 0.45)
+    x = -350 + (sx + 350) * k
+    gain = 120 * E.step(t, 5.2, 6.9)            # «اقترب منا أكثر»: they close in
+    x += gain + 40 * math.sin(t * 3.1 + i)
+    y = sy + 26 * math.sin(t * 5.3 + i * 1.7)
+    return x, y, h
 
-def s2(t, f, c):
-    if t < 4.65:
-        i = max(j for j, s in enumerate(CUTS) if s[0] <= t)
-        t0, name, h, (x, y) = CUTS[i]
-        dx = slide(t, t0, 1200, 0.2)
-        pull = 1 + 0.08 * (t - t0)        # creeping push-in on each item
-        sparks(c, t, f, 540, 1080, n=16, spread=560, speed=2.2, seed=30 + i, alpha=0.8)
-        put(c, name, h * pull, x + dx, y, f, 40 + i, rot=-3 + 2 * (i % 3))
-        if i > 0 and t - t0 < 0.2:       # previous item leaves to the left
-            pt0, pn, ph, (px, py) = CUTS[i - 1]
-            put(c, pn, ph * (1 + 0.08 * (t0 - pt0)), px - 1300 * E.step(t, t0, t0 + 0.2), py, f, 40 + i - 1)
-    else:                                  # the man runs sideways, the worries chase him
-        k = E.step(t, 4.65, 5.0)
-        c.alpha_composite(bg("BG1", f, zoom=1.25, blur=3.0, sat=0.8, center=(820, 1700)))
-        sparks(c, t, f, 700, 1150, n=22, spread=420, speed=2.4, seed=48)
-        put(c, "P7", 520, 1000 - 160 * k, 1420, f, 49)
-        put(c, "P3", 380, 980 - 120 * k, 800, f, 50, rot=8)
-        put(c, "M1", 900, 470 + slide(t, 4.65, 700, 0.2) - (8 if f % 2 else 0), 1150, f, 51)
+def draw_chasers(c, t, f, alpha=1.0, drop=0.0, back=0.0):
+    for i, (name, h, t0, sx, sy, seed) in enumerate(CHASERS):
+        if t < t0: continue
+        x, y, hh = chaser_pos(i, t)
+        x -= back * 230
+        y += drop * (GROUND_Y + 200 - y) * (0.6 + 0.08 * i)
+        rot = 6 * math.sin(t * 4 + i) + drop * (30 + 12 * i)
+        sparks(c, t, f, x, y, n=7, spread=200, seed=40 + i, alpha=alpha * (1 - drop))
+        put(c, name, hh, x, y, f, seed, rot=rot, alpha=alpha)
 
-# ------------------------------------------------------------------ S3 5.0-7.0  the street rolls up
-def street_curl(c, f, u):
-    """The street rolls up like a sheet of paper from the runner's feet toward the horizon,
-    leaving dark void behind; the roll is a shaded cream cylinder (the back of the paper)."""
-    full = bg("BG1", f, zoom=1.12)
-    yline = 1330
-    roll_y = int(yline - u * (yline - 520))
-    rr = int(30 + 90 * u)
-    base = full.copy()
-    d = ImageDraw.Draw(base)
-    d.rectangle((0, roll_y, W, yline), fill=DARK + (255,))
-    edge = E.torn_poly([(-20, yline), (W + 20, yline)], f, 6, amp=5)
-    d.polygon(edge + [(W + 20, yline - 6), (-20, yline - 6)], fill=DARK + (255,))
-    d.line(edge, fill=E.CREAM + (255,), width=10)
-    pts = E.torn_poly([(-20, roll_y - rr), (W + 20, roll_y - rr)], f, 5, amp=4)
-    for i in range(rr * 2):
-        sh = 0.45 + 0.55 * math.sin(math.pi * i / (rr * 2))
-        col = tuple(int(v * sh) for v in E.CREAM)
-        d.line([(x, y + i) for x, y in pts], fill=col + (255,), width=2)
-    for i in range(0, rr * 2, 9):                    # engraving lines on the roll
-        d.line([(x, y + i) for x, y in pts[::2]], fill=(120, 96, 70, 120), width=1)
-    d.line([(x, y + rr * 2) for x, y in pts], fill=(8, 6, 4, 255), width=7)
-    c.alpha_composite(base)
+MAN_X = 330
 
-def s3(t, f, c):
-    u = E.step(t, 5.0, 6.8)
-    street_curl(c, f, u)
-    dx, dy = shake(f, t, 5.0, 0.5, 14)
-    k = E.step(t, 5.0, 7.0)
-    put(c, "P7", 640 + 260 * k, 540, 1980 - 260 * k, f, 61)            # hands rise from below
-    put(c, "P5", 330 + 120 * k, 150 + 90 * k, 1640, f, 62, rot=-10)    # chained briefcase closes in
-    put(c, "M3", 900, 600 + dx, 1250 + dy - 30 * k, f, 63)              # he stumbles
-    sparks(c, t, f, 600, 1250, n=24, spread=520 - 200 * k, speed=2.0, seed=64, inward=True)
-
-# ------------------------------------------------------------------ S4 7.0-9.0  a door that smiles
-def s4(t, f, c):
-    z = 1.12 + 0.05 * E.step(t, 7.0, 9.0)
-    c.alpha_composite(bg("BG2", f, zoom=z, blur=0.6))
-    opened = t >= 8.1
-    if opened:
-        glow(c, 540, 560, 360 + 30 * math.sin(f), 260, a=int(180 * E.step(t, 8.1, 8.5)))
-    k = E.step(t, 7.0, 7.6)
-    name = "X2" if opened else "X1"
-    rise = 300 * (1 - k)
-    put(c, name, 1100, 540, 900 + rise, f, 71, rot=0 if opened else -1)
-    put(c, "M4", 900, 540, 1560, f, 72)
-    sparks(c, t, f, 540, 1550, n=10, spread=360, speed=1.0, seed=73, alpha=0.6 * (1 - E.step(t, 8.1, 8.8)))
-
-# ------------------------------------------------------------------ S5 9.0-11.0  inside, the cap slams
-def s5(t, f, c):
-    if t < 9.85:                                     # walks into the open bottle
-        c.alpha_composite(bg("BG2", f, zoom=1.17, blur=1.2))
-        glow(c, 540, 600, 420, 300, a=200)
-        k = E.step(t, 9.0, 9.85)
-        put(c, "X2", 1100 + 150 * k, 540, 900 + 40 * k, f, 81)
-        put(c, "M5", 900 - 520 * k, 540, 1560 - 600 * k, f, 82, alpha=1 - 0.6 * max(0, k - 0.6) / 0.4)
-    elif t < 10.25:                                  # the cap slams down
-        c.alpha_composite(bg("BG2", f, zoom=1.17, blur=1.2))
-        k = E.step(t, 9.85, 10.0)
-        dx, dy = shake(f, t, 10.0, 0.25, 30)
-        put(c, "X1", 1250, 540 + dx, 940 + dy, f, 83)
-        put(c, "X4", 620, 540 + dx, -400 + 760 * k + dy, f, 84, rot=-14 * (1 - k))
-    elif t < 10.6:
-        c.alpha_composite(bg("BG3", f, zoom=1.15, blur=1.0))
-        put(c, "X3", 1350, 540, 1000, f, 85)
+def runner(c, t, f):
+    if 5.45 <= t < 6.05:                                 # stumbles
+        dx, dy = shake(f, t, 5.45, 0.4, 10)
+        feet("M3", 580, RUN_X - 30 + dx, GROUND_Y + 25 + dy, f, 401, c=c, flip=True)
     else:
-        z = 1.05 + 0.25 * E.step(t, 10.6, 11.0)
-        c.alpha_composite(bg("X6", f, zoom=z, center=None))
+        bob = 16 if f % 2 else 0
+        tilt = 3 if f % 2 else -1
+        x = RUN_X + (MAN_X - RUN_X) * E.step(t, 6.4, T_ARRIVE)
+        feet("M1", 680, x, GROUND_Y - bob, f, 402, rot=tilt, c=c)
 
-# ------------------------------------------------------------------ S6 11.0-13.0  one pill
-def s6(t, f, c):
-    if t < 11.7:
-        name, a = "M6", 1.0
-    elif t < 12.35:
-        name, a = "M7", 0.8
+BOTTLE_X = 790
+def bottle_x(t):
+    return BOTTLE_X + (scroll_at(T_ARRIVE) - scroll_at(t))
+
+def chase(t, f, c):
+    world(c, t, f, scroll_at(t))
+    bx = bottle_x(t)
+    if bx < W + 500:                                       # the bottle stands in the world
+        if True:
+            if t >= 8.1:
+                glow(c, bx, 860, 330 + 20 * (f % 2), 240, a=int(190 * E.step(t, 8.1, 8.5)))
+            feet("X2" if t >= 8.1 else "X1", 1000, bx, GROUND_Y + 20, f, 501, c=c)
+    draw_chasers(c, t, f, back=E.step(t, T_ARRIVE, T_ARRIVE + 0.6))
+    if t < T_ARRIVE + 0.1:
+        runner(c, t, f)
+    else:                                                  # arrived: looks up at the smiling bottle
+        feet("M4", 640, MAN_X, GROUND_Y, f, 403, c=c)
+
+# ------------------------------------------------------------------ in through the door (9 - 13 s)
+def enter(t, f, c):
+    bx = bottle_x(T_ARRIVE)
+    world(c, t, f, scroll_at(T_ARRIVE))
+    dx, dy = shake(f, t, 9.95, 0.3, 26)
+    if t < 9.8:
+        draw_chasers(c, t, f, back=1.0)
+        glow(c, bx, 900, 340, 250, a=200)
+        feet("X2", 1000, bx, GROUND_Y + 20, f, 501, c=c)
+        k = E.step(t, 9.0, 9.75)                           # walks into the light, shrinking
+        feet("M5", 640 - 360 * k, MAN_X + (bx - 30 - MAN_X) * k, GROUND_Y - 470 * k, f, 404,
+             alpha=1 - 0.85 * max(0, k - 0.5) / 0.5, c=c)
     else:
-        name, a = "M8", max(0.0, 1 - E.step(t, 12.35, 12.9))
-    push = 1 + 0.12 * E.step(t, 11.0, 13.0)
-    glow(c, 540, 1000, 520, 560, color=(120, 70, 40) if name != "M8" else AMBER, a=110)
-    if a > 0:
-        sparks(c, t, f, 540, 1000, n=28, spread=560, speed=2.4 if name == "M6" else 1.2, seed=91, alpha=a)
-    put(c, name, 1300 * push, 540, 1020, f, 92)
+        zk = E.step(t, 10.3, 11.0)                         # camera closes on the bottle
+        drop = E.step(t, 11.5, 12.3)                       # «وينطفئ كل شيء»: the worries fall dead
+        draw_chasers(c, t, f, alpha=1 - 0.4 * drop, drop=drop, back=1.0 + 1.2 * zk)
+        if t >= 11.0:
+            glow(c, 540, 1050, 460, 560, a=int(60 + 70 * E.step(t, 11.5, 12.5)))
+        name = "X3" if t >= 10.35 else "X1"
+        h = 1000 + 300 * zk
+        x = bx + (540 - bx) * zk
+        gy = GROUND_Y + 20 + 60 * zk
+        feet(name, h, x + dx, gy + dy, f, 501, c=c)
+        if t < 10.25:                                      # the cap slams down
+            k = E.step(t, 9.8, 9.95)
+            cap_y = gy - h + 70
+            put(c, "X4", 340, x + dx, -300 + (cap_y + 300) * k + dy, f, 502, rot=-14 * (1 - k))
 
-# ------------------------------------------------------------------ S7 13.0-16.0  180 years ago
-def s7(t, f, c):
+# ------------------------------------------------------------------ 1846 (13 - 16 s)
+def past(t, f, c):
     z = 1.08 + 0.10 * E.step(t, 13.0, 16.0)
-    c.alpha_composite(bg("H1", f, zoom=z, pan=0.5, sat=0.6))
+    c.alpha_composite(E.image_bg("H1", f, zoom=z, pan=0.5, sat=0.6))
     k = E.step(t, 14.6, 15.1)
     if t >= 14.6:
-        put(c, "H2", 760, 540 + 900 * (1 - k), 1620, f, 101, rot=-4)
+        put(c, "H2", 760, 540 + 900 * (1 - k), 1560, f, 601, rot=-4)
 
-SCENES = [E.Scene(0.0, 2.0, s1, bg=None),
-          E.Scene(2.0, 5.0, s2, bg=DARK, rip=False),
-          E.Scene(5.0, 7.0, s3, bg=DARK),
-          E.Scene(7.0, 9.0, s4, bg=None),
-          E.Scene(9.0, 11.0, s5, bg=None, rip=False),
-          E.Scene(11.0, 13.0, s6, bg=DARK, rip=False),
-          E.Scene(13.0, 16.0, s7, bg=None)]
+SCENES = [E.Scene(0.0, 9.0, chase, bg=None),
+          E.Scene(9.0, 13.0, enter, bg=None, rip=False),
+          E.Scene(13.0, 16.0, past, bg=None)]
 
-LY = 360
+LY = 300
 LABELS = [
     E.Label("نهربُ من كلِّ ألم…", ("ألم…",), [0.25, 0.65, 1.0, 1.35], hide=2.0, y=LY, size=82),
-    E.Label("من العمل، من الديون، من هموم البيت", (), [2.0, 2.3, 2.75, 3.05, 3.5, 3.8, 4.1], hide=4.65, y=LY, size=66),
+    E.Label("من العمل، من الديون، من هموم البيت", (), [2.0, 2.3, 2.75, 3.05, 3.5, 3.8, 4.1], hide=4.95, y=LY, size=64),
     E.Label("وكلما ركضنا… اقترب منا أكثر", ("اقترب",), [5.15, 5.5, 5.95, 6.3, 6.55], hide=7.0, y=LY, size=72),
     E.Label("ثم نجد بابًا… يبتسم لنا", ("يبتسم",), [7.2, 7.45, 7.85, 8.15, 8.5], hide=9.0, y=LY, size=78),
     E.Label("حبّةٌ واحدة… وينطفئ كلُّ شيء", ("حبّةٌ",), [11.1, 11.5, 12.2, 12.55, 12.8], hide=13.0, y=LY, size=72),
@@ -210,15 +255,15 @@ LABELS = [
 ]
 
 def post(arr, t, f, idx):
-    if idx <= 5:     # present day: warm amber grade
-        arr = arr * np.array([1.04, 0.98, 0.90])[None, None, :]
-    else:            # 1846: cold sepia; the grade washes in over the first half second
+    if idx <= 1:
+        arr = arr * np.array([1.04, 0.98, 0.90])[None, None, :]      # present: warm
+    else:
         g = arr.mean(axis=2, keepdims=True)
         sep = g * np.array([1.0, 0.86, 0.68])[None, None, :]
         u = E.step(t, 13.0, 13.5)
-        arr = arr * (1 - u) + sep * u
-    if 9.85 <= t < 10.0:                    # dark beat as the cap falls
-        arr = arr * 0.55
+        arr = arr * (1 - u) + sep * u                                  # 1846: cold sepia
+    if 9.8 <= t < 9.95:
+        arr = arr * 0.6
     return arr
 
 DUR = 16.0
