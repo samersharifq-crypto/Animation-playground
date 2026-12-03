@@ -164,3 +164,21 @@ At the end it is calm: the city slides away, one lit window is left, and he is s
 - `torn-paper-lucid.mp4` is the 1080×1920 video. `torn-paper-lucid-16x9.mp4` and `torn-paper-lucid-1x1.mp4` show the same film mounted on kraft paper for landscape and square feeds.
 - **Voice-over**: `narration-timing.srt` has each Arabic line with its exact on-screen timing. Record it, save it as `narration.mp3` next to `index.html`, and the player plays it in sync. Running `node torn-paper-lucid/tools/record.js` then mixes it into all three videos (needs Playwright, ffmpeg, python3 + numpy).
 - `img/` holds the photo cut-outs from an earlier version; the current film doesn't use them.
+
+## star-of-the-week/ — «نجمة الأسبوع للجميع»
+
+A 55-second vertical (9:16) stop-motion paper collage for the بصيرة channel, built in three.js. Every scene is a small 3D stage of torn-paper cut-outs (generated collage images, cut out by `tools/prep.py`) at different depths. A warm key light casts real shadows between the layers, and the camera moves through them for parallax. Everything moves on twelves, with paper boil, grain and a vignette. Scenes change with a torn-paper rip that sweeps right to left.
+
+1. **Hook (0–3 s)**: one shiny gold star; a rubber stamp multiplies it until the screen is full of stars, then they all go dull. *نجمةٌ يأخذُها الجميع… لا تُضيءُ لأحد*
+2. **Star of the week**: the class claps and the teacher's hand pins a shiny star on the boy.
+3. **His turn, that's all**: the drawings that would have earned it belong to someone else. The star jumps card to card on a cork board, in alphabetical order (أ ب ت ث…), like a machine.
+4. **Until everyone wins**: a stamp lands on every chest down a long row, and every new star dims them all. The ceiling lamp goes out. Everyone crosses the finish line together.
+5. **The drawing**: a night of drawing, the picture colours itself in, and he falls asleep on it. Then his drawing and a yawning boy's empty page get the same dull star.
+6. **The cushions**: he is padded with cushions, a helmet and bubble wrap, and lands laughing on a pile of cushions. On «لكن» the cushions are pulled away, and the same fall onto hard cardboard leaves him dazed.
+7. **The end**: a crumpled star on an empty floor at dusk, his face looking straight at us, then a small gold star falls into place as the dot of the بـ in «بصيرة». The last frame tears back into the first, so the Short loops.
+
+- `index.html`: the playable film (space = play/pause, click the bar to seek). WebGL needs the folder served over http (for example `npx http-server star-of-the-week`), not opened as a file.
+- `star-of-the-week.mp4`: the rendered 1080×1920 video with its paper foley (no music).
+- `narration-timing.srt`: the narration lines with their planned timings. Put the recorded voice-over at `narration.mp3` and render again to mix it in.
+- `node star-of-the-week/tools/record.js` renders the MP4 again (needs Playwright, ffmpeg, python3 + numpy). `--stills 1,9.5` writes PNG stills to check a few moments.
+- `python3 star-of-the-week/tools/prep.py <images folder>` rebuilds `img/` from the original generated images.
