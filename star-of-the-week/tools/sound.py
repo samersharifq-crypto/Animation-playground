@@ -20,6 +20,12 @@ def noise(n):
     return rng.standard_normal(n)
 
 
+def add(*xs):
+    n = max(len(x) for x in xs); out = np.zeros(n)
+    for x in xs: out[:len(x)] += x
+    return out
+
+
 def lp(x, k):
     """one-pole low-pass; k in 0..1 (smaller = darker)"""
     y = np.empty_like(x); acc = 0.0
@@ -161,7 +167,7 @@ def fall():
 
 SOUNDS = {
     "rip": rip, "stamp": stamp, "clap": clap, "tick": tick, "clip": clip, "whoosh": whoosh, "slide": slide,
-    "flip": flip, "pop": pop, "pin": stamp, "glint": glint, "dull": dull, "confetti": lambda: flip() * 1.5 + pop(),
+    "flip": flip, "pop": pop, "pin": stamp, "glint": glint, "dull": dull, "confetti": lambda: add(flip() * 1.5, pop()),
     "tape": lambda: slide() * 0.7, "run": lambda: sum(np.pad(thud_soft() * 0.25, (int(SR * 0.13 * i), int(SR * 0.13 * (12 - i))))
                                                         for i in range(12)),
     "ribbon": rip, "flicker": lambda: tick() * 1.3, "scribble": scribble, "yawn": lambda: whoosh(0.8) * 0.5,
