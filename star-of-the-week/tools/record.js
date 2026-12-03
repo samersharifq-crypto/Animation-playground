@@ -73,7 +73,7 @@ function serve() {
   else fs.copyFileSync(wav, audio);
   // phone-safe: main profile, stereo 44.1 kHz
   execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', silent, '-i', audio, '-c:v', 'libx264', '-profile:v', 'main', '-level', '4.0',
-    '-preset', 'slow', '-crf', '31', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '160k', '-ac', '2', '-ar', '44100',
+    '-preset', 'slow', '-b:v', '1050k', '-maxrate', '1500k', '-bufsize', '3000k', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '160k', '-ac', '2', '-ar', '44100',
     '-shortest', '-movflags', '+faststart', path.join(dir, 'star-of-the-week.mp4')]);
   for (const f of [silent, wav, audio, cues]) fs.unlinkSync(f);
   console.log('done');
