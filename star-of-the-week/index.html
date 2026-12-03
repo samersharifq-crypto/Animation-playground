@@ -56,7 +56,7 @@ const pop = (t, t0) => { if (t < t0) return 0; const k = Math.floor((t - t0) * F
 // ───────────────────────────────────────────────────────────────── assets
 const NAMES = ["A1","A3","A4","A5","A6","A7","A9","B5","C1","C3","D1","F10","F16","F19","F21","F22","F24","F25","F27","F28",
   "F31","F32","F33","F34","F35","F38","F39","F40","F41","F43","F44","F46","F47","F50","F53","F54","F56",
-  "E1","E2","E3","E4","E5","E6","E7","E8","F61"];
+  "E1","E2","E3","E4","E5","E6","E7","E8","F61","logo-glyph","logo-eye"];
 const SHEETS = { A8: 4, B1: 6, B2: 6, B3: 6, B4: 12, D2: 4, D3: 14, D4: 7, F1: 4, F5: 0, F6: 36, F12: 8, F17: 4, F20: 6, F26: 6,
   F29: 10, F42: 8, F48: 5, F49: 9, F51: 7, F52: 3, F55: 24, F57: 6, F58: 6, F59: 10 };
 function files() {
@@ -537,25 +537,27 @@ const S6b = addScene(50.0, 52.6, s => {
   };
 });
 
-// ── 6c · end card (52.6–55): a small gold star falls into place as the dot of the بـ in «بصيرة»
+// ── 6c · end card (52.6–55): the بصيرة mark on cream paper; the dull star falls and becomes its eye
 const S6c = addScene(52.6, 55.0, s => {
   const S = s.scene; s.L = lights(S, { amb: 1.2, key: 1.2 });
-  backdrop(S, "E8");
-  TEX.logo = textTexture((g, w, h) => {
-    g.fillStyle = "#f6efe0"; g.font = "700 300px RK"; g.textAlign = "center"; g.textBaseline = "alphabetic"; g.direction = "rtl";
-    g.fillText("ٮصيرة", w / 2, 330);
-    g.font = "700 64px RK"; g.fillStyle = "#d6c8ab"; g.fillText("نرى ما وراء الحكاية", w / 2, 520);
-  }, 1000, 600);
-  SIZE.logo = [1000, 600];
-  const logo = piece(S, "logo", 600, 0, 40, 0, { boil: 0.4 });
-  const dot = piece(S, "D3-0", 70, 0, 0, 30);
-  sfx(52.7, "fall"); sfx(53.35, "glint");
+  S.background = new THREE.Color(0xf1ebdf);
+  // the mark keeps its own colours: unlit material, soft alpha edges
+  const flat = m => { m.material = new THREE.MeshBasicMaterial({ map: m.material.map, transparent: true, depthWrite: false,
+    side: THREE.DoubleSide }); m.castShadow = false; m.receiveShadow = false; return m; };
+  // logo laid out at 0.75 of its 1600 px artboard, centred above the subtitle band
+  const glyph = flat(piece(S, "logo-glyph", 240, 0, 250, 0, { boil: 0, shadow: false }));
+  const eye = flat(piece(S, "logo-eye", 180, 0, -11, 0, { boil: 0, shadow: false }));
+  const star = piece(S, "D2-0", 120, 0, 900, 40, { shadow: false });
+  sfx(52.75, "fall"); sfx(53.3, "glint");
   s.update = (t, f) => {
-    const u = ease(t, 52.7, 53.35);
-    // the beh sits at the right end of the word; its dot goes under it
-    set(dot, { x: 230, y: mix(1100, 40 + 0.5 * 600 - 330 / 600 * 600 - 30, u), rot: (1 - u) * 400, h: 70 });
-    set(logo, { show: t >= 52.9 });
-    logo.material.color.setScalar(clamp((t - 52.9) / 0.4, 0, 1));
+    const g = ease(t, 52.75, 53.1);
+    set(glyph, { y: 250 - (1 - g) * 40 }); glyph.material.opacity = g;
+    // the star drops into the eye's place, spinning, then turns into it
+    const u = ease(t, 52.8, 53.3);
+    set(star, { y: mix(1100, -11, u), rot: (1 - u) * 360, show: t < 53.45 });
+    star.material.opacity = 1;
+    const e = clamp((t - 53.25) / 0.2, 0, 1);
+    set(eye, { show: t >= 53.25, sx: pop(t, 53.25), sy: pop(t, 53.25) }); eye.material.opacity = e;
     S.children.forEach(m => m.isMesh && place(m, f));
     cam(f, { push: 120 * ease(t, 52.6, 55) });
   };
@@ -597,6 +599,7 @@ SUBS.forEach(S => CUES.lines.push({ start: S.start, end: S.end, text: S.text }))
 const subEl = document.getElementById("sub"), barEl = document.getElementById("subbar");
 const FADE = 0.15;
 function drawLabels(t) {
+  barEl.style.opacity = t < 52.6 ? 1 : 1 - clamp((t - 52.6) / 0.3, 0, 1);    // the band clears away for the end card
   const S = SUBS.find(S => t >= S.start - FADE && t < S.end + FADE);
   if (!S) { subEl.style.opacity = 0; return; }
   if (subEl.textContent !== S.text) subEl.textContent = S.text;
