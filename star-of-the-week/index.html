@@ -110,14 +110,14 @@ function backdrop(scene, name, z = -900, extra = 1.18) {
   m.castShadow = false; return m;
 }
 function lights(scene, o = {}) {
-  const amb = new THREE.AmbientLight(o.ambColor || 0xfff4e6, o.amb ?? 1.15);
-  const key = new THREE.DirectionalLight(o.keyColor || 0xffe8c8, o.key ?? 1.6);
+  const amb = new THREE.AmbientLight(o.ambColor || 0xffffff, 0);
+  const key = new THREE.DirectionalLight(o.keyColor || 0xfff8ee, 0);
   key.position.set(o.kx ?? -900, o.ky ?? 1100, 2600); key.castShadow = true;
   key.shadow.mapSize.set(2048, 2048);
   Object.assign(key.shadow.camera, { left: -1700, right: 1700, top: 2300, bottom: -2300, near: 100, far: 7000 });
   key.shadow.radius = 6; key.shadow.bias = -0.0008;
   scene.add(amb, key, key.target);
-  return { amb, key };
+  return { amb: { intensity: o.amb ?? 1.15, light: amb }, key: { intensity: o.key ?? 1.6, light: key } };
 }
 // the camera: at rest it frames the z=0 plane exactly; push = how far it moves in; px/py pan in screen px
 function cam(f, o = {}) {
@@ -365,7 +365,7 @@ const S3b = addScene(24.6, 28.0, s => {
 // ── 4a · سهر على لوحته (28–31.8): a night of drawing, the picture colours in, he falls asleep on it
 const S4a = addScene(28.0, 31.8, s => {
   const S = s.scene; s.L = lights(S, { amb: 0.55, key: 0.35, keyColor: 0x8fa3d6, kx: 900 });
-  const lamp = new THREE.PointLight(0xffd58a, 2.2, 0, 0); lamp.position.set(160, -80, 600); S.add(lamp); s.lamp = lamp;
+  const lamp = new THREE.PointLight(0xffd58a, 2.6, 0, 0); lamp.position.set(160, -80, 600); S.add(lamp); s.lamp = lamp;
   backdrop(S, "E7", -900);
   const clock = piece(S, "F38", 200, -300, 420, -500);
   const desk = piece(S, "F40", 640, 120, -560, 0);
@@ -385,7 +385,7 @@ const S4a = addScene(28.0, 31.8, s => {
     set(clock, { rot: Math.floor(f / 2) * -30 % 360 * 0 + (f % 2 ? 2 : -2) });
     [ins, col, ...tape].forEach(m => set(m, { show: t > 28.4 && t < 31.0 }));
     S.children.forEach(m => m.isMesh && place(m, f));
-    s.lamp.intensity = 2.2 + (f % 5 === 0 ? 0.3 : 0);
+    s.lamp.intensity = 2.6 + (f % 5 === 0 ? 0.3 : 0);
     cam(f, { push: 200 + 150 * ease(t, 28, 31.8), px: -40 });
   };
 });
@@ -634,9 +634,9 @@ const post = new THREE.ShaderMaterial({
         if (d > 13. && d < 19.) col *= .35;                                            // the shadow under the torn edge
       }
       float r = length((v - .5) * vec2(1., 1.4));
-      col *= 1. - .42 * pow(r, 2.2);                                                    // vignette
+      col *= 1. - .16 * pow(r, 2.4);                                                    // vignette
       col += (h2(px + f * 13.1) - .5) * .055;                                           // grain
-      gl_FragColor = vec4(col * fade, 1.);
+      gl_FragColor = linearToOutputTexel(vec4(col * fade, 1.));
     }`
 });
 post.toneMapped = false;
@@ -646,7 +646,8 @@ const RIP = 0.45;
 
 function sceneAt(t) { let i = 0; SCENES.forEach((s, k) => { if (t >= s.t0) i = k; }); return i; }
 function ensure(s) { if (!s.ready) { s.build(s); if (!s.L) s.L = { key: { intensity: 0 }, amb: { intensity: 0 } }; s.ready = true; } }
-function renderScene(s, t, f, target) { ensure(s); s.update(t, f); renderer.setRenderTarget(target); renderer.render(s.scene, camera); }
+function renderScene(s, t, f, target) { ensure(s); s.update(t, f);
+  if (s.L.amb.light) { s.L.amb.light.intensity = s.L.amb.intensity * 2.35 / 1.15; s.L.key.light.intensity = s.L.key.intensity * 0.9 / 1.6; } renderer.setRenderTarget(target); renderer.render(s.scene, camera); }
 
 function draw(time) {
   const f = Math.floor(time * FPS + 1e-6), t = f / FPS;          // everything moves on twelves
