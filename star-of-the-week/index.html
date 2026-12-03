@@ -132,7 +132,7 @@ function cam(f, o = {}) {
 const SCENES = [];
 function addScene(t0, t1, build) { const s = { t0, t1, scene: new THREE.Scene(), build, ready: false }; SCENES.push(s); return s; }
 // chest position of a standing boy cut-out (A1 proportions) and where his head sits
-const chest = (x, y, h) => [x + 0.06 * h * 0.43, y + 0.12 * h];
+const chest = (x, y, h) => [x + 0.06 * h * 0.43, y + 0.07 * h];
 const headAt = (x, y, h) => [x, y + 0.31 * h];
 
 // ── HOOK 0–3: one shiny star, a stamp multiplies it until the screen is full, then every star goes dull
@@ -207,7 +207,7 @@ const S1 = addScene(3.0, 11.0, s => {
     const by = mix(-1300, -260, hop) + (hop >= 1 && T < 5.2 ? 14 : 0);
     set(boy, { y: by });
     const [hx, hy] = headAt(0, by, 760);
-    set(face, { x: hx + 2, y: hy + 12, show: T >= 9.4 });
+    set(face, { x: hx + 2, y: hy + 12, show: false });   // the face cut-out doubled his head
     // classmates clap: swap between clapping and standing poses on twos
     kids.forEach((m, i) => {
       const clapping = T > 5.2 && (Math.floor(f / 2) + i) % 2 === 0;
@@ -257,7 +257,7 @@ const S2a = addScene(11.0, 14.6, s => {
     set(tapes[0], { x: art.userData.x, y: art.userData.y + 180, show: t > 11.7 && t < 13.7, rot: -12 });
     set(tapes[1], { x: math.userData.x + 20, y: math.userData.y + 170, show: t > 12.95 && t < 13.75, rot: 8 });
     const [hx, hy] = headAt(-40, -330, 900);
-    set(face, { x: hx + 2, y: hy + 14 });
+    set(face, { x: hx + 2, y: hy + 14, show: false });   // the face cut-out doubled his head
     const [cx, cy] = chest(-40, -330, 900); set(star, { x: cx, y: cy, rot: -6 });
     // he shrugs when they fly away
     set(boy, { y: -330 + (t > 13.8 && t < 14.2 ? 18 : 0) });
