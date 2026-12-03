@@ -164,3 +164,12 @@ At the end it is calm: the city slides away, one lit window is left, and he is s
 - `torn-paper-lucid.mp4` is the 1080×1920 video. `torn-paper-lucid-16x9.mp4` and `torn-paper-lucid-1x1.mp4` show the same film mounted on kraft paper for landscape and square feeds.
 - **Voice-over**: `narration-timing.srt` has each Arabic line with its exact on-screen timing. Record it, save it as `narration.mp3` next to `index.html`, and the player plays it in sync. Running `node torn-paper-lucid/tools/record.js` then mixes it into all three videos (needs Playwright, ffmpeg, python3 + numpy).
 - `img/` holds the photo cut-outs from an earlier version; the current film doesn't use them.
+
+## star-of-the-week/ — «نجمة الأسبوع»
+
+A 55-second vertical (9:16) paper-cutout short: a gold star moves through the class in alphabetical order until it means nothing.
+
+- `star-of-the-week.mp4`: the finished 1080×1920 video. The colours are graded back to natural (the old vignette and darkening are lifted), the Arabic narration runs as cinema subtitles in a black bar at the bottom, and the soundtrack is new foley with no music.
+- `foley.m4a`: that soundtrack on its own. It has natural kids' applause, pencil and crayon on paper, torn-paper transitions, a clock and a metronome, the clip moving card to card, stamps, cushions, and the hard fall.
+- `tools/sfx.py` synthesises the foley, `tools/subs.ass` holds the subtitle timings, `tools/grade.py` is the colour correction, and `tools/render.py` puts it all together:
+  `python3 tools/sfx.py foley.wav` and then `python3 tools/render.py <source.mp4> foley.wav tools/subs.ass fonts out.mp4`.
