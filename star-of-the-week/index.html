@@ -230,7 +230,7 @@ const S1 = addScene(3.0, 11.0, s => {
         rot: f * (rnd(i) * 40 - 20) });
     });
     sparks.forEach((m, i) => { const on = T >= 9.35 && (f + i * 2) % 5 < 2;
-      set(m, { show: on, x: cx + [-110, 120, -70, 90, 0][i], y: cy + [80, 60, -90, -70, 140][i] }); });
+      set(m, { show: on, x: cx + [-130, 140, -110, 120, -160][i], y: cy + [20, 10, -90, -80, -30][i] }); });   // around the star, clear of his face
     S.children.forEach(m => m.isMesh && place(m, f));
     s.L.key.intensity = 1.7 + (T >= 9.35 && T < 9.6 ? 0.7 : 0);
     cam(f, { push: 520 * ease(T, 3.0, 11.0) + (T > 9.35 ? 120 * ease(T, 9.35, 10.5) : 0), py: -90 * ease(T, 5, 11),
@@ -306,7 +306,7 @@ const ROW = ["B1-0", "B1-1", "B1-2", "B1-3", "B1-4", "B1-5", "F26-0", "F26-1", "
 const STAMPS = ROW.map((_, i) => 20.3 + i * 0.33);
 const S3a = addScene(19.5, 24.6, s => {
   const S = s.scene; s.L = lights(S, { amb: 1.1, key: 1.6, kx: -600 });
-  const bg = backdrop(S, "E1", -900, 1.25);
+  const bg = backdrop(S, "E1", -900, 1.6);              // wide enough for the whole pan
   const pages = [0, 1, 2, 3].map(i => piece(S, "F17-" + i, 420, 0, 0, 900, { rot: rnd(i) * 20 - 10 }));
   const kids = ROW.map((n, i) => piece(S, n, n[0] === "B" ? 600 : 640, 200 - i * 230, -380, -40 + (i % 2) * 60));
   const stars = ROW.map((n, i) => piece(S, "D2-0", 90, 0, 0, 30 + (i % 2) * 60));
@@ -330,7 +330,7 @@ const S3a = addScene(19.5, 24.6, s => {
     const off = t >= 24.25 || (t >= 23.9 && f % 2 === 0);
     setTex(lamp, off ? "F28" : "F27"); set(lamp, { h: off ? 280 : 420, y: off ? 820 : 860 });
     const panX = mix(0, -11 * 230 + 200, ease(t, 20.1, 24.2)) * 0.98;
-    set(lamp, { x: panX }); set(bg, { x: panX * 0.97 });
+    set(lamp, { x: panX }); set(bg, { x: panX * D / (D + 900) });   // the backdrop stays centred on the camera
     S.children.forEach(m => m.isMesh && place(m, f));
     s.L.key.intensity = off ? 0.6 : 1.6 - n * 0.05; s.L.amb.intensity = off ? 0.7 : 1.1 - n * 0.02;
     cam(f, { push: 380, px: panX, shake: STAMPS.some(s0 => t >= s0 && t - s0 < 0.08) ? 5 : 0 });
@@ -413,7 +413,8 @@ const S4b = addScene(31.8, 36.0, s => {
     const hx = t < 33.5 ? mix(900, cx + 170, a) : t < 34.0 ? mix(cx + 170, ox + 170, b) : mix(ox + 170, 1000, c);
     const hy = t < 33.5 ? cy + 20 : oy + 20;
     set(hand, { x: hx, y: hy, show: t > 32.5 && t < 34.4 });
-    set(s1, { x: t >= 33.25 ? cx : hx - 150, y: t >= 33.25 ? cy : hy + 30, show: t > 32.5, rot: -4 });
+    set(s1, { x: t >= 33.25 ? cx + (sad ? 15 : 0) : hx - 150, y: t >= 33.25 ? cy - (sad ? 95 : 0) : hy + 30,   // the sad pose sits lower: keep it on his chest
+      show: t > 32.5, rot: -4 });
     set(s2, { x: t >= 33.85 ? ox : hx - 150, y: t >= 33.85 ? oy : hy + 30, show: t > 33.3, rot: 6, z: t >= 33.85 ? 0 : 300 });
     S.children.forEach(m => m.isMesh && place(m, f));
     s.L.key.intensity = sad ? mix(1.25, 0.8, ease(t, 34.45, 35.5)) : 1.25;

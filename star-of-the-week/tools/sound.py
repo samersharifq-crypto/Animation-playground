@@ -370,7 +370,9 @@ room_tone(50.0, 52.6, 0.5, 40, 300)
 # ---------------------------------------------------------------- master
 mix = np.stack([L, R])[:, : int(SR * TOTAL)]
 mix = hp(mix, 30)
-mix = mix / np.abs(mix).max() * 0.89
+# level by the loud parts, not the single loudest click, then a soft limiter keeps the peaks round
+mix = mix / np.percentile(np.abs(mix), 99.95) * 0.55
+mix = np.tanh(mix * 1.3) / np.tanh(1.3) * 0.9
 f = int(0.4 * SR); mix[:, -f:] *= np.linspace(1, 0, f)
 with wave.open(sys.argv[2], "wb") as w:
     w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR)
