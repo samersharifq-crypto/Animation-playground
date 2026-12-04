@@ -97,5 +97,10 @@ Dependencies: `pip install scipy pillow numpy`. Pillow needs raqm for Arabic sha
 ## Scene 5 (آخر «لا») images
 - Approved: K5 (head in hands on a wooden plank bed with the pink blanket; the bed is not the same as P21/K2, fine because only K5's bed shows in scene 5), S1 (12 red signs, spread apart), P11 (pink alarm clock, mustard bells, cream face, teal hands), K17 (hand from the pink blanket slapping that same clock), FG5 (pink window frame + teal curtains; the white panes and border cut out to transparent), B11 (window at night, pink frame, wilted plant, two orange cans), B5 (building grid of warm windows, a few blue, purple sky, moon), S8 (12 window rooms, figures lit blue by phones).
 - B11: the cans had the word "Soda" embossed; it was smoothed in code (median filter on the can bodies). Original in rejected/.
-- Still missing for scene 5: P13 (dresser drawer bursting with red signs; attach P2 and P1).
+- P13 approved (dresser drawer bursting with red signs). It only came at 512x279, so images/P13.jpg is a 4x Lanczos upscale (original in old/).
 - Code: windows switching off one by one on B5, tiny game menus over S8 windows, the sign dropping in front of the lens (from P1), the logo.
+
+## All images are done (the user said to stop generating and fix the rest in code)
+- FG6: COOKIES removed in code by cloning jar texture from 160 px lower over the text, re-lit with a top/bottom blurred gradient. v1 stays in rejected/.
+- D2 and P13: 512px originals upscaled 4x (Lanczos + light unsharp). Originals in old/. They read fine at the sizes they appear; use them as is.
+- Next: the user records the full narration, then sync timings, cut out all approved images (cutout.py), animate scenes 1–5, fix scene 0 for the new B2, and assemble the Short with sound.
