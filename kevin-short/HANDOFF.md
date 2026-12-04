@@ -60,3 +60,10 @@ Dependencies: `pip install scipy pillow numpy`. Pillow needs raqm for Arabic sha
 - Batch 2 approved: P16, K7 (glass Kevin under the dome on the pink set; this replaces B9+K7+P23), K14, S5 (shards on black), M6 (facing right), F5 (facing left).
 - K14 is pixel-aligned with K7; only the crack differs (mean diff 3.7). Animate the crack growing by revealing the K14−K7 difference mask along the crack, then heal in reverse. The crack runs across the dome in front of Kevin's chest.
 - Scene 2 only still needs FG6 without the COOKIES text.
+
+## Scene 3 ("yes" menu) images
+- Approved: M8 (from Gemini; it worked in the end), PC3 (aged parents at the door with the sign), M7, P28, S2, S3, S4, S10, P5, P6 (one small red pepper piece: recolor it in code), P3, K16, P4, P12, S12.
+- F6: Gemini refused, so use `F6-code.jpg` (hair greyed in code from F1).
+- B7 v1 has red soda cans and red pizza toppings, so it needs an edit (in rejected/).
+- Not needed: P26 (animate the B1 clock hands in code), P20 (the console is already on the B1 shelf).
+- Still to come: K13, K11, P21 (empty bed matching K2), FG3, P10, K3, B7 fix. FG6 fix from scene 2 is also pending.
