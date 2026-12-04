@@ -69,3 +69,17 @@ Dependencies: `pip install scipy pillow numpy`. Pillow needs raqm for Arabic sha
 - Batch 2 approved: K11 (falling), P21 (empty bed matching K2), K3 (playing, blue screen light on face), P12-alt (pillow heap on a white disc, spare).
 - FG3: Gemini again drew Kevin and the bed, so `FG3.jpg` is a crop of the bottom 28% of that output (clean blurred pink blanket strip). Use it as a foreground band.
 - Still to come: K13 (Kevin explaining confidently), P10 (game screen), B7 fix (no red cans or pizza). FG6 fix from scene 2 is also pending.
+
+## Where the image work stopped (for the next chat)
+- Workflow: the user generates images in Gemini and sends them. Review each one, save the approved ones to `images/`, commit and push. Give prompts **one scene at a time** in copyable code blocks, Gulf Arabic replies.
+- Prompts live in the doc; extract the text and search for `CODE · ` (e.g. `K13 · `). Add "No red anywhere" to prompts; red is only for the «لا» sign.
+- Waiting on these from the user (prompts already given):
+  - K13 and P10: doc prompts plus "No red anywhere".
+  - B7 edit: `Edit this image: recolor every red item (soda cans, pizza toppings, any red objects) to teal, orange, mustard or pink clay. Keep everything else exactly the same. No red anywhere.` (v1 in rejected/)
+  - FG6 edit: `Edit this image: remove the word COOKIES from the jar completely, leaving a smooth plain teal speckled clay surface. Keep everything else exactly the same.` (v1 in rejected/)
+- Then: scene 4 «ليس جيّدًا» (0:39–0:48) prompts from the doc, adapted with the lessons below, then scene 5.
+- Prompt lessons:
+  - Backgrounds must not contain furniture that a character image already brings (beds, sofas, armchairs).
+  - White or clear objects on a white background can't be cut out: use a colored object, a black background, or a full-scene image.
+  - Gemini refuses "same person older" edits; grey the hair in code instead.
+  - Make variants as edits of an approved image.
