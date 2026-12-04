@@ -11,12 +11,12 @@
   #gl { position: absolute; inset: 0; width: 1080px; height: 1920px; }
   @font-face { font-family: "SUB"; src: url("fonts/IBMPlexSansArabic-SemiBold.ttf") format("truetype"); font-weight: 600; }
   #labels { position: absolute; inset: 0; pointer-events: none; }
-  /* cinema subtitles: a black band across the bottom, plain white text fading in and out */
-  #subbar { position: absolute; left: 0; right: 0; bottom: 0; height: 270px; background: #000;
-    box-shadow: 0 -18px 30px rgba(0, 0, 0, .45); }
-  #sub { position: absolute; left: 60px; right: 60px; bottom: 0; height: 270px; display: flex; align-items: center;
-    justify-content: center; text-align: center; direction: rtl; color: #fff; font: 600 54px/1.55 "SUB", sans-serif;
-    text-shadow: 0 2px 4px rgba(0, 0, 0, .8); text-wrap: balance; }
+  /* subtitles for the Short: no band, medium white text with a dark outline, kept above the Shorts caption area */
+  #sub { position: absolute; left: 80px; right: 80px; bottom: 300px; display: flex; align-items: flex-end;
+    justify-content: center; text-align: center; direction: rtl; color: #fff; font: 600 44px/1.6 "SUB", sans-serif;
+    text-wrap: balance;
+    text-shadow: 2px 0 0 #111, -2px 0 0 #111, 0 2px 0 #111, 0 -2px 0 #111, 2px 2px 0 #111, -2px 2px 0 #111,
+      2px -2px 0 #111, -2px -2px 0 #111, 0 4px 12px rgba(0, 0, 0, .75); }
   #ui { position: fixed; left: 0; right: 0; bottom: 0; display: flex; gap: 10px; align-items: center; padding: 10px 14px;
     background: rgba(17, 23, 34, .85); font: 14px system-ui, sans-serif; color: #f6efe0; direction: ltr; z-index: 5; }
   #ui button { background: #f6efe0; border: 0; border-radius: 6px; padding: 6px 12px; cursor: pointer; font: inherit; color: #161e30; }
@@ -26,7 +26,7 @@
 </style>
 </head>
 <body>
-<div id="stage"><canvas id="gl" width="1080" height="1920"></canvas><div id="labels"><div id="subbar"></div><div id="sub"></div></div></div>
+<div id="stage"><canvas id="gl" width="1080" height="1920"></canvas><div id="labels"><div id="sub"></div></div></div>
 <div id="ui"><button id="play">▶︎ play</button><div id="bar"><div id="fill"></div></div><span id="time">0.0</span></div>
 <script src="lib/three.min.js"></script>
 <script>
@@ -597,16 +597,14 @@ LABELS.forEach(([text, , times, hide, y]) => {
   else SUBS.push({ start: times[0], end: hide, text });
 });
 SUBS.forEach(S => CUES.lines.push({ start: S.start, end: S.end, text: S.text }));
-const subEl = document.getElementById("sub"), barEl = document.getElementById("subbar");
+const subEl = document.getElementById("sub");
 const FADE = 0.15;
 function drawLabels(t) {
-  barEl.style.opacity = t < 52.6 ? 1 : 1 - clamp((t - 52.6) / 0.3, 0, 1);    // the band clears away for the end card
   const S = SUBS.find(S => t >= S.start - FADE && t < S.end + FADE);
   if (!S) { subEl.style.opacity = 0; return; }
   if (subEl.textContent !== S.text) subEl.textContent = S.text;
   subEl.style.opacity = Math.max(0, Math.min(1, (t - (S.start - FADE)) / FADE, (S.end + FADE - t) / FADE));
 }
-barEl.style.display = "block";
 
 // ───────────────────────────────────────────────────────────────── compositing: torn-paper rip (right → left), grain, vignette
 const rtA = new THREE.WebGLRenderTarget(W, H, { samples: 4 }), rtB = new THREE.WebGLRenderTarget(W, H, { samples: 4 });
@@ -679,7 +677,7 @@ addEventListener("keydown", e => { if (e.code === "Space") { e.preventDefault();
 
 window.__TOTAL = TOTAL; window.__CUES = CUES;
 window.__seek = t => draw(t);
-Promise.all([loadAll(), document.fonts.load("600 54px SUB"), document.fonts.load("700 150px RK")]).then(() => {
+Promise.all([loadAll(), document.fonts.load("600 44px SUB"), document.fonts.load("700 150px RK")]).then(() => {
   SCENES.forEach(ensure);
   CUES.sfx.sort((a, b) => a.t - b.t);
   draw(0); window.__ready = true;
