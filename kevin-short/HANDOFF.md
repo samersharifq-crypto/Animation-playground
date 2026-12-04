@@ -30,6 +30,11 @@ Handoff notes for continuing this project in a new conversation.
   3. Generate images for scenes 1–5 (prompts in the doc), then review, cut out and animate.
   4. Assemble the full Short.
 
+## Scene 1 (clinic) images
+- Approved: D1 (new, three-quarter view facing right: **mirror it** so she faces the family; the scarf has no red), PC (family on orange sofa), K12 (Kevin alone on a small sofa, for close-ups).
+- **B3 is an empty clinic wall** (shelf, plant, rug, lamp) on purpose: PC brings its own sofa and D1 its own armchair, so a furnished clinic would double them (the same problem as the bed).
+- `rejected/B3-v1` had a teal armchair (a double of D1's) and a broken blurred band at the bottom. The old side-view D1 is in `old/`.
+
 ## Files
 | Path | What |
 |---|---|
