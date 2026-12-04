@@ -205,11 +205,11 @@ def beat_night(t, f):
     # door light on the right
     glow(c, int(W - 40), int(1250), 260, 520, (255, 190, 110), 0.55)
     # parents in the doorway, warm backlit
-    par = tint(cut("PC2", int(600 * s)), (0.45, 0.4, 0.38), (14, 4, 0))
-    paste(c, par, int(1400 * zoom + ox - 150 * s), int(1880 * zoom + oy), f, seed=12, shadow=0.25)
-    # Kevin in bed
-    paste(c, cut("K2", int(430 * s)), int(420 * zoom + ox), int(2200 * zoom + oy), f, seed=13, shadow=0.3)
-    glow(c, int(330 * zoom + ox), int(1980 * zoom + oy), int(120 * s), int(90 * s), (90, 200, 255), 0.35)
+    par = tint(cut("PC2", int(560 * s)), (0.45, 0.4, 0.38), (14, 4, 0))
+    paste(c, par, int(1230 * zoom + ox), int(1600 * zoom + oy), f, seed=12, shadow=0.25)
+    # Kevin in bed, on the empty rug of the new (bed-less) B2
+    paste(c, cut("K2", int(430 * s)), int(600 * zoom + ox), int(1990 * zoom + oy), f, seed=13, shadow=0.3)
+    glow(c, int(510 * zoom + ox), int(1770 * zoom + oy), int(120 * s), int(90 * s), (90, 200, 255), 0.35)
     # foreground curtain (teal clay) sliding left faster than the room
     cur = curtain()
     cx = int(-cur.width + 300 - 200 * k + jit(f, 14, 3, 0)[0])

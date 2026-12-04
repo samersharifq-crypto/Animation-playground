@@ -104,3 +104,16 @@ Dependencies: `pip install scipy pillow numpy`. Pillow needs raqm for Arabic sha
 - FG6: COOKIES removed in code by cloning jar texture from 160 px lower over the text, re-lit with a top/bottom blurred gradient. v1 stays in rejected/.
 - D2 and P13: 512px originals upscaled 4x (Lanczos + light unsharp). Originals in old/. They read fine at the sizes they appear; use them as is.
 - Next: the user records the full narration, then sync timings, cut out all approved images (cutout.py), animate scenes 1–5, fix scene 0 for the new B2, and assemble the Short with sound.
+
+## Full Short built (timings estimated, voice not recorded yet)
+- `short.py` renders the whole 61 s Short (732 frames @12 fps). Scene 0 comes from `scene0.py`; scenes 1–5 are the BEATS table.
+  - Render: `python3 short.py A B` → `frames/k_%04d.png` (run 4 ranges in parallel).
+  - Contact sheet: `python3 short.py sheet 8,9.5,... out.png`.
+- `sfx.py` → `sfx.wav`: placeholder foley for the full length (calls sfx0.py for scene 0).
+- Encode:
+  ```
+  ffmpeg -framerate 12 -i frames/k_%04d.png -i sfx.wav -vf "fps=24,format=yuv420p" -c:v libx264 -profile:v main -crf 30 -c:a aac -ac 2 -ar 44100 -shortest -movflags +faststart kevin_short.mp4
+  ```
+- `cut/` holds the cut-outs of every image. S5 and FG5 have custom alpha; see the summary in git history.
+- «لا» on the sign uses the Reem Kufi lam-alef ligature, same as scene 0.
+- **Next:** once the narration k0–k5 is recorded, set S1..S5/END and the CAPS word times from the voice timings, then add the voice to the mix.
