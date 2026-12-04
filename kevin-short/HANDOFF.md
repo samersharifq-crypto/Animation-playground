@@ -1,0 +1,49 @@
+# شورت كيفن — «أفعل ما أريد، وقتما أريد» (قناة بصيرة)
+
+Handoff notes for continuing this project in a new conversation.
+
+## Source and plan
+- Story: *Dopamine Nation*, chapter 2, pages 58–61 (Kevin, whose parents never said «لا»).
+- Format: claymation Short, 55–60 s, 1080x1920.
+- **Full plan:** the Claude Doc at https://claude.ai/artifact/5e8VFeSzN1YLFfkqSLB6Hh (slug `2593b02f-a218-4e5f-abb0-4804817a655c`). It holds the scenario, all image prompts (scenes 0–5), the recording script (k0…) and the sound table.
+
+## Agreed style decisions
+- Clay / plasticine stop-motion. The user rejected the torn-paper collage for this Short.
+- **Red is reserved for the «لا» sign.** No other red objects. Failure ✗ marks are charcoal.
+- Rendered at 12 fps, encoded at 24 fps, phone-safe: libx264 main, CRF 30, yuv420p, AAC stereo 44.1 kHz, `+faststart`. Send the MP4 as an attachment.
+- Captions: cream clay strip near the top (y≈330). Words appear one by one in Reem Kufi Bold. Highlighted words are red.
+- On the red disc, «لا» is drawn at Reem Kufi weight 400, because the bold lam-alef reads like "!".
+- Speak casual Gulf Arabic with the user.
+
+## Status
+- **Scene 0 (the hook):** all images are approved.
+  - A test render without voice is in `kevin_scene0_v1.mp4`, built by `scene0.py` and `sfx0.py`.
+  - The user said **don't edit this video now**. Keep the images and assets for the full Short.
+- **B1 and B2 were replaced by versions with no bed.** K2 already has his own bed, so the old rooms gave two beds.
+  - The old rooms are in `images/old/`.
+  - The new B2 (night) still shows a small bed or nightstand edge at the far left; crop or cover it, e.g. with the FG1 curtain.
+  - K2 (Kevin in his bed) goes on the empty rug.
+  - `scene0.py` still has positions for the OLD B2 and must be re-placed for the new one.
+- **Next steps:**
+  1. The user records k0, or the full narration.
+  2. Sync timings to the voice; the timings in `scene0.py` are estimates.
+  3. Generate images for scenes 1–5 (prompts in the doc), then review, cut out and animate.
+  4. Assemble the full Short.
+
+## Files
+| Path | What |
+|---|---|
+| `images/` | Approved images. Characters: K1, K2, K8–K10, M1–M4, F1, F2, PC2, D1. Backgrounds and props: B1, B2, B6, P1, P2, P14, P24, FG1 |
+| `images/rejected/`, `images/old/` | Earlier or rejected versions, plus M4-v1..v3 in images/ |
+| `cutout.py` | Off-white backdrop → transparent PNG in `cut/`: `python3 cutout.py K1 K2`. Tuning per image: PC2 `tol=75,bmin=212` (then cropped to width 966), F2 `tol=40,bmin=150`, others default |
+| `cut/` | Cut-outs: K1, K2, K8, K9, K10, F2, PC2, P14, M2. P24 does not cut cleanly (white on white), so pencil ticks are drawn in code |
+| `scene0.py` | Scene 0 renderer: `python3 scene0.py 0 45 & python3 scene0.py 45 90` writes frames/; `python3 scene0.py sheet 0.3,1.9,... out.png` makes a contact sheet |
+| `sfx0.py` | Synthesised placeholder foley that writes `sfx0.wav` |
+| `font/ReemKufi.ttf` | Variable font (wght 400–700), from google/fonts `ofl/reemkufi` |
+
+Encode:
+```
+ffmpeg -framerate 12 -i frames/s0_%04d.png -i sfx0.wav -vf "fps=24,format=yuv420p" -c:v libx264 -profile:v main -crf 30 -c:a aac -ac 2 -ar 44100 -shortest -movflags +faststart out.mp4
+```
+
+Dependencies: `pip install scipy pillow numpy`. Pillow needs raqm for Arabic shaping; check with `features.check('raqm')`.
