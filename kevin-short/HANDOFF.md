@@ -90,5 +90,6 @@ Dependencies: `pip install scipy pillow numpy`. Pillow needs raqm for Arabic sha
 - K6 and P15 replaced with full-resolution versions (2576x1405); the 512px first versions are in old/. K6 v2 is a new generation: bigger head, hoodie collar visible, boxes/teal controllers/orange and pink packets, no white.
 - D2 v1 rejected (in rejected/): she is still writing, the scarf is pink with coral/red dots and the glasses are rectangular, so it does not match D1 (beige scarf with teal dots, round grey glasses). Needs a retry with D1 attached.
 - K18: to be made as an edit of K4 (same framing, cold blue phone glow from below). v1 rejected (in rejected/): full body on a grey backdrop, the face painted blue instead of lit, 512px.
-- D2 v2 (round grey glasses, beige scarf, looks at camera) is close, but the scarf has berry-red dots and ends; code recolor looked bad, so the user is doing a Gemini edit of it.
+- K18 approved (made from K1, not K4): close-up, cold blue light, natural skin tinted blue, screen reflections in the eyes, blank face. The phone's top edge shows at the bottom of the frame; crop it or keep it.
+- D2 approved (v3): round grey glasses, beige scarf with teal dots only, looks at camera, pen still in hand. Only 512x279 for now: replace with the full-resolution file. v2 (berry-red scarf) is in rejected/.
 - B8 is made in code from B7; the menu collapse and happiness bar are code too.
