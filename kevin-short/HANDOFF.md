@@ -66,4 +66,6 @@ Dependencies: `pip install scipy pillow numpy`. Pillow needs raqm for Arabic sha
 - F6: Gemini refused, so use `F6-code.jpg` (hair greyed in code from F1).
 - B7 v1 has red soda cans and red pizza toppings, so it needs an edit (in rejected/).
 - Not needed: P26 (animate the B1 clock hands in code), P20 (the console is already on the B1 shelf).
-- Still to come: K13, K11, P21 (empty bed matching K2), FG3, P10, K3, B7 fix. FG6 fix from scene 2 is also pending.
+- Batch 2 approved: K11 (falling), P21 (empty bed matching K2), K3 (playing, blue screen light on face), P12-alt (pillow heap on a white disc, spare).
+- FG3: Gemini again drew Kevin and the bed, so `FG3.jpg` is a crop of the bottom 28% of that output (clean blurred pink blanket strip). Use it as a foreground band.
+- Still to come: K13 (Kevin explaining confidently), P10 (game screen), B7 fix (no red cans or pizza). FG6 fix from scene 2 is also pending.
