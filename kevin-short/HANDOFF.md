@@ -53,3 +53,8 @@ ffmpeg -framerate 12 -i frames/s0_%04d.png -i sfx0.wav -vf "fps=24,format=yuv420
 ```
 
 Dependencies: `pip install scipy pillow numpy`. Pillow needs raqm for Arabic shaping; check with `features.check('raqm')`.
+
+## Scene 2 (house of hiding places) images
+- Approved: B4 (kitchen, no dresser), M5, F3 (feet cut at the bottom, so hide them behind the table), S9, B10, P19, P18, F4 (dresser matches F2).
+- FG6 needs an edit (it has the word COOKIES on the jar). v1 is in rejected/.
+- Still to come: P16, K7 (glass Kevin under the dome on the pink set; this replaces B9+K7+P23), K14 (edit of K7 with a crack), M6, F5, S5 (glass shards on black).
