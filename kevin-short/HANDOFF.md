@@ -57,4 +57,6 @@ Dependencies: `pip install scipy pillow numpy`. Pillow needs raqm for Arabic sha
 ## Scene 2 (house of hiding places) images
 - Approved: B4 (kitchen, no dresser), M5, F3 (feet cut at the bottom, so hide them behind the table), S9, B10, P19, P18, F4 (dresser matches F2).
 - FG6 needs an edit (it has the word COOKIES on the jar). v1 is in rejected/.
-- Still to come: P16, K7 (glass Kevin under the dome on the pink set; this replaces B9+K7+P23), K14 (edit of K7 with a crack), M6, F5, S5 (glass shards on black).
+- Batch 2 approved: P16, K7 (glass Kevin under the dome on the pink set; this replaces B9+K7+P23), K14, S5 (shards on black), M6 (facing right), F5 (facing left).
+- K14 is pixel-aligned with K7; only the crack differs (mean diff 3.7). Animate the crack growing by revealing the K14−K7 difference mask along the crack, then heal in reverse. The crack runs across the dome in front of Kevin's chest.
+- Scene 2 only still needs FG6 without the COOKIES text.
