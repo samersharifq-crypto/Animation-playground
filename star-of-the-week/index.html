@@ -349,7 +349,7 @@ const S3b = addScene(24.6, 28.0, s => {
   sfx(24.7, "run"); sfx(25.55, "ribbon"); sfx(26.6, "dull");
   s.update = (t, f) => {
     const u = lin(t, 24.6, 26.3);
-    set(run, { x: mix(980, -980, u), y: -300 + (f % 2 ? 10 : 0), show: t < 26.4 });
+    set(run, { x: mix(980, -980, u), y: -300 + (f % 2 ? 10 : 0), show: t < 26.4, sx: -1 });   // mirrored: they face the way they run
     setTex(line, "F31"); set(line, { show: t < 26.5 });
     trophies.forEach((m, i) => set(m, { show: t >= 25.6 + i * 0.08 && t < 26.5, sx: pop(t, 25.6 + i * 0.08), sy: pop(t, 25.6 + i * 0.08) }));
     const b = t >= 26.5;
