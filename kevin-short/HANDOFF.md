@@ -87,7 +87,8 @@ Dependencies: `pip install scipy pillow numpy`. Pillow needs raqm for Arabic sha
 
 ## Scene 4 («ليس جيّدًا») images
 - Approved: K4 (ashamed, looking down to the side; only a faint natural blush, add S9 on top in code), K6 (buried in a teal/orange/pink/cardboard pile, head only), P15 (pastel pink half-deflated balloon on a teal string).
-- K6 and P15 arrived at only 512x279: ask the user for the full-resolution files and replace them.
+- K6 and P15 replaced with full-resolution versions (2576x1405); the 512px first versions are in old/. K6 v2 is a new generation: bigger head, hoodie collar visible, boxes/teal controllers/orange and pink packets, no white.
 - D2 v1 rejected (in rejected/): she is still writing, the scarf is pink with coral/red dots and the glasses are rectangular, so it does not match D1 (beige scarf with teal dots, round grey glasses). Needs a retry with D1 attached.
-- K18: to be made as an edit of K4 (same framing, cold blue phone glow from below).
+- K18: to be made as an edit of K4 (same framing, cold blue phone glow from below). v1 rejected (in rejected/): full body on a grey backdrop, the face painted blue instead of lit, 512px.
+- D2 v2 (round grey glasses, beige scarf, looks at camera) is close, but the scarf has berry-red dots and ends; code recolor looked bad, so the user is doing a Gemini edit of it.
 - B8 is made in code from B7; the menu collapse and happiness bar are code too.
