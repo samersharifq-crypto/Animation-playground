@@ -93,3 +93,9 @@ Dependencies: `pip install scipy pillow numpy`. Pillow needs raqm for Arabic sha
 - K18 approved (made from K1, not K4): close-up, cold blue light, natural skin tinted blue, screen reflections in the eyes, blank face. The phone's top edge shows at the bottom of the frame; crop it or keep it.
 - D2 approved (v3): round grey glasses, beige scarf with teal dots only, looks at camera, pen still in hand. Only 512x279 for now: replace with the full-resolution file. v2 (berry-red scarf) is in rejected/.
 - B8 is made in code from B7; the menu collapse and happiness bar are code too.
+
+## Scene 5 (آخر «لا») images
+- Approved: K5 (head in hands on a wooden plank bed with the pink blanket; the bed is not the same as P21/K2, fine because only K5's bed shows in scene 5), S1 (12 red signs, spread apart), P11 (pink alarm clock, mustard bells, cream face, teal hands), K17 (hand from the pink blanket slapping that same clock), FG5 (pink window frame + teal curtains; the white panes and border cut out to transparent), B11 (window at night, pink frame, wilted plant, two orange cans), B5 (building grid of warm windows, a few blue, purple sky, moon), S8 (12 window rooms, figures lit blue by phones).
+- B11: the cans had the word "Soda" embossed; it was smoothed in code (median filter on the can bodies). Original in rejected/.
+- Still missing for scene 5: P13 (dresser drawer bursting with red signs; attach P2 and P1).
+- Code: windows switching off one by one on B5, tiny game menus over S8 windows, the sign dropping in front of the lens (from P1), the logo.
