@@ -130,10 +130,12 @@ def main(cfg_path):
         def thump(g):
             Ln = int(0.16 * SR); tt = np.arange(Ln) / SR
             return np.sin(2 * np.pi * (48 + 25 * np.exp(-tt * 25)) * tt) * np.exp(-tt * 22) * g
-        x = at[hb]; period = 0.9
+        # heart_period [first, fastest, quicker by each beat]: scene 5 starts where 4 left off and races
+        p0, pmin, dp = snd.get('heart_period', [0.9, 0.72, 0.03])
+        x = at[hb]; period = p0
         while x < DUR - 0.3:
-            place(thump(1.0), x, 0.42, pan=-0.5); place(thump(0.6), x + 0.17, 0.42, pan=-0.5)
-            x += period; period = max(0.72, period - 0.03)
+            place(thump(1.0), x, 0.42, pan=-0.5); place(thump(0.6), x + min(0.17, period * 0.3), 0.42, pan=-0.5)
+            x += period; period = max(pmin, period - dp)
 
     st = np.stack([L, R], 1)
     fade = np.ones(n); fl = int(0.25 * SR); fade[-fl:] = np.linspace(1, 0, fl); fade[:int(0.05 * SR)] = np.linspace(0, 1, int(0.05 * SR))

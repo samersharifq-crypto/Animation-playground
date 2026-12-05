@@ -50,86 +50,24 @@ if __name__ == '__main__':
 
 
 # ---- moves 09-12: Gemini reframed them (wider shot), so the beige egg is cut out of its
-# pictures and laid into our frame on an empty plate (the method of scene3_extra.py)
+# pictures and laid into our frame on an empty plate. The tools now live in build/leave.py
+# (made general for scene 5); this is the scene 4 call of them.
 C = os.path.join(ROOT, 'crops', 'scene4')
-
-
-def i2_crop():
-    import sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-    import crops
-    b = crops.boxes('scene4', cv2.imread(os.path.join(F, '00.png')))['I2']['crop']
-    return b, 1200 / (b[3] - b[1])   # crop box in the frame, and the cut's upscale
-
-
-def beige_mask(f08, b, k):
-    """the beige egg in frame 08: its part of the egg_only mask saved by crops.py, as a hull."""
-    em = cv2.imread(os.path.join(ROOT, 'build', 'out', 'scene4_eggmasks', '08.png'), 0)
-    m = np.zeros(f08.shape[:2], np.uint8); m[b[1]:b[3], b[0]:b[2]] = em > 0
-    n, lab, st, _ = cv2.connectedComponentsWithStats(m)
-    ex = json.load(open(os.path.join(C, 'plan.json')))['extra']
-    sx, sy = ex['beige08_seed']
-    i = lab[sy, sx]
-    hull = cv2.convexHull(np.column_stack(np.nonzero(lab == i))[:, ::-1].astype(np.int32))
-    m = np.zeros_like(m); cv2.fillPoly(m, [hull], 1)
-    return cv2.dilate(m, np.ones((25, 25), np.uint8))
-
-
-def empty_plate():
-    """frame 08 with the beige egg taken out: Gemini's I2_empty.jpg (made from I2_08_in.png)
-    is aligned onto the close-up and fills only where the beige egg stood."""
-    import crops
-    f08 = cv2.imread(os.path.join(F, '08.png')); b, k = i2_crop()
-    ref = cv2.imread(os.path.join(C, 'I2_08_in.png')); E = cv2.imread(os.path.join(C, 'I2_empty.jpg'))
-    sift = cv2.SIFT_create(6000)
-    k1, d1 = sift.detectAndCompute(cv2.cvtColor(E, cv2.COLOR_BGR2GRAY), None)
-    k2, d2 = sift.detectAndCompute(cv2.cvtColor(ref, cv2.COLOR_BGR2GRAY), None)
-    g = [a for a, c in cv2.BFMatcher().knnMatch(d1, d2, k=2) if a.distance < 0.75 * c.distance]
-    M, _ = cv2.estimateAffinePartial2D(np.float32([k1[a.queryIdx].pt for a in g]), np.float32([k2[a.trainIdx].pt for a in g]),
-                                       method=cv2.RANSAC, ransacReprojThreshold=4)
-    S = np.array([[1 / k, 0, b[0]], [0, 1 / k, b[1]], [0, 0, 1]]) @ np.vstack([M, [0, 0, 1]])
-    W = cv2.warpAffine(E, S[:2], (f08.shape[1], f08.shape[0]), flags=cv2.INTER_CUBIC)
-    m = beige_mask(f08, b, k)
-    # colour: Gemini's picture matched to ours on a ring round the hole
-    ring = (cv2.dilate(m, np.ones((41, 41), np.uint8)) > 0) & (m == 0)
-    W = np.clip(W.astype(np.float32) + (f08[ring].astype(np.float32).mean(0) - W[ring].astype(np.float32).mean(0)), 0, 255)
-    mf = cv2.GaussianBlur(m.astype(np.float32), (0, 0), 4)[..., None]
-    return (W * mf + f08 * (1 - mf)).astype(np.uint8), m
-
-
-def cut_egg(name, box):
-    """the beige egg out of a reframed Gemini picture: GrabCut seeded with its colour."""
-    src = cv2.imread(os.path.join(C, name)); x0, y0, x1, y1 = box
-    s = src[y0:y1, x0:x1].copy()
-    hsv = cv2.cvtColor(s, cv2.COLOR_BGR2HSV).astype(int); hh, ss, vv = hsv[..., 0], hsv[..., 1], hsv[..., 2]
-    gc = np.full(s.shape[:2], cv2.GC_PR_BGD, np.uint8)
-    body = ((hh >= 8) & (hh <= 24) & (ss > 50) & (vv > 110)).astype(np.uint8)
-    n, lab, st, _ = cv2.connectedComponentsWithStats(body)
-    body = (lab == 1 + np.argmax(st[1:, cv2.CC_STAT_AREA])).astype(np.uint8)
-    gc[cv2.dilate(body, np.ones((61, 61), np.uint8)) > 0] = cv2.GC_PR_FGD
-    gc[cv2.erode(body, np.ones((15, 15), np.uint8)) > 0] = cv2.GC_FGD
-    gc[((hh >= 30) & (hh <= 90) & (ss > 40))] = cv2.GC_BGD                 # grass
-    gc[((hh >= 120) & (hh <= 170) & (ss > 15) & (vv > 100))] = cv2.GC_BGD  # the lilac egg
-    gc[:6] = gc[-6:] = cv2.GC_BGD; gc[:, :6] = gc[:, -6:] = cv2.GC_BGD
-    cv2.grabCut(s, gc, None, np.zeros((1, 65)), np.zeros((1, 65)), 6, cv2.GC_INIT_WITH_MASK)
-    m = ((gc == cv2.GC_FGD) | (gc == cv2.GC_PR_FGD)).astype(np.uint8)
-    n, lab, st, _ = cv2.connectedComponentsWithStats(m)
-    m = (lab == 1 + np.argmax(st[1:, cv2.CC_STAT_AREA])).astype(np.uint8)
-    m = cv2.morphologyEx(m, cv2.MORPH_OPEN, np.ones((5, 5), np.uint8))
-    ff = m.copy(); cv2.floodFill(ff, np.zeros((m.shape[0] + 2, m.shape[1] + 2), np.uint8), (0, 0), 1)
-    return s, m | (1 - ff)
+BEIGE = {'hue': [8, 24], 'sat': 50, 'vmin': 110, 'bgd': [[120, 170, 15, 100]]}   # the lilac egg is not the beige one
 
 
 def moves_09_12():
-    import scene3_extra as s3
+    import leave
     ex = json.load(open(os.path.join(C, 'plan.json')))['extra']
-    pl, hole = empty_plate()
     f08 = cv2.imread(os.path.join(F, '08.png'))
-    ref = f08.copy(); rm = beige_mask(f08, *i2_crop()) & (cv2.cvtColor(f08, cv2.COLOR_BGR2HSV)[..., 1] > 60)
+    hole = leave.hull_at('scene4', 'I2', 8, ex['beige08_seed'], BEIGE)
+    pl = leave.empty_plate('scene4', 'I2', f08, hole, 'I2_08_in.png', 'I2_empty.jpg')
+    rm = hole & (cv2.cvtColor(f08, cv2.COLOR_BGR2HSV)[..., 1] > 60)
     for mv in ('09', '10', '11'):
         e = ex['m' + mv]
-        s, m = cut_egg(e['src'], e['box'])
-        s = s3.match(s, m, ref, rm)
-        cv2.imwrite(os.path.join(F, mv + '.png'), s3.lay(pl, s, m, e['cx'], e['by'], e['h'], e.get('angle', 0), e.get('shadow', True)))
+        s, m = leave.cut_egg(os.path.join(C, e['src']), e['box'], BEIGE)
+        s = leave.match(s, m, f08, rm)
+        cv2.imwrite(os.path.join(F, mv + '.png'), leave.lay(pl, s, m, e['cx'], e['by'], e['h'], e.get('angle', 0), e.get('shadow', True)))
     cv2.imwrite(os.path.join(F, '12.png'), pl)
     print('09-11 laid on the empty plate, 12 = the plate')
 

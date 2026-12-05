@@ -1,20 +1,65 @@
 أنا صاحب قناة «بصيرة» (شعارها: «بصيرة.. نرى ما وراء الحكاية»). نشتغل على شورت اسمه «القشرة»، ونبي نكمل من حيث وقفنا.
 
-## ⬅️ ابدأ من هنا (آخر تحديث: بعد المشهد 4)
+## ⬅️ ابدأ من هنا (آخر تحديث: المشهد 5 جاهز للصور، الجولة 1: الليلكية)
 - **خلص:** المشاهد 1 إلى 4، كل واحد في `renders/sceneN.mp4`، ومع بعض في `renders/so_far.mp4` (24 ث). صاحب القناة شافها.
-- **الفرع:** `claude/egg-short-handoff-17ksxd`. اشتغل عليه، أو على فرع جديد مبني عليه.
-- **الإطارات النهائية مرفوعة** في `frames/scene1` إلى `frames/scene4` بـ`git add -f`، لأن `.gitignore` يتجاهل `frames/*/NN.png`. وأي إطارات جديدة بعد لازم ترفعها بـ`-f`.
+- **الفرع:** `claude/zealous-brown-y203gd` (مبني على `claude/egg-short-handoff-17ksxd`). اشتغل عليه، أو على فرع جديد مبني عليه.
+- **الإطارات النهائية مرفوعة** في `frames/scene1` إلى `frames/scene5` بـ`git add -f`، لأن `.gitignore` يتجاهل `frames/*/NN.png`. وأي إطارات جديدة بعد لازم ترفعها بـ`-f`.
 - **إعادة البناء** (لو تغيّر شي): `pip install opencv-python-headless`، بعدين أوامر كل مشهد تحت. والمشهد 4: `rm -rf build/out/scene4_eggmasks && python3 build/crops.py paste scene4 all && python3 build/scene4_extra.py`.
 
-### ➡️ الجاي: المشهد 5 «ثلاث بيضات يروحون ورا بعض بسرعة» (0:24–0:28، 4 ث = 48 إطار)
+### ➡️ الحين: المشهد 5 «ثلاث بيضات يروحون ورا بعض بسرعة» (0:24–0:28، 4 ث = 48 إطار)
+**الجاهز:**
 - **الصورة الأم:** `frames/scene5/00.png` = `frames/scene4/12.png`.
-- **الباقي على الجرف:** البطلة (يسار)، والكريمية، والزيتونية، والليلكية (الأقرب للحافة). الثلاث اللي يروحون بالترتيب: **الليلكية، ثم الزيتونية، ثم الكريمية**، وتبقى البطلة لحالها (عشان المشهد 6).
-- **الإيقاع:** أسرع من المشاهد اللي قبل. كل بيضة 2–3 صور بس (خطوة للحافة، قلوب، نطّة)، والـ`holds` قصيرة (2–4 إطارات). وقلب البطلة يدق أسرع.
-- **الطريقة المقترحة (من دروس المشهد 4):**
-  1. لقطة قريبة لكل بيضة بـ`egg_only`، ومحادثة Gemini جديدة لكل بيضة: سطر واحد لكل حركة، و`It has no mouth.` في آخره.
-  2. Gemini يبعّد الكاميرا غالباً لما البيضة توصل للحافة. لا تحاول تطابق الصورة: قص البيضة منها (`cut_egg`)، وحطها على الحافة (`lay`) في مكان التيراكوتا في المشهد 3: `cx` 1120، والرجول `by` 1650، والطول `h` 320. وللنطّة: `cx` 1300، `by` 1470، `shadow: false`.
-  3. **الصورة الفاضية:** لكل بيضة تروح، اطلب من Gemini على قصة من آخر إطار: `The <colour> egg is gone. Only ... stands there on the grass.` هذا الطلب نجح من أول مرة، وانطبق بـSIFT (99 نقطة). بعدين خذ منه مكان البيضة بس (`empty_plate()` في `scene4_extra.py`). الأفضل تعمّم هذي الدوال في `build/` بدل ما تنسخها.
-- **الصوت:** `scenes/scene5.json` على نمط `scene4.json`: `steps` و`lift` سريعة، والموسيقى ترتفع مع كل قلوب. وممكن ضحكة قصيرة من بيضة قبل ما تنط (`laugh`).
+- **`build/leave.py` (جديد):** دوال «بيضة تروح من الحافة» صارت عامة (`hull_at` و`empty_plate` و`cut_egg` و`lay` و`match`). والمشهد 4 صار يستخدمها (`scene4_extra.py`)، وتطلع نفس إطاراته 09–12 بالضبط تقريباً.
+  - يبني المشهد كله بأمر واحد بترتيب الحركات: `python3 build/leave.py scene5`. يلصق خطوة كل بيضة بـ`crops.py`، ويقص صور الحافة ويحطها، ويحط الصورة الفاضية. الإعدادات في `leave` في `crops/scene5/plan.json`.
+  - أي صورة ما وصلت يتخطاها. وما يكمل لبيضة إلا لما توصل صورتها الفاضية (`*_gone.jpg`).
+- **`crops/scene5/plan.json`:** ثلاث لقطات بالترتيب: **L** الليلكية (الحركات 1–4)، **O** الزيتونية (5–8)، **C** الكريمية (9–12). رسمها في `sheet.jpg`.
+  - O وC `fresh`: تنقص من الإطار اللي تروح فيه البيضة اللي قبلها، عشان تكون الحافة فاضية في اللقطة: `crops.py cut scene5 O 04`، و`crops.py cut scene5 C 08`. يعني المشهد **3 جولات**، جولة لكل بيضة.
+  - O تبدأ لصقها عند طرف الكريمية اليمين (`paste_target`)، لأن لونهم واحد تقريباً.
+- **`scenes/scene5.json`:** 48 إطار بالضبط. كل بيضة: خطوة، قلوب، نطّة، فاضية (`holds` من 3 إلى 5)، وآخر إطار (البطلة لحالها) 7 إطارات. التوهج والموسيقى يرتفعون مع كل قلوب، وأعلى مع كل بيضة. ضحكة قصيرة قبل نطّة الزيتونية (6) والكريمية (10). خطوات وصوت رفع الرجل في 1 و5 و9 وصوت النطّة في 3 و7 و11.
+- **نبض البطلة أسرع:** `heart_period` في `scene_sound.py` (`[أول نبضة, أسرع نبضة, كم يسرع كل نبضة]`)، والمشهد 5: `[0.66, 0.42, 0.025]`. التجربة على الصورة الأم ثابتة: `renders/scene5_sound_preview.mp4`.
+- `crops.py cut` صار يقبل اسم ملف خامس: `cut scene5 O 05 O_05_in.png`، و`egg_only` صار له `vmin` (أقل سطوع لجسم البيضة؛ الليلكية 95 عشان الفراغ الوردي أغمق منها).
+
+**الجولة 1: الليلكية.** ارفع `crops/scene5/L_in.png`.
+- **محادثة 1** (الحركات بالترتيب، سطر لكل صورة):
+
+| يحفظ باسم | البرومبت |
+|---|---|
+| `crops/scene5/01.png` | `The lilac egg walks to the right, toward the cliff edge. It has no mouth.` |
+| `crops/scene5/L_src02.jpg` | `It stands at the very edge of the cliff and leans over; its pupils turn into small red clay hearts. It has no mouth.` |
+| `crops/scene5/L_src03.jpg` | `It leaps off the edge, in the air above the dark drop. It has no mouth.` |
+
+- **محادثة 2** (جديدة، على نفس `L_in.png`): `The lilac egg is gone. The grass by the cliff edge is empty.` → `crops/scene5/L_gone.jpg`.
+- بعدها: `python3 build/leave.py scene5` (يبني 01–04)، وشيّك `seed` الليلكية في `leave` (نقطة على البيضة في 01)، وأماكن الحافة (`cx` و`by` و`h`). لو صورة 02 أو 03 فيها بيضة ثانية بنفس اللون: `box` (مكان البيضة في صورة Gemini) أو `src_seed`.
+- بعدها `python3 build/crops.py cut scene5 O 04`، وندخل الجولة 2.
+
+**الجولة 2: الزيتونية** (على `O_in.png`):
+
+| يحفظ باسم | البرومبت |
+|---|---|
+| `05.png` | `The olive egg with dark scribbles walks to the right, toward the cliff edge. It has no mouth.` |
+| `O_src06.jpg` | `It stands at the very edge of the cliff and leans over; its pupils turn into small red clay hearts. It has no mouth.` |
+| `O_src07.jpg` | `It leaps off the edge, in the air above the dark drop. It has no mouth.` |
+| `O_gone.jpg` (محادثة جديدة على `O_in.png`) | `The olive egg is gone. Only the creamy white egg stands there on the grass.` |
+
+بعدها `leave.py scene5`، وصحّح `seed` الزيتونية على 05، ثم `crops.py cut scene5 C 08`.
+
+**الجولة 3: الكريمية** (على `C_in.png`):
+
+| يحفظ باسم | البرومبت |
+|---|---|
+| `09.png` | `The creamy white egg walks to the right, toward the cliff edge. It has no mouth.` |
+| `C_src10.jpg` | `It stands at the very edge of the cliff and leans over; its pupils turn into small red clay hearts. It has no mouth.` |
+| `C_src11.jpg` | `It leaps off the edge, in the air above the dark drop. It has no mouth.` |
+| `C_gone.jpg` (محادثة جديدة على `C_in.png`) | `The creamy white egg is gone. Only the blue-green egg stands there on the grass.` |
+
+**بعد الجولة 3:**
+```
+rm -rf build/out/scene5_eggmasks && python3 build/leave.py scene5
+python3 build/assemble.py scenes/scene5.json && python3 build/scene_sound.py scenes/scene5.json
+```
+بعدها تنضم المشاهد 1–5 في `renders/so_far.mp4` (28 ث)، وترفع `frames/scene5/*.png` بـ`git add -f`.
+- لو Gemini رسم فم أو خطوط اهتزاز: `demouth()` و`unshake()` في `scene4_extra.py`.
+- لو ما زبطت صورة قلوب أو نطّة لبيضة: نشيل الحركة ونطوّل اللي قبلها في `holds` (المجموع لازم يبقى 48).
 
 ### دروس المشهد 4
 - **Gemini يرسم فم** حتى لو كتبنا `no mouth`. الحل `demouth()` (يمسح خط الفم). و`It has no mouth.` كجملة كاملة في آخر البرومبت اشتغلت أحسن في I2.
@@ -59,7 +104,7 @@
 - صورة الديكور: قمة صلصال خضراء، والحافة على اليمين، وتحتها فراغ مظلم، وسماء مرسومة، وغيوم قطن معلقة بسلك، وتوهج وردي.
 - صورة البيضة السماوية لحالها.
 - صورة البطلة لحالها.
-- الملفات في مستودع `samersharifq-crypto/Animation-playground`، فرع `claude/egg-short-handoff-17ksxd` (**أحدث نسخة**، فيها المشاهد 1 إلى 4؛ قبله `claude/egg-short-handoff-h1yys7` ثم `claude/egg-short-handoff-mln9td` ثم `claude/zen-bell-sf2uea`)، مجلد `egg-short/`. وأصوات البيض في مجلد `egg-voice-tests/`.
+- الملفات في مستودع `samersharifq-crypto/Animation-playground`، فرع `claude/zealous-brown-y203gd` (**أحدث نسخة**، فيها المشاهد 1 إلى 4 وتجهيز المشهد 5؛ قبله `claude/egg-short-handoff-17ksxd` ثم `claude/egg-short-handoff-h1yys7` ثم `claude/egg-short-handoff-mln9td` ثم `claude/zen-bell-sf2uea`)، مجلد `egg-short/`. وأصوات البيض في مجلد `egg-voice-tests/`.
 
 ## خطة المشاهد (معتمدة)
 10 مشاهد، حوالي 170 صورة، حوالي 57 ثانية. كل مشهد له ملف إعدادات في `scenes/` ومجلد صور في `frames/sceneN/`، ويتسلّم برومبتاته لما يخلص اللي قبله.
