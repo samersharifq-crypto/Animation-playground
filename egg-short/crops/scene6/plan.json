@@ -1,0 +1,200 @@
+{
+ "_comment": "Scene 6, the hero alone (0:28-0:36, 8 s = 96 frames). 00 = frames/scene5/12.png. She walks to the rim (E: a close-up where she stands; her three walk pictures are laid again and again along the path), stands at the rim (07, her own cut-out from 00), then the rim close-up R (R_in.png is 07): looks down, leg over the drop, half a heart flickers in her eyes (10-12), leg back, steps back, sits, closes her eyes. Every hero is cut out of Gemini's picture and laid on the plate (00 without her). Build: python3 build/scene6.py",
+ "chains": {
+  "E": {
+   "egg": "hero where she stands (far left)",
+   "target": [
+    0.03,
+    0.5,
+    0.25,
+    0.62
+   ]
+  },
+  "R": {
+   "egg": "hero at the rim (laid there in 07)",
+   "target": [
+    0.62,
+    0.52,
+    0.97,
+    0.66
+   ],
+   "fresh": true
+  }
+ },
+ "moves": {},
+ "hero": {
+  "seed": [
+   130,
+   1400
+  ],
+  "hue": [
+   80,
+   115
+  ],
+  "sat": 18,
+  "vmin": 95,
+  "bgd": [
+   [
+    0,
+    30,
+    60,
+    30
+   ],
+   [
+    130,
+    179,
+    30,
+    20
+   ]
+  ],
+  "_bgd": "brown dirt and rock, the pink drop: never the hero",
+  "at": [
+   40,
+   1260,
+   330,
+   1500
+  ],
+  "legs": 100,
+  "src_box": [
+   40,
+   1250,
+   330,
+   1620
+  ],
+  "gone_in": "E_in.png",
+  "gone": "E_gone.jpg",
+  "fill_dx": 260,
+  "_gone": "the plate under her spot: E_gone.jpg (Gemini) when it comes, till then the ground fill_dx px to the right",
+  "shape": {
+   "shell": [
+    122,
+    172,
+    174,
+    230,
+    8
+   ],
+   "feet": [
+    [
+     80,
+     297,
+     70,
+     54,
+     0
+    ],
+    [
+     161,
+     297,
+     66,
+     50,
+     0
+    ]
+   ],
+   "eyes_box": [
+    100,
+    140,
+    290,
+    230
+   ],
+   "_": "her cut-out from 00 (move 07), in src_box px: ellipses [cx, cy, w, h, angle]"
+  }
+ },
+ "path": {
+  "1": {
+   "src": "E01.jpg",
+   "cx": 190,
+   "by": 1585,
+   "h": 272
+  },
+  "2": {
+   "src": "E02.jpg",
+   "cx": 360,
+   "by": 1592,
+   "h": 273
+  },
+  "3": {
+   "src": "E03.jpg",
+   "cx": 520,
+   "by": 1600,
+   "h": 274
+  },
+  "4": {
+   "src": "E02.jpg",
+   "cx": 680,
+   "by": 1610,
+   "h": 275
+  },
+  "5": {
+   "src": "E03.jpg",
+   "cx": 840,
+   "by": 1622,
+   "h": 276
+  },
+  "6": {
+   "src": "E02.jpg",
+   "cx": 990,
+   "by": 1637,
+   "h": 277
+  },
+  "7": {
+   "src": "00",
+   "cx": 1120,
+   "by": 1650,
+   "h": 278
+  },
+  "8": {
+   "src": "R08.jpg",
+   "cx": 1120,
+   "by": 1650,
+   "h": 278
+  },
+  "9": {
+   "src": "R09.jpg",
+   "cx": 1140,
+   "by": 1650,
+   "h": 278
+  },
+  "10": {
+   "src": "R10.jpg",
+   "cx": 1140,
+   "by": 1650,
+   "h": 278
+  },
+  "11": {
+   "src": "R09.jpg",
+   "cx": 1140,
+   "by": 1650,
+   "h": 278
+  },
+  "12": {
+   "src": "R10.jpg",
+   "cx": 1140,
+   "by": 1650,
+   "h": 278
+  },
+  "13": {
+   "src": "R13.jpg",
+   "cx": 1120,
+   "by": 1650,
+   "h": 278
+  },
+  "14": {
+   "src": "R14.jpg",
+   "cx": 1020,
+   "by": 1640,
+   "h": 277
+  },
+  "15": {
+   "src": "R15.jpg",
+   "cx": 1020,
+   "by": 1640,
+   "h": 230
+  },
+  "16": {
+   "src": "R16.jpg",
+   "cx": 1020,
+   "by": 1640,
+   "h": 230
+  }
+ },
+ "_path": "src: Gemini's picture in crops/scene6 (\"00\" = her cut-out from the master). cx, by: the bottom centre of the cut-out in the frame; h: its height in px (sitting is lower). A move may also set hue, sat, vmin, open, grow, box, angle, flip. A missing src falls back to the last picture that came, so the scene can be previewed before all of them are in"
+}

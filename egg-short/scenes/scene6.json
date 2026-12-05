@@ -1,0 +1,26 @@
+{
+ "name": "scene6",
+ "_comment": "Scene 6, the hero alone (0:28-0:36, 8 s = 96 frames). 00 = last frame of scene 5. She turns (1) and walks to the rim (2-6), stands at the rim (7), looks down (8), puts a leg out over the drop (9), half a heart flickers in her eyes (10, 12; 11 = no heart), pulls the leg back (13), steps back (14), sits (15), closes her eyes (16): the music stops dead there and only the wind and her slowing heart are left. Frames: python3 build/scene6.py",
+ "hold": 2,
+ "holds": {"0": 4, "1": 4, "2": 3, "3": 3, "4": 3, "5": 3, "6": 3, "7": 4, "8": 6, "9": 8, "10": 3, "11": 3, "12": 2, "13": 6, "14": 6, "15": 8, "16": 27},
+ "skip": [],
+ "pick": {},
+ "ref": 0,
+ "colour_region": [0.0, 0.0, 1.0, 0.45],
+ "glow": {
+  "x": 0.93, "y": 0.615, "r": 0.72, "pulse": 0.22,
+  "keys": {"0": 0.55, "6": 0.7, "8": 0.9, "9": 1.0, "10": 1.15, "12": 1.15, "13": 0.8, "14": 0.6, "15": 0.45, "16": 0.15}
+ },
+ "sound": {
+  "music": {"0": 0.17, "6": 0.24, "8": 0.32, "9": 0.38, "10": 0.44, "12": 0.44, "13": 0.3, "14": 0.24, "15": 0.2, "16": 0.18},
+  "music_cut": 16,
+  "laugh": [],
+  "whisper": [],
+  "steps": [2, 3, 4, 5, 6, 7, 14, 15],
+  "lift": [1, 3, 5, 9, 13],
+  "blink": [16],
+  "worry_heartbeat_from": 0,
+  "heart_period": [0.44, 0.34, 0.01],
+  "heart_calm": {"from": 13, "period": 1.15, "by": 0.07, "gain": 0.45}
+ }
+}

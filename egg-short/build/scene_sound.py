@@ -65,6 +65,9 @@ def main(cfg_path):
     mk = sorted((at[int(k)], v) for k, v in snd.get('music', {'0': 0.12}).items() if int(k) in at)
     mvol = np.interp(t, [x for x, _ in mk], [v for _, v in mk])
     mvol = lp(mvol, 4, 1)  # no zipper
+    if snd.get('music_cut') in at:   # the music stops dead on this move (scene 6: she closes her eyes)
+        k = int((at[snd['music_cut']] + snd.get('music_cut_at', 0.0)) * SR); fk = int(0.03 * SR)
+        mvol[k:k + fk] *= np.linspace(1, 0, len(mvol[k:k + fk])); mvol[k + fk:] = 0
     L += mus * mvol * 0.75; R += mus * mvol * 1.1
 
     # whispering: two eggs lean together, short gibberish bursts, breathy and quiet
@@ -132,10 +135,14 @@ def main(cfg_path):
             return np.sin(2 * np.pi * (48 + 25 * np.exp(-tt * 25)) * tt) * np.exp(-tt * 22) * g
         # heart_period [first, fastest, quicker by each beat]: scene 5 starts where 4 left off and races
         p0, pmin, dp = snd.get('heart_period', [0.9, 0.72, 0.03])
+        # heart_calm {"from": move, "period": slowest, "by": slower by each beat, "gain": softest}: she settles
+        hc = snd.get('heart_calm', {}); calm = at.get(hc.get('from'), 1e9); g = 1.0
         x = at[hb]; period = p0
         while x < DUR - 0.3:
-            place(thump(1.0), x, 0.42, pan=-0.5); place(thump(0.6), x + min(0.17, period * 0.3), 0.42, pan=-0.5)
-            x += period; period = max(pmin, period - dp)
+            place(thump(1.0), x, 0.42 * g, pan=-0.5); place(thump(0.6), x + min(0.17, period * 0.3), 0.42 * g, pan=-0.5)
+            x += period
+            if x < calm: period = max(pmin, period - dp)
+            else: period = min(hc.get('period', 1.1), period + hc.get('by', 0.05)); g = max(hc.get('gain', 0.5), g - 0.06)
 
     st = np.stack([L, R], 1)
     fade = np.ones(n); fl = int(0.25 * SR); fade[-fl:] = np.linspace(1, 0, fl); fade[:int(0.05 * SR)] = np.linspace(0, 1, int(0.05 * SR))

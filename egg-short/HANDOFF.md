@@ -1,23 +1,61 @@
 أنا صاحب قناة «بصيرة» (شعارها: «بصيرة.. نرى ما وراء الحكاية»). نشتغل على شورت اسمه «القشرة»، ونبي نكمل من حيث وقفنا.
 
-## ⬅️ ابدأ من هنا (آخر تحديث: المشهد 5 خلص)
+## ⬅️ ابدأ من هنا (آخر تحديث: المشهد 6 جاهز لـGemini)
 - **خلص:** المشاهد 1 إلى 5، كل واحد في `renders/sceneN.mp4`، ومع بعض في `renders/so_far.mp4` (28 ث).
-- **الفرع:** `claude/zealous-brown-y203gd` (مبني على `claude/egg-short-handoff-17ksxd`). اشتغل عليه، أو على فرع جديد مبني عليه.
-- **الإطارات النهائية مرفوعة** في `frames/scene1` إلى `frames/scene5` بـ`git add -f`، لأن `.gitignore` يتجاهل `frames/*/NN.png`. وأي إطارات جديدة بعد لازم ترفعها بـ`-f`.
+- **الفرع:** `claude/inspiring-cerf-iv9ts9` (مبني على `claude/zealous-brown-y203gd`). اشتغل عليه، أو على فرع جديد مبني عليه.
+- **الإطارات النهائية مرفوعة** في `frames/scene1` إلى `frames/scene5` (ومن المشهد 6 الصورة الأم `00.png` بس) بـ`git add -f`، لأن `.gitignore` يتجاهل `frames/*/NN.png`. وأي إطارات جديدة بعد لازم ترفعها بـ`-f`.
 - **إعادة البناء** (لو تغيّر شي): `pip install opencv-python-headless`، بعدين أوامر كل مشهد تحت.
   - المشهد 4: `rm -rf build/out/scene4_eggmasks && python3 build/crops.py paste scene4 all && python3 build/scene4_extra.py`.
   - المشهد 5: `python3 build/leave.py scene5` (حوالي دقيقة ونص)، بعدين `assemble.py` و`scene_sound.py`.
+  - المشهد 6: `python3 build/scene6.py`، بعدين `assemble.py` و`scene_sound.py`.
 
-### ➡️ الجاي: المشهد 6 «البطلة لحالها» (0:28–0:36، 8 ث)
-- **الصورة الأم:** `frames/scene5/12.png`، فيها البطلة لحالها على الجرف.
-- **المطلوب:** تمد رجلها فوق الفراغ، ويرمش في عيونها نص قلب، ترجع، تقعد، تسكّر عيونها، وتنقطع الموسيقى. حوالي 24 صورة.
-- **الطريقة المقترحة:** نفس المشهد 5. Gemini يغيّر الكادر في أغلب الصور، فالأحسن تقص البيضة من كل صورة وتحطها على الحافة (`leave.py`: `lay` و`cut_egg`).
-- **لون البطلة:** hue ~98، وsat ~31. عيونها بيضا مثل الأرض الفاتحة، فلو انقصّت معها قطع من الأرض شوف حل الكريمية: `open` و`eyes: false` و`vmin` لكل حركة.
-- **ناقص من المشهد 5:**
-  - مكان الليلكية: صورة Gemini رسمت تلة عشب مكان الصخر.
-  - مكان الزيتونية: معبّى من الأرض اللي جنبه (`fill_dx`).
-  - الاثنين باينين في كل المشهد 6، فلو جات صور فاضية أحسن، بدّلها.
-  - خطوط الاهتزاز الصغيرة اللي من المشهد 4 ما زالت عند رجول البطلة.
+### ➡️ الجاي: المشهد 6 «البطلة لحالها» (0:28–0:36، 8 ث = 96 إطار): جاهز، ننتظر صور Gemini
+**الجاهز:**
+- **الصورة الأم:** `frames/scene6/00.png` = `frames/scene5/12.png`.
+- **`build/scene6.py` (جديد):** كل الحركات قص ولصق (أدوات `leave.py`): البطلة تنقص من صورة Gemini وتنحط على الصورة الفاضية (`crops/scene6/plate.png` = الصورة الأم بدون البطلة).
+  - **المشي بثلاث صور بس** (التفاتة، خطوة، خطوة)، تتكرر على طول الطريق للحافة مثل دورة مشي الدمى: E02 وE03 يتبادلون في 2 إلى 6.
+  - الإعدادات في `crops/scene6/plan.json`: `hero` (لونها، والصورة الفاضية) و`path` (لكل حركة: الصورة `src`، ومكان أسفل منتصفها `cx` و`by`، وطولها `h`). الجلوس أقصر (`h` 230).
+  - **أي صورة ما وصلت تنحط مكانها آخر صورة وصلت**، فالمشهد كله ينبني ويتوقّت من الحين. الحين كله بقصة البطلة من الصورة الأم (تنزلق للحافة): `renders/scene6.mp4` معاينة توقيت وصوت بس.
+  - **قصة البطلة من الصورة الأم** (للحركة 07): جانبها اليمين المظلل نفس لون الأرض وGrabCut ياكله، فشكلها مرسوم: بيضاوي للجسم واثنين للرجول (`hero.shape`)، والعيون البيضا تنلقى بلونها.
+  - **مكانها الفاضي:** لين توصل `E_gone.jpg`، يتعبّى من الأرض اللي على يمينه بـ260 بكسل (`fill_dx`، Poisson). لما توصل تنطبق بـSIFT تلقائي.
+- **اللقطات** (`sheet.jpg`):
+  - **E** (`E_in.png`): البطلة مكانها.
+  - **R** (`R_in.png`): الحافة، والبطلة محطوطة عليها (انقصت من الإطار 07: `python3 build/scene6.py prep`).
+- **`scenes/scene6.json`:** 96 إطار بالضبط. المشي 2–6 بخطوات، الوقوف على الحافة 7، تطل 8، الرجل فوق الفراغ 9 (8 إطارات)، **نص القلب يرمش**: 10 قلب، 11 بدون، 12 قلب (3+3+2 إطار)، ترجع رجلها 13، ترجع لورا 14، تقعد 15، تسكّر عيونها 16 (27 إطار، 2.25 ث سكون).
+  - التوهج والموسيقى يرتفعون لين القلب (10–12)، بعدين ينزلون، و**الموسيقى تنقطع فجأة** على 16 (`music_cut`، جديد في `scene_sound.py`). يبقى الريح ونبضها.
+  - النبض يبدأ سريع (0.44 ث، مكمل من المشهد 5)، يسرع شوي عند الحافة، ومن 13 يهدى ويخف (`heart_calm`، جديد: `period` أبطأ نبضة، `by` كم يبطئ كل نبضة، `gain` أخف صوت).
+
+**البرومبتات** (سطر واحد، احفظ كل نتيجة في `crops/scene6/` بالاسم اللي في الجدول، أي امتداد):
+
+| الاسم | لقطة | البرومبت |
+|---|---|---|
+| `E01` | E | `The blue-green egg turns toward the cliff edge on the right and lifts one foot to walk.` |
+| `E02` | E | `It takes a step to the right, the other foot lifted behind it.` |
+| `E03` | E | `It takes the next step, the first foot lifted now.` |
+| `E_gone` | E (محادثة جديدة على `E_in.png`) | `The blue-green egg is gone; the grass where it stood is empty.` |
+| `R08` | R | `The blue-green egg leans over the edge and looks down into the glowing drop.` |
+| `R09` | R | `It stretches one foot out over the empty drop, the other foot still on the grass.` |
+| `R10` | R | `A small half-formed red clay heart flickers in each of its black pupils.` |
+| `R13` | R | `Its pupils are round and black again; it pulls its foot back onto the grass.` |
+| `R14` | R | `It steps back from the edge, away from the drop.` |
+| `R15` | R | `It sits down firmly on the grass, its legs tucked under it.` |
+| `R16` | R | `It closes its eyes, calm. It has no mouth.` |
+
+- R11 ما يحتاج صورة: هو R09 مرة ثانية (بدون قلب). وR12 = R10.
+- لو Gemini غيّر الكادر ما يضر، لأن كل شي قص ولصق. بس لو تغيّر شكل البطلة كثير (لونها، نقطها)، افتح محادثة جديدة من آخر إطار زين: `python3 build/crops.py cut scene6 R 13 R_13_in.png`.
+- لو طلع فم أو خطوط اهتزاز: `demouth()` و`unshake()` في `scene4_extra.py`.
+
+**بعد ما توصل الصور:**
+```
+python3 build/scene6.py
+python3 build/assemble.py scenes/scene6.json && python3 build/scene_sound.py scenes/scene6.json
+```
+- شوف كل إطار: لو انقصت البطلة غلط (جانبها المظلل راح، أو جات معها أرض)، عدّل لهذي الحركة في `path`: `hue` و`sat` و`vmin` و`open` و`box`. ولو `cx` و`by` و`h` ما ركبت على الحافة، عدّلها.
+- بعدها تنضم المشاهد 1–6 في `renders/so_far.mp4` (36 ث)، وترفع `frames/scene6/*.png` بـ`git add -f`.
+
+**ناقص من المشهد 5 (للحين):**
+- مكان الليلكية: صورة Gemini رسمت تلة عشب مكان الصخر. ومكان الزيتونية معبّى من الأرض اللي جنبه (`fill_dx`). الأرض في النص باينة فيها رقع، وفي المشهد 6 تبقى 8 ث، فلو جات صور فاضية أحسن، بدّلها (`L_gone.jpg` و`O_gone.jpg`)، وأعد بناء المشهد 5 ثم 6.
+- خطوط الاهتزاز الصغيرة اللي من المشهد 4 ما زالت عند رجول البطلة.
 
 ### المشهد 5 «ثلاث بيضات يروحون ورا بعض بسرعة»: خلص، `renders/scene5.mp4` (0:24–0:28، 4 ث = 48 إطار)
 **الجاهز:**
@@ -113,7 +151,7 @@ python3 build/assemble.py scenes/scene5.json && python3 build/scene_sound.py sce
 - صورة الديكور: قمة صلصال خضراء، والحافة على اليمين، وتحتها فراغ مظلم، وسماء مرسومة، وغيوم قطن معلقة بسلك، وتوهج وردي.
 - صورة البيضة السماوية لحالها.
 - صورة البطلة لحالها.
-- الملفات في مستودع `samersharifq-crypto/Animation-playground`، فرع `claude/zealous-brown-y203gd` (**أحدث نسخة**، فيها المشاهد 1 إلى 4 وتجهيز المشهد 5؛ قبله `claude/egg-short-handoff-17ksxd` ثم `claude/egg-short-handoff-h1yys7` ثم `claude/egg-short-handoff-mln9td` ثم `claude/zen-bell-sf2uea`)، مجلد `egg-short/`. وأصوات البيض في مجلد `egg-voice-tests/`.
+- الملفات في مستودع `samersharifq-crypto/Animation-playground`، فرع `claude/inspiring-cerf-iv9ts9` (**أحدث نسخة**، فيها المشاهد 1 إلى 5 وتجهيز المشهد 6؛ قبله `claude/zealous-brown-y203gd` ثم `claude/egg-short-handoff-17ksxd` ثم `claude/egg-short-handoff-h1yys7` ثم `claude/egg-short-handoff-mln9td` ثم `claude/zen-bell-sf2uea`)، مجلد `egg-short/`. وأصوات البيض في مجلد `egg-voice-tests/`.
 
 ## خطة المشاهد (معتمدة)
 10 مشاهد، حوالي 170 صورة، حوالي 57 ثانية. كل مشهد له ملف إعدادات في `scenes/` ومجلد صور في `frames/sceneN/`، ويتسلّم برومبتاته لما يخلص اللي قبله.
