@@ -17,7 +17,13 @@
      0.525
     ]
    ],
-   "_exclude": "the olive egg right eye only (its laughing eye from J must stay); the rest of its right edge, hidden behind the beige one in 00, comes from Gemini"
+   "_exclude": "the olive egg right eye only (its laughing eye from J must stay); the rest of its right edge, hidden behind the beige one in 00, comes from Gemini",
+   "paste_target": [
+    0.44,
+    0.4,
+    0.8,
+    0.64
+   ]
   },
   "J": {
    "egg": "cream + olive",
