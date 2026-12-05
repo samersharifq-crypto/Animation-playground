@@ -1,13 +1,14 @@
 {
  "name": "scene1",
- "_comment": "Scene 1, the edge (0:00-0:06). Move numbers follow HANDOFF.md: 00 = master image. Moves 1, 8 and 14 are not generated (glow pulse and stillness are done here), so 0, 7 and 13 hold longer. Stills come from crops/scene1 via build/crops.py paste.",
+ "_comment": "Scene 1, the edge (0:00-0:06). Move numbers follow HANDOFF.md: 00 = master image. Moves 1, 8 and 14 are not generated (glow pulse and stillness are done here), so 0, 7 and 13 hold longer. Stills come from crops/scene1 via build/crops.py paste. Moves 11 and 12 dropped: the step is two poses, foot up (10) then foot down further right (13).",
  "hold": 2,
  "holds": {
   "0": 20,
   "7": 6,
   "9": 4,
-  "13": 10,
-  "16": 14
+  "13": 12,
+  "16": 14,
+  "10": 4
  },
  "skip": [],
  "pick": {},
@@ -48,12 +49,10 @@
    5
   ],
   "steps": [
-   11,
    13
   ],
   "lift": [
-   10,
-   12
+   10
   ],
   "worry_heartbeat_from": 9,
   "blink": [
