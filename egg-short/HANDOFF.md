@@ -78,26 +78,17 @@ All eggs about the same size, real soft contact shadows on the clay grass, a fai
 - البطلة: 09 و15 و16 من Gemini. حدود اللقطة E ضيّقناها مع حافة ناعمة (`feather`) عشان ما تتلطخ البيضة الكريمية.
 - الصور اللي رجعت بدون تغيير انحفظت `06_old.png` (D) و`09_old.png` (E)، وما تُستخدم.
 
-**الجاية: المشهد 2 «الأولى» (برومبتاته عند صاحب القناة الحين)**
-- الصورة الأم `frames/scene2/00.png` هي آخر إطار من المشهد 1، فما نحتاج صورة أم جديدة من Gemini.
-- فيه لقطتين: `crops/scene2/F_in.png` (السماوية عند الحافة) و`G_in.png` (البطلة). الحدود في `crops/scene2/plan.json`، والتوقيت والصوت في `scenes/scene2.json` (7 ث، 84 إطار).
+**المشهد 2 خلص:** `renders/scene2.mp4` (7 ث). والمشهدين مع بعض في `renders/so_far.mp4` (13 ث).
+- الحركات: `00` (آخر إطار من المشهد 1) ثم من 01 إلى 11.
+- **السماوية (F):** 01 إلى 07 من Gemini ولصقها عادي.
+  - **09 (الطيحة):** Gemini غيّر الكادر فيها (`F_src09.jpg`). شلنا البيضة الطايرة من 07 وحطينا البيضة الطايحة تحت الحافة.
+  - **10 (الحافة فاضية):** نفس الشي، شلنا البيضة من 07 بدون ما نحط شي مكانها.
+  - كلها في `transplants` في `crops/scene2/plan.json`. `clear` أشكال بيضاوية تنعبّى من لون الفراغ اللي حولها سطر سطر، و`match: false` معناه البيضة ما تتلوّن على لون الصورة الأم.
+- **البطلة (G):** 08 تنتفض، و11 ترجع لورا. ما جات 12، فـ11 تطول لآخر المشهد.
+  - `paste_target` يوسّع منطقة اللصق عشان ما يبان خط، و`exclude` يحمي البيضة الكريمية.
+- الصور اللي رجعت بدون تغيير ما استخدمناها.
 
-| # | اللقطة | البرومبت |
-|---|---|---|
-| 01 | F | `The sky blue egg turns toward the cliff edge and lifts one foot to walk.` |
-| 02 | F | `The sky blue egg steps onto the very edge of the cliff, both feet at the rim.` |
-| 03 | F | `The sky blue egg leans forward over the edge and looks down into the dark drop.` |
-| 04 | F | `The black pupils of the sky blue egg turn into small red clay hearts.` |
-| 05 | F | `The red heart pupils swell bigger.` |
-| 06 | F | `The sky blue egg bends its legs, crouching to jump.` |
-| 07 | F | `The sky blue egg leaps off the edge, in the air above the dark drop.` |
-| 08 | G | `The blue-green egg flinches, its eyes wide open in fright.` |
-| 09 | F | `The sky blue egg falls below the rim, only its top still showing.` |
-| 10 | F | `The sky blue egg is gone. The cliff edge is empty.` |
-| 11 | G | `It lifts one foot and steps back to the left.` |
-| 12 | G | `It puts the foot down a little further left, leaning back with frightened eyes.` |
-
-لما توصل الصور: تنحفظ `crops/scene2/NN.jpg`، وبعدها `python3 build/crops.py paste scene2 all`، ثم `assemble.py` و`scene_sound.py` على `scenes/scene2.json`. وإذا Gemini غيّر الكادر، نستخدم `transplants` مثل المشهد 1.
+**الجاية:** المشهد 3 «الثانية تلتفت على البطلة مستغربة ثم تروح». الصورة الأم = `frames/scene2/11.png`.
 
 ## أداة التركيب (جاهزة)
 - ارفع صور المشهد في `egg-short/frames/scene1/` بأسماء `00.png` (الأم) ثم `01.png` … `16.png`. المحاولات المكررة: `05b.png`.

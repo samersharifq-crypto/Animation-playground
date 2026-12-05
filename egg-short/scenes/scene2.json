@@ -1,6 +1,6 @@
 {
  "name": "scene2",
- "_comment": "Scene 2, the first one goes (0:06-0:13, 7 s = 84 frames). 00 = last frame of scene 1. F: sky blue walks to the edge, looks down, heart pupils (4 small, 5 big), crouches, leaps (7), falls (9), gone (10). G: the hero flinches (8), steps back (11, 12).",
+ "_comment": "Scene 2, the first one goes (0:06-0:13, 7 s = 84 frames). 00 = last frame of scene 1. F: sky blue turns (1), at the rim (2), looks down (3), heart pupils (4 small, 5 big), crouches (6), leaps (7), falls (9, cut from a reframed Gemini picture), gone (10, the egg cleared off 7). G: the hero flinches (8) and steps back (11); Gemini gave no 12, so 11 holds.",
  "hold": 2,
  "holds": {
   "0": 6,
@@ -14,8 +14,7 @@
   "8": 4,
   "9": 4,
   "10": 12,
-  "11": 4,
-  "12": 14
+  "11": 18
  },
  "skip": [],
  "pick": {},
@@ -38,7 +37,7 @@
    "5": 1.0,
    "7": 0.9,
    "10": 0.55,
-   "12": 0.45
+   "11": 0.45
   }
  },
  "sound": {
@@ -48,16 +47,15 @@
    "5": 0.3,
    "7": 0.28,
    "10": 0.15,
-   "12": 0.12
+   "11": 0.12
   },
   "whisper": [],
   "steps": [
    2,
-   12
+   11
   ],
   "lift": [
-   1,
-   11
+   1
   ],
   "worry_heartbeat_from": 8,
   "blink": []

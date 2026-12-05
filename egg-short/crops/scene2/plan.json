@@ -18,7 +18,21 @@
     0.197,
     0.645
    ],
-   "feather": 3
+   "feather": 10,
+   "exclude": [
+    [
+     0.19,
+     0.47,
+     0.34,
+     0.69
+    ]
+   ],
+   "paste_target": [
+    0.0,
+    0.473,
+    0.27,
+    0.66
+   ]
   }
  },
  "moves": {
@@ -30,9 +44,76 @@
   "6": "F",
   "7": "F",
   "8": "G",
-  "9": "F",
-  "10": "F",
-  "11": "G",
-  "12": "G"
+  "11": "G"
+ },
+ "transplants": {
+  "_comment": "9: the fall comes from a reframed Gemini picture (F_src09.jpg): the airborne egg of 7 is cleared (clear box, inpaint) and the falling egg laid in below the rim. 10: the same clear on 7, nothing laid in: the edge is empty.",
+  "9": {
+   "src": "F_src09.jpg",
+   "base": "7",
+   "clear": [
+    [
+     1282,
+     1292,
+     140,
+     155
+    ],
+    [
+     1236,
+     1450,
+     96,
+     72
+    ]
+   ],
+   "eggs": [
+    "fall"
+   ],
+   "clear_x0": 1143
+  },
+  "10": {
+   "base": "7",
+   "clear": [
+    [
+     1282,
+     1292,
+     140,
+     155
+    ],
+    [
+     1236,
+     1450,
+     96,
+     72
+    ]
+   ],
+   "eggs": [],
+   "clear_x0": 1143
+  },
+  "eggs": {
+   "fall": {
+    "src": [
+     1200,
+     1482,
+     1608,
+     1962
+    ],
+    "dst": [
+     1215,
+     1570,
+     1420,
+     1815
+    ],
+    "mode": "body",
+    "extra_src": [
+     [
+      1482,
+      1836,
+      1675,
+      1975
+     ]
+    ],
+    "match": false
+   }
+  }
  }
 }

@@ -138,10 +138,18 @@ def paste(scene, move):
     m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((25, 25), np.uint8))
     m = cv2.dilate(m, np.ones((19, 19), np.uint8))
     tx0, ty0, tx1, ty1 = b['target']
+    if 'paste_target' in pl['chains'][name]:   # paste area wider than the target the close-up was cut round
+        H0, W0 = m0.shape[:2]; pt = pl['chains'][name]['paste_target']
+        tx0, ty0, tx1, ty1 = int(pt[0] * W0), int(pt[1] * H0), int(pt[2] * W0), int(pt[3] * H0)
     tgt = np.zeros((h, w), np.float32)
     tgt[max(0, ty0 - y0):ty1 - y0, max(0, tx0 - x0):tx1 - x0] = 1
     fe = pl['chains'][name].get('feather', 10)   # soft edge of the target area, pixels
     tgt = cv2.GaussianBlur(tgt, (0, 0), fe)
+    for ex in pl['chains'][name].get('exclude', []):   # eggs beside the target that must not change
+        ex = [ex[0] * m0.shape[1] - x0, ex[1] * m0.shape[0] - y0, ex[2] * m0.shape[1] - x0, ex[3] * m0.shape[0] - y0]
+        em = np.zeros((h, w), np.float32)
+        cv2.ellipse(em, (int((ex[0] + ex[2]) / 2), int((ex[1] + ex[3]) / 2)), (int((ex[2] - ex[0]) / 2), int((ex[3] - ex[1]) / 2)), 0, 0, 360, 1, -1)
+        tgt = tgt * (1 - cv2.GaussianBlur(em, (0, 0), 3))
     m = cv2.GaussianBlur(np.minimum(m, tgt), (0, 0), min(6, fe))[..., None]
     out = base.copy()
     out[y0:y1, x0:x1] = (ed * m + base[y0:y1, x0:x1] * (1 - m)).astype(np.uint8)
@@ -166,8 +174,37 @@ def egg_mask(H, W, box):
 
 def transplant(scene, move, spec, pl):
     m0 = cv2.imread(master(scene)); H, W = m0.shape[:2]
-    out = cv2.imread(prev_frame(scene, move))
+    base = spec.get('base')   # build on this move's frame instead of the previous one
+    out = cv2.imread(os.path.join(fdir(scene), f'{int(base):02d}.png') if base is not None else prev_frame(scene, move))
     if out.shape != m0.shape: out = cv2.resize(out, (W, H))
+    if 'clear' in spec:       # take an egg off the drop: refill its ovals column by column
+        cm = np.zeros((H, W), np.uint8)
+        for cx, cy, ax, ay in spec['clear']:   # ovals round the egg, its eyes and its legs
+            cv2.ellipse(cm, (cx, cy), (ax, ay), 0, 0, 360, 255, -1)
+        ys, xs = np.nonzero(cm); x0, x1 = xs.min(), xs.max() + 1
+        cm[:, :spec.get('clear_x0', 0)] = 0
+        # fill each row of the hole between the drop just left and just right of it;
+        # where the left side is another egg (saturated), use the right side alone
+        f = out.astype(np.float32)
+        hsv = cv2.cvtColor(out, cv2.COLOR_BGR2HSV)
+        for y in np.nonzero(cm.any(1))[0]:
+            xs = np.nonzero(cm[y])[0]; a0, a1 = xs.min(), xs.max()
+            R = np.median(f[y, min(a1 + 3, W - 1):min(a1 + 12, W)], axis=0) if a1 + 3 < W else f[y, a0 - 4]
+            L = np.median(f[y, max(a0 - 12, 0):max(a0 - 3, 1)], axis=0)
+            hl = hsv[y, max(a0 - 6, 0)]
+            if a0 < 4 or hl[2] > 175 or 4 <= hl[0] <= 30 or hl[1] > 110: L = R
+            t = np.linspace(0, 1, a1 - a0 + 1)[:, None]
+            row = L * (1 - t) + R * t
+            f[y, a0:a1 + 1] = np.where(cm[y, a0:a1 + 1, None] > 0, row, f[y, a0:a1 + 1])
+        vs = cv2.GaussianBlur(f, (1, 31), 0)   # smooth row-to-row noise
+        f = np.where(cm[..., None] > 0, vs, f)
+        soft = cv2.GaussianBlur(f, (0, 0), 5)
+        f = np.where(cm[..., None] > 0, soft, f) + np.where(cm[..., None] > 0, np.random.default_rng(1).normal(0, 2.5, f.shape), 0)
+        mm = cv2.GaussianBlur(cm.astype(np.float32) / 255, (0, 0), 4)[..., None]
+        out = np.clip(f * mm + out * (1 - mm), 0, 255).astype(np.uint8)
+    if not spec.get('eggs'):
+        dst = os.path.join(fdir(scene), f'{move:02d}.png'); cv2.imwrite(dst, out)
+        return print(f'move {move:02d} (cleared) -> {dst}')
     src = cv2.imread(os.path.join(cdir(scene), spec['src']))
     for name in spec['eggs']:
         e = pl['transplants']['eggs'][name]
@@ -183,14 +220,15 @@ def transplant(scene, move, spec, pl):
             x0, y0, x1, y1 = e['eyes_dst']; ov = np.zeros((H, W), np.float32)
             cv2.ellipse(ov, ((x0 + x1) // 2, (y0 + y1) // 2), ((x1 - x0) // 2, (y1 - y0) // 2), 0, 0, 360, 1, -1)
             mask = np.minimum(mask, cv2.GaussianBlur(ov, (0, 0), 6))
-        # colour: match the egg to the same egg in the master
+        # colour: match the egg to the same egg in the master (not when it moved: match false)
         body = np.zeros((H, W), np.uint8)
         cv2.ellipse(body, ((db[0] + db[2]) // 2, (db[1] + db[3]) // 2), ((db[2] - db[0]) * 4 // 10, (db[3] - db[1]) * 4 // 10), 0, 0, 360, 1, -1)
         la = cv2.cvtColor(wsrc, cv2.COLOR_BGR2LAB).astype(np.float32)
         lb = cv2.cvtColor(m0, cv2.COLOR_BGR2LAB).astype(np.float32)
         sel = body > 0
-        la = (la - la[sel].mean(0)) * (lb[sel].std(0) / (la[sel].std(0) + 1e-3)) + lb[sel].mean(0)
-        wsrc = cv2.cvtColor(np.clip(la, 0, 255).astype(np.uint8), cv2.COLOR_LAB2BGR)
+        if e.get('match', True):
+            la = (la - la[sel].mean(0)) * (lb[sel].std(0) / (la[sel].std(0) + 1e-3)) + lb[sel].mean(0)
+            wsrc = cv2.cvtColor(np.clip(la, 0, 255).astype(np.uint8), cv2.COLOR_LAB2BGR)
         mask = cv2.GaussianBlur(mask, (0, 0), 1.5)[..., None]
         out = (wsrc * mask + out * (1 - mask)).astype(np.uint8)
     dst = os.path.join(fdir(scene), f'{move:02d}.png')
