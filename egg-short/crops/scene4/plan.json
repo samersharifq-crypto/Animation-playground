@@ -74,11 +74,7 @@
   "4": "I",
   "5": "K",
   "7": "I2",
-  "8": "I2",
-  "9": "I2",
-  "10": "I2",
-  "11": "I2",
-  "12": "I2"
+  "8": "I2"
  },
  "extra": {
   "_comment": "build/scene4_extra.py: mouth boxes [x0,y0,x1,y1] px in the frame, the lilac smile Gemini drew is inpainted away. A frame that carries an earlier I frame on (03 on 02, 05 on 04) gets the same box.",
@@ -107,6 +103,47 @@
     1003,
     1345
    ]
+  },
+  "beige08_seed": [
+   958,
+   1350
+  ],
+  "m09": {
+   "src": "I2_src09.jpg",
+   "box": [
+    980,
+    760,
+    1620,
+    1560
+   ],
+   "cx": 1120,
+   "by": 1650,
+   "h": 320
+  },
+  "m10": {
+   "src": "I2_src10.jpg",
+   "box": [
+    1000,
+    760,
+    1680,
+    1560
+   ],
+   "cx": 1125,
+   "by": 1650,
+   "h": 320
+  },
+  "m11": {
+   "src": "I2_src11.jpg",
+   "box": [
+    980,
+    600,
+    1680,
+    1360
+   ],
+   "cx": 1300,
+   "by": 1470,
+   "h": 300,
+   "shadow": false
   }
  }
 }

@@ -117,7 +117,7 @@ python3 build/assemble.py scenes/scene3.json && python3 build/scene_sound.py sce
 ```
 بعدها تنضم المشاهد 1 و2 و3 بـ`ffmpeg -f concat -c copy` في `renders/so_far.mp4` (18 ث).
 
-## ➡️ المشهد 4 «الثالثة تضحك» (0:18–0:24، 6 ث): جاهز، ننتظر صور Gemini
+## المشهد 4 «الثالثة تضحك» (0:18–0:24، 6 ث): خلص، `renders/scene4.mp4`، والمشاهد 1–4 في `renders/so_far.mp4` (24 ث)
 - **الثالثة = البيج** (الأقرب للحافة)، والليلكية وراها.
 - **الصورة الأم:** `frames/scene4/00.png` = `frames/scene3/07.png` (تنبني من جديد بأوامر المشهد 3، لأن `frames/*/NN.png` ما تنرفع للمستودع).
 - **اللقطات** في `crops/scene4/plan.json` (رسمها في `sheet.jpg`):
@@ -140,7 +140,13 @@ python3 build/assemble.py scenes/scene3.json && python3 build/scene_sound.py sce
   - `exclude` يحمي عين الزيتونية اليمين بس.
 - **K:** 05 البطلة تنكمش، وصوت الضحك مستمر عليها.
 - `I2_in.png` انقصت من الإطار 05.
-- **إعادة البناء:** `python3 build/crops.py paste scene4 all && python3 build/scene4_extra.py`، بعدها `assemble.py` و`scene_sound.py`.
+- **I2:** 07 و08 من Gemini ولصقها بـ`egg_only`. في 08 رجعت الليلكية واقفة ورا البيج، وأصغر شوي.
+- **09 إلى 12:** Gemini بعّد الكاميرا فيها، فالصور محفوظة `I2_src09.jpg` إلى `I2_src12.jpg`. والحل في `moves_09_12()` في `scene4_extra.py`:
+  - **الصورة الفاضية:** `I2_empty.jpg` من Gemini (برومبت `The beige spotted egg is gone. Only the lilac egg stands there on the grass.` على `I2_08_in.png`، وهي قصة I2 من الإطار 08). تنطبق بـSIFT وتعبّي بس مكان البيج في 08 (`beige08_seed`).
+  - **09 و10 و11:** البيج مقصوصة بـGrabCut من صور Gemini، ومحطوطة على الصورة الفاضية بنفس مكان التيراكوتا على الحافة في المشهد 3. الإعدادات في `extra.m09` و`m10` و`m11`.
+  - **12** = الصورة الفاضية.
+- **إعادة البناء:** `rm -rf build/out/scene4_eggmasks && python3 build/crops.py paste scene4 all && python3 build/scene4_extra.py`، بعدها `assemble.py` و`scene_sound.py`.
+- **الخطوة الجاية:** المشهد 5 (ثلاث بيضات يروحون ورا بعض بسرعة، 4 ث). الصورة الأم = `frames/scene4/12.png`.
 
 **البرومبتات** (سطر واحد، كل لقطة في محادثة جديدة، احفظ كل نتيجة `crops/scene4/NN.png`):
 
