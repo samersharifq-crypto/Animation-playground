@@ -157,6 +157,18 @@
     853,
     1175,
     1623
+   ],
+   "R15": [
+    640,
+    850,
+    1140,
+    1600
+   ],
+   "R16": [
+    640,
+    850,
+    1140,
+    1600
    ]
   },
   "_boxes": "a box round her in each Gemini picture (source px, feet included); scene6.py's box_cut cuts her out inside it"
@@ -247,13 +259,13 @@
    "h": 277
   },
   "15": {
-   "src": "R15_standing.jpg",
+   "src": "R15.jpg",
    "cx": 1020,
    "by": 1640,
    "h": 277
   },
   "16": {
-   "src": "R16_standing.jpg",
+   "src": "R16.jpg",
    "cx": 1020,
    "by": 1640,
    "h": 277
@@ -261,5 +273,5 @@
  },
  "_path": "src: Gemini's picture in crops/scene6 (\"00\" = her cut-out from the master). cx, by: the bottom centre of the cut-out in the frame; h: its height in px (sitting is lower). A move may also set hue, sat, vmin, open, grow, box, angle, flip. A missing src falls back to the last picture that came, so the scene can be previewed before all of them are in",
  "_walk": "Gemini lifted the same front foot in E01-E03, so the walk goes lift (E01-E03) / feet down (00, her own cut-out) in turn",
- "_15_16": "Gemini's R15 came back standing, not sitting (R15_standing.jpg, R16_standing.jpg): used for now; when the sitting pair comes, src -> R15.jpg / R16.jpg and h back to ~230"
+ "_15_16": "R15.jpg: she sits (Gemini, second try). R16.jpg is R15 with the closed eyes of R16_standing.jpg laid on her eyes (Gemini's own R16_mouth.jpg drew a mouth and clay lids). Sized by area, so h stays 277"
 }
