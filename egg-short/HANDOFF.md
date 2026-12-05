@@ -3,16 +3,8 @@
 ## ⬅️ ابدأ من هنا (آخر تحديث: بعد المشهد 4)
 - **خلص:** المشاهد 1 إلى 4، كل واحد في `renders/sceneN.mp4`، ومع بعض في `renders/so_far.mp4` (24 ث). صاحب القناة شافها.
 - **الفرع:** `claude/egg-short-handoff-17ksxd`. اشتغل عليه، أو على فرع جديد مبني عليه.
-- **قبل أي شي:** الإطارات `frames/*/NN.png` ما تنرفع للمستودع، فلازم تنبني من جديد:
-```
-pip install opencv-python-headless
-cd egg-short
-for s in 1 2; do python3 build/crops.py paste scene$s all; done
-rm -rf build/out/scene3_eggmasks && python3 build/crops.py paste scene3 all && python3 build/scene3_extra.py
-mkdir -p frames/scene4 && cp frames/scene3/07.png frames/scene4/00.png
-rm -rf build/out/scene4_eggmasks && python3 build/crops.py paste scene4 all && python3 build/scene4_extra.py
-```
-  (المشاهد 1 و2 صورها الأم `frames/scene1/00.jpg` و`frames/scene2/00.png` مرفوعة. الفيديوهات الجاهزة في `renders/` ما تحتاج تنبني من جديد.)
+- **الإطارات النهائية مرفوعة** في `frames/scene1` إلى `frames/scene4` بـ`git add -f`، لأن `.gitignore` يتجاهل `frames/*/NN.png`. وأي إطارات جديدة بعد لازم ترفعها بـ`-f`.
+- **إعادة البناء** (لو تغيّر شي): `pip install opencv-python-headless`، بعدين أوامر كل مشهد تحت. والمشهد 4: `rm -rf build/out/scene4_eggmasks && python3 build/crops.py paste scene4 all && python3 build/scene4_extra.py`.
 
 ### ➡️ الجاي: المشهد 5 «ثلاث بيضات يروحون ورا بعض بسرعة» (0:24–0:28، 4 ث = 48 إطار)
 - **الصورة الأم:** `frames/scene5/00.png` = `frames/scene4/12.png`.
