@@ -183,24 +183,30 @@ def transplant(scene, move, spec, pl):
             cv2.ellipse(cm, (cx, cy), (ax, ay), 0, 0, 360, 255, -1)
         ys, xs = np.nonzero(cm); x0, x1 = xs.min(), xs.max() + 1
         cm[:, :spec.get('clear_x0', 0)] = 0
-        # fill each row of the hole between the drop just left and just right of it;
-        # where the left side is another egg (saturated), use the right side alone
+        hsv = cv2.cvtColor(out, cv2.COLOR_BGR2HSV).astype(int)
+        other = (hsv[..., 0] <= 22) & (hsv[..., 1] > 120) & (hsv[..., 2] > 90)   # the orange egg next door stays
+        other = cv2.morphologyEx(other.astype(np.uint8), cv2.MORPH_OPEN, np.ones((5, 5), np.uint8)) > 0
+        other[:, spec.get('other_x1', W):] = False   # only the egg beside the hole, not the hearts
+        cm[other] = 0
+        # fill each row between the drop just left and just right of the hole (the drop
+        # changes going down, hardly across); a side that is another egg is not used
         f = out.astype(np.float32)
-        hsv = cv2.cvtColor(out, cv2.COLOR_BGR2HSV)
+        bad = other | (cm > 0)
+        kn = (~bad).astype(np.float32)
+        sm = cv2.blur(f * kn[..., None], (9, 31)) / np.maximum(cv2.blur(kn, (9, 31)), 1e-3)[..., None]   # smoothed over the drop only
         for y in np.nonzero(cm.any(1))[0]:
             xs = np.nonzero(cm[y])[0]; a0, a1 = xs.min(), xs.max()
-            R = np.median(f[y, min(a1 + 3, W - 1):min(a1 + 12, W)], axis=0) if a1 + 3 < W else f[y, a0 - 4]
-            L = np.median(f[y, max(a0 - 12, 0):max(a0 - 3, 1)], axis=0)
-            hl = hsv[y, max(a0 - 6, 0)]
-            if a0 < 4 or hl[2] > 175 or 4 <= hl[0] <= 30 or hl[1] > 110: L = R
+            l = a0 - 2
+            while l > 0 and bad[y, l]: l -= 1
+            r = a1 + 2
+            while r < W - 1 and bad[y, r]: r += 1
+            R = sm[y, min(r, W - 1)]
+            L = sm[y, l] if (l > 0 and a0 - l < 40) else R
+            if r >= W - 1: R = L
             t = np.linspace(0, 1, a1 - a0 + 1)[:, None]
-            row = L * (1 - t) + R * t
-            f[y, a0:a1 + 1] = np.where(cm[y, a0:a1 + 1, None] > 0, row, f[y, a0:a1 + 1])
-        vs = cv2.GaussianBlur(f, (1, 31), 0)   # smooth row-to-row noise
-        f = np.where(cm[..., None] > 0, vs, f)
-        soft = cv2.GaussianBlur(f, (0, 0), 5)
-        f = np.where(cm[..., None] > 0, soft, f) + np.where(cm[..., None] > 0, np.random.default_rng(1).normal(0, 2.5, f.shape), 0)
-        mm = cv2.GaussianBlur(cm.astype(np.float32) / 255, (0, 0), 4)[..., None]
+            f[y, a0:a1 + 1] = np.where(cm[y, a0:a1 + 1, None] > 0, L * (1 - t) + R * t, f[y, a0:a1 + 1])
+        f = np.where(cm[..., None] > 0, cv2.GaussianBlur(f, (0, 0), 4) + np.random.default_rng(1).normal(0, 2.0, f.shape), f)
+        mm = cv2.GaussianBlur(cm.astype(np.float32) / 255, (0, 0), 3)[..., None]
         out = np.clip(f * mm + out * (1 - mm), 0, 255).astype(np.uint8)
     if not spec.get('eggs'):
         dst = os.path.join(fdir(scene), f'{move:02d}.png'); cv2.imwrite(dst, out)

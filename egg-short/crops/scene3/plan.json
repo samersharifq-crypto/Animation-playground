@@ -1,0 +1,7 @@
+{
+ "_comment": "Scene 3 close-ups. The master 00 is the last frame of scene 2 (frames/scene2/11.png). H: the terracotta egg, the second to go: it turns to the hero, puzzled, then goes over the edge.",
+ "chains": {
+  "H": {"egg": "terracotta, second to go", "target": [0.64, 0.46, 1.0, 0.72]}
+ },
+ "moves": {}
+}
