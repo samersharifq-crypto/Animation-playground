@@ -1,0 +1,81 @@
+أنا صاحب قناة «بصيرة» (شعارها: «بصيرة.. نرى ما وراء الحكاية»). نشتغل على شورت اسمه «القشرة»، ونبي نكمل من حيث وقفنا.
+
+## الفكرة
+- شورت صامت، دقيقة واحدة بالكثير، عمودي 9:16، بأسلوب الصلصال (claymation): إحساس إن أحد يحرك المجسمات بيده صورة صورة.
+- الموضوع: مقاومة الشهوات، والناس اللي تنخدع بمظاهر الدنيا.
+- 7 بيضات على حافة جرف، ألوانها وأشكالها مختلفة، لكن ما لأحد منها صفة أو قصة خاصة.
+- كل بيضة تسوي نفس الشي: تمشي للحافة على رجول صلصال صغيرة، تطل تحت، تصير بؤبؤ عيونها قلوب حمراء تنبض، تنط، وما ترجع.
+- الإغراء ما يظهر أبداً: بس توهج وموسيقى مكتومة طالعة من تحت.
+- البيضة الثانية تلتفت على البطلة مستغربة. الثالثة تضحك عليها باستهزاء، والباقيات يضحكون معها، والضحك يرجع صداه من تحت. بعدها تروح ثلاث بيضات ورا بعض بسرعة.
+- البطلة (بيضة بيضاوية لونها أزرق مخضر فاتح، فيها نقط بنية) تراقب متوترة وخايفة ما تقدر تقاوم. قلبها يدق أسرع وترجع لورا.
+- تبقى لحالها، تروح للحافة وتمد رجلها فوق الفراغ، ويرمش في عيونها نص قلب. ترجع، وتقعد بثبات، وتسكّر عيونها، وتنقطع الموسيقى.
+- تتشقق بنور دافي ويطلع منها طير برتقالي. يمشي للحافة مثل الباقيات، لكنه يطير لفوق.
+- الكاميرا ترجع لورا على 3 خطوات وتكشف كومة ضخمة ما لها نهاية من قشر البيض المكسر، أكثر بكثير من 7، بألوان باهتة. الطير يحوم حزين، ويرتفع، وبعدها الشعار بس.
+
+## الصوت
+- بدون راوي وبدون موسيقى خلفية، إلا الموسيقى المكتومة من تحت، وتختفي لما يفقس الطير.
+- البيض يتكلم ويضحك بكلام مو مفهوم، مسوّى من صوتي بعد ما رفعنا طبقته (الملفات egg_a وegg_b وegg_c وchorus).
+- البطلة ما لها صوت، بس نبض قلبها.
+
+## طريقة الإنتاج المعتمدة
+- أنا أولّد كل إطار صورة كاملة في Gemini. كل صورة تعديل على اللي قبلها: البيضة تتحرك بضع مليمترات، كأن يد حركتها.
+- Claude يستلم الصور ويسوي التالي:
+  - يرتبها على 12 إطار في الثانية، كل صورة تنعرض إطارين.
+  - يثبّت الكاميرا ويوحّد الألوان.
+  - يصلح الصور الغلط أو يشيلها.
+  - يضيف التوهج والرجفة الخفيفة والصوت.
+  - يطلّع الفيديو بمقاس 1080×1920.
+- البرومبتات: مشهد واحد في كل مرة، مو كل المشاهد مرة وحدة.
+
+## تجارب ما نفعت، لا نكررها
+- **فيديو Gemini/Veo من صورة:** حرّك البيضة الغلط، وطلع لها فم، ورجعت البيضة بعد ما طاحت، وفيه قطع، ومقاسه 16:9.
+- **قطع ملصوقة يحركها الكمبيوتر** (عيون ورجول مرسومة فوق صورة البيضة): الحركة طلعت رقمية، والظل والإضاءة ثابتين.
+
+## الجاهز
+- صورة الديكور: قمة صلصال خضراء، والحافة على اليمين، وتحتها فراغ مظلم، وسماء مرسومة، وغيوم قطن معلقة بسلك، وتوهج وردي.
+- صورة البيضة السماوية لحالها.
+- صورة البطلة لحالها.
+- الملفات في مستودع `samersharifq-crypto/Animation-playground`، فرع `claude/exciting-feynman-ncu9ky`، مجلد `egg-short/`. وأصوات البيض في مجلد `egg-voice-tests/`.
+
+## المشهد 1: الحافة (0:00–0:06)
+
+**الصورة الأم:** افتح محادثة جديدة في Gemini، وارفع صورة الديكور وصورتي البيضتين، واكتب:
+
+```
+Vertical 9:16 photo of a real claymation stop-motion miniature set. Use the attached clifftop set exactly as the background, and the two attached eggs exactly as they look. Seven plasticine eggs stand on short beige clay legs with round feet on the green clay grass, in a loose group near the cliff edge on the right, all facing the camera. Each egg has two round white clay eyes with black clay pupils pressed onto its front, no mouth, no other face parts.
+From left to right: the pale blue-green speckled egg (attached) standing a little apart on the far left; an almost round creamy white egg; a long pointed olive brown egg with dark scribble marks; a short wide sandy beige egg with chocolate blotches; a tall narrow pale lilac egg with fine freckles; a small plump terracotta egg with red-brown spots; the bright sky blue elongated egg (attached) closest to the cliff edge.
+All eggs about the same size, real soft contact shadows on the clay grass, a faint warm pink and golden glow rising from below the cliff edge. Visible fingerprints and tool marks, macro lens, shallow depth of field, locked-off camera, no text.
+```
+
+**مقدمة كل تعديل:** في نفس المحادثة، وكل مرة على آخر صورة طلعت:
+
+```
+Same photo, same camera, same framing, same lighting, everything else exactly unchanged. Only change, as if an animator moved the clay puppets by hand a few millimeters:
+```
+
+**الحركات بالترتيب** (كل سطر صورة وحدة):
+
+1. the pink glow below the cliff edge becomes slightly brighter
+2. the sky blue egg turns its pupils toward the cliff edge
+3. the terracotta egg turns its pupils toward the cliff edge too
+4. the lilac egg and the sandy beige egg lean slightly toward each other, as if whispering
+5. the lilac egg and the sandy beige egg lean a bit more toward each other, their pupils looking at each other
+6. the creamy white egg and the olive egg turn their pupils toward the cliff edge
+7. the lilac and sandy beige eggs straighten up and look toward the cliff edge
+8. the pink glow pulses brighter, all eggs except the blue-green one stare at the cliff edge
+9. the blue-green speckled egg on the far left looks toward the other eggs, worried
+10. the sky blue egg lifts its right foot slightly, leaning toward the edge
+11. the sky blue egg puts its right foot down 1 cm closer to the edge
+12. the sky blue egg lifts its left foot slightly
+13. the sky blue egg puts its left foot down 1 cm closer to the edge
+14. the pink glow gets slightly dimmer, then everything stays still
+15. the blue-green egg blinks: its eyes become thin closed clay lines
+16. the blue-green egg opens its eyes again, looking at the sky blue egg
+
+**قواعد التوليد:**
+- إذا تحركت بيضة ما المفروض تتحرك، أو تغيّر شكلها، أعد نفس الحركة.
+- إذا خربت المحادثة، افتح محادثة جديدة وارفع آخر صورة صح، وكمّل منها.
+- رقّم الصور، وارفعها كلها حتى الغلط منها.
+
+## الخطوة الجاية
+أنا أولّد صور المشهد 1 وأرفعها، وأنت تركّبها فيديو. بعدها تعطيني برومبتات المشهد 2 «الأولى» بنفس الطريقة: البيضة السماوية تمشي للحافة، وتطل، وتصير عيونها قلوب، وتنط، والبطلة تنتفض وترجع لورا.
