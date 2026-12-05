@@ -88,6 +88,12 @@ All eggs about the same size, real soft contact shadows on the clay grass, a fai
   - `paste_target` يوسّع منطقة اللصق عشان ما يبان خط، و`exclude` يحمي البيضة الكريمية.
 - الصور اللي رجعت بدون تغيير ما استخدمناها.
 
+
+**آخر تحديث (تثبيت الحافة):** Gemini كان يرسم حافة الجرف من جديد في كل صورة، فكانت تتغير بين المشهد 1 والمشهد 2. الحين ناخذ من Gemini البيضة بس (`egg_only`)، وتحت السطر `ground_y` الأرض صورة وحدة ثابتة (`crops/scene2/ground.png`). التفاصيل تحت في «Fixed rim». صاحب القناة شاف النتيجة وعجبته.
+- الإطارات النهائية للمشهدين محفوظة في `frames/scene1/*.png` و`frames/scene2/*.png`، وتنبني من جديد بـ`python3 build/crops.py paste sceneN all`.
+- إعادة البناء: أولاً `pip install opencv-python-headless`، بعدين `python3 build/assemble.py scenes/sceneN.json`، بعدين `python3 build/scene_sound.py scenes/sceneN.json`، وآخر شي تدمج المشاهد بـ`ffmpeg -f concat` في `renders/so_far.mp4`.
+- **H_in.png الجديدة** (انقصّت بعد تثبيت الحافة) هي اللي تنرفق مع برومبتات المشهد 3. الخطوة الجاية: ننتظر صاحب القناة يرسل نتايج Gemini من 01 إلى 07، بعدين نسميها `crops/scene3/01.jpg` إلى `07.jpg`، ونشغّل `paste scene3 all` ثم `assemble` ثم `sound`. ونفكر نستخدم `egg_only` و`ground_y` هنا بعد، عشان الحافة ما تتغير.
+
 **الجاية: المشهد 3 «الثانية» (برومبتاته عند صاحب القناة الحين)**
 - الصورة الأم `frames/scene3/00.png` هي آخر إطار من المشهد 2.
 - اللقطة `crops/scene3/H_in.png` (التيراكوتا عند الحافة). التوقيت في `scenes/scene3.json` (5 ث).
