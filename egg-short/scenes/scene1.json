@@ -1,0 +1,20 @@
+{
+ "name": "scene1",
+ "_comment": "Scene 1, the edge (0:00-0:06). Move numbers follow HANDOFF.md: 0 = master image, 1-16 = the moves. Every still is held 2 frames at 12 fps; the still moments hold longer so the scene lands on 6 s.",
+ "hold": 2,
+ "holds": {"0": 18, "8": 4, "9": 4, "14": 8, "16": 14},
+ "skip": [],
+ "pick": {},
+ "ref": 0,
+ "colour_region": [0.0, 0.0, 1.0, 0.45],
+ "glow": {"x": 0.93, "y": 0.615, "r": 0.72, "pulse": 0.22,
+          "keys": {"0": 0.30, "1": 0.45, "7": 0.50, "8": 0.80, "9": 0.55, "14": 0.35, "16": 0.40}},
+ "sound": {
+  "music": {"0": 0.10, "1": 0.14, "8": 0.26, "9": 0.17, "14": 0.11, "16": 0.12},
+  "whisper": [4, 5],
+  "steps": [11, 13],
+  "lift": [10, 12],
+  "worry_heartbeat_from": 9,
+  "blink": [15, 16]
+ }
+}

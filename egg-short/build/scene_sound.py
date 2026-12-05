@@ -1,0 +1,131 @@
+"""Sound for one assembled scene, placed on the move timings that assemble.py wrote.
+No narration and no score: wind, the muffled music from below the edge, clay foley,
+gibberish egg voices (the pitched-up recordings in egg-voice-tests/) and the hero's heart.
+
+    python3 build/scene_sound.py scenes/scene1.json
+"""
+import json, os, subprocess, sys, wave
+import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+VOICES = os.path.join(os.path.dirname(ROOT), 'egg-voice-tests')
+SR = 44100
+
+
+def lp(x, fc, passes=2):
+    for _ in range(passes):
+        k = max(1, int(SR / fc / 2)); x = np.convolve(x, np.ones(k) / k, 'same')
+    return x
+
+
+def load_voice(name):
+    raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', os.path.join(VOICES, name + '.m4a'),
+                          '-ac', '1', '-ar', str(SR), '-f', 's16le', '-'], capture_output=True, check=True).stdout
+    return np.frombuffer(raw, np.int16).astype(np.float32) / 32768
+
+
+def main(cfg_path):
+    cfg = json.load(open(cfg_path))
+    name = cfg.get('name', os.path.splitext(os.path.basename(cfg_path))[0])
+    snd = cfg.get('sound', {})
+    out_dir = os.path.join(ROOT, 'build', 'out', name)
+    tm = json.load(open(os.path.join(out_dir, 'timing.json')))
+    at = {m['move']: m['start'] for m in tm['moves']}
+    end = {m['move']: m['end'] for m in tm['moves']}
+    DUR = tm['duration'] + 0.4
+    n = int(SR * DUR); t = np.arange(n) / SR
+    rng = np.random.default_rng(5)
+    L = np.zeros(n); R = np.zeros(n)
+
+    def place(sig, when, gain, pan=0.0):
+        k = int(when * SR)
+        if k >= n: return
+        e = min(n, k + len(sig)); s = sig[:e - k] * gain
+        L[k:e] += s * np.sqrt(0.5 * (1 - pan)); R[k:e] += s * np.sqrt(0.5 * (1 + pan))
+
+    # wind on the clifftop
+    w = lp(rng.standard_normal(n), 300) * (0.6 + 0.4 * np.sin(2 * np.pi * 0.13 * t))
+    w2 = lp(rng.standard_normal(n), 300) * (0.6 + 0.4 * np.sin(2 * np.pi * 0.11 * t + 1))
+    L += 0.05 * w / np.abs(w).max(); R += 0.05 * w2 / np.abs(w2).max()
+
+    # muffled party music from below the edge (never seen), right of frame
+    bpm = 104; beat = 60 / bpm
+    prog = [(55.0, [220, 277.2, 329.6]), (46.25, [185, 220, 277.2]), (36.7, [146.8, 185, 220]), (41.2, [164.8, 207.7, 246.9])]
+    mus = np.zeros(n)
+    for i in range(int(DUR / beat) + 1):
+        k0 = int(i * beat * SR); k1 = min(n, k0 + int(beat * SR))
+        if k0 >= n: break
+        root, ch = prog[(i // 4) % 4]; tt = np.arange(k1 - k0) / SR
+        mus[k0:k1] += (0.9 * np.sin(2 * np.pi * (50 + 60 * np.exp(-tt * 30)) * tt) * np.exp(-tt * 9)
+                       + 0.6 * np.sin(2 * np.pi * root * tt) * np.exp(-tt * 3)
+                       + 0.3 * np.sign(np.sin(2 * np.pi * ch[i % 3] * 2 * tt)) * np.exp(-tt * 6)
+                       + 0.15 * sum(np.sin(2 * np.pi * f * tt) for f in ch))
+    mus = lp(mus, 420, 3); mus /= np.abs(mus).max()
+    mk = sorted((at[int(k)], v) for k, v in snd.get('music', {'0': 0.12}).items() if int(k) in at)
+    mvol = np.interp(t, [x for x, _ in mk], [v for _, v in mk])
+    mvol = lp(mvol, 4, 1)  # no zipper
+    L += mus * mvol * 0.75; R += mus * mvol * 1.1
+
+    # whispering: two eggs lean together, short gibberish bursts, breathy and quiet
+    whisper = [m for m in snd.get('whisper', []) if m in at]
+    if whisper:
+        va, vb = load_voice('egg_b'), load_voice('egg_c')
+        for i, m in enumerate(whisper):
+            src = va if i % 2 == 0 else vb
+            span = end[m] - at[m] + 0.25
+            s0 = int(rng.uniform(0, max(1, len(src) - span * SR)))
+            clip = src[s0:s0 + int(span * SR)]
+            clip = clip - lp(clip, 900, 1)                      # thin it out
+            clip = 0.6 * clip + 0.4 * lp(rng.standard_normal(len(clip)), 4000, 1) * np.abs(lp(clip, 30, 1)) * 8  # breath
+            env = np.sin(np.pi * np.linspace(0, 1, len(clip))) ** 0.6
+            place(clip * env / (np.abs(clip).max() + 1e-6), at[m] + 0.04, 0.16, pan=0.25)
+
+    # clay: soft pat on each foot put down, small squelch on each lift
+    def pat(pitch):
+        Ln = int(0.09 * SR); tt = np.arange(Ln) / SR
+        s = np.sin(2 * np.pi * pitch * tt) * np.exp(-tt * 55) + 0.5 * lp(rng.standard_normal(Ln), 900) * np.exp(-tt * 70)
+        return s / np.abs(s).max()
+    def squelch():
+        Ln = int(0.07 * SR); tt = np.arange(Ln) / SR
+        s = np.sin(2 * np.pi * (260 - 1400 * tt) * tt) * np.exp(-tt * 45) * 0.6 + 0.3 * lp(rng.standard_normal(Ln), 1500) * np.exp(-tt * 60)
+        return s / np.abs(s).max()
+    for m in snd.get('steps', []):
+        if m in at: place(pat(140 + 10 * rng.standard_normal()), at[m], 0.32, pan=0.45)
+    for m in snd.get('lift', []):
+        if m in at: place(squelch(), at[m], 0.14, pan=0.45)
+
+    # blink: a tiny wet clay tick on close and open
+    for m in snd.get('blink', []):
+        if m in at:
+            Ln = int(0.03 * SR); tt = np.arange(Ln) / SR
+            place(np.sin(2 * np.pi * 900 * tt) * np.exp(-tt * 180), at[m], 0.08, pan=-0.6)
+
+    # the hero's heart: starts when she gets worried, slow and soft
+    hb = snd.get('worry_heartbeat_from')
+    if hb in at:
+        def thump(g):
+            Ln = int(0.16 * SR); tt = np.arange(Ln) / SR
+            return np.sin(2 * np.pi * (48 + 25 * np.exp(-tt * 25)) * tt) * np.exp(-tt * 22) * g
+        x = at[hb]; period = 0.9
+        while x < DUR - 0.3:
+            place(thump(1.0), x, 0.42, pan=-0.5); place(thump(0.6), x + 0.17, 0.42, pan=-0.5)
+            x += period; period = max(0.72, period - 0.03)
+
+    st = np.stack([L, R], 1)
+    fade = np.ones(n); fl = int(0.25 * SR); fade[-fl:] = np.linspace(1, 0, fl); fade[:int(0.05 * SR)] = np.linspace(0, 1, int(0.05 * SR))
+    st = np.tanh(st * 1.3) * 0.85 * fade[:, None]
+    wav = os.path.join(out_dir, 'sound.wav')
+    with wave.open(wav, 'wb') as wf:
+        wf.setnchannels(2); wf.setsampwidth(2); wf.setframerate(SR)
+        wf.writeframes((st * 32767).astype(np.int16).tobytes())
+
+    final = os.path.join(ROOT, 'renders', f'{name}.mp4')
+    os.makedirs(os.path.dirname(final), exist_ok=True)
+    subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', os.path.join(out_dir, 'silent.mp4'), '-i', wav,
+                    '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', final], check=True)
+    print('->', final)
+
+
+if __name__ == '__main__':
+    main(sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, 'scenes', 'scene1.json'))
