@@ -123,7 +123,14 @@ def paste(scene, move):
     la = (la - la.mean((0, 1))) * (lb.std((0, 1)) / (la.std((0, 1)) + 1e-3)) + lb.mean((0, 1))
     ed = cv2.cvtColor(np.clip(la, 0, 255).astype(np.uint8), cv2.COLOR_LAB2BGR)
     # mask: what changed, kept inside the chain's target area, soft edges
-    diff = cv2.GaussianBlur(np.abs(ed.astype(np.float32) - orig.astype(np.float32)).max(2), (0, 0), 3)
+    base = cv2.imread(prev_frame(scene, move))
+    if base.shape != m0.shape: base = cv2.resize(base, (m0.shape[1], m0.shape[0]))
+    prev = base[y0:y1, x0:x1]
+    # changed against the master OR against the previous frame (so a foot raised in
+    # an earlier move is cleared when it comes down)
+    d0 = np.abs(ed.astype(np.float32) - orig.astype(np.float32)).max(2)
+    d1 = np.abs(ed.astype(np.float32) - prev.astype(np.float32)).max(2)
+    diff = cv2.GaussianBlur(np.maximum(d0, d1), (0, 0), 3)
     m = np.clip((diff - 12) / 25, 0, 1)
     m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((25, 25), np.uint8))
     m = cv2.dilate(m, np.ones((19, 19), np.uint8))
@@ -132,8 +139,6 @@ def paste(scene, move):
     tgt[max(0, ty0 - y0):ty1 - y0, max(0, tx0 - x0):tx1 - x0] = 1
     tgt = cv2.GaussianBlur(tgt, (0, 0), 10)
     m = cv2.GaussianBlur(np.minimum(m, tgt), (0, 0), 6)[..., None]
-    base = cv2.imread(prev_frame(scene, move))
-    if base.shape != m0.shape: base = cv2.resize(base, (m0.shape[1], m0.shape[0]))
     out = base.copy()
     out[y0:y1, x0:x1] = (ed * m + base[y0:y1, x0:x1] * (1 - m)).astype(np.uint8)
     dst = os.path.join(fdir(scene), f'{move:02d}.png')
