@@ -1,27 +1,110 @@
 {
  "name": "scene4",
- "_comment": "Scene 4, the third one laughs (0:18-0:24, 6 s = 72 frames). 00 = last frame of scene 3. J: cream + olive laugh (1, 3); I: the beige one laughs at the hero, the lilac one with it (2, 4, 6); K: the hero shrinks (5); I2: the beige one turns to the edge (7), steps (8), at the rim (9), heart pupils (10), leaps (11), gone (12).",
+ "_comment": "Scene 4, the third one laughs (0:18-0:24, 6 s = 72 frames). 00 = last frame of scene 3. J: cream + olive laugh (1, 3); I: the beige one laughs at the hero, the lilac one with it (2, 4); K: the hero shrinks while they still laugh (5); I2: the beige one turns to the edge (7), steps (8), at the rim (9), heart pupils (10), leaps (11), gone (12). No 6: Gemini gave the beige one a mouth there.",
  "hold": 2,
- "holds": {"0": 4, "1": 6, "2": 8, "3": 6, "4": 6, "5": 6, "6": 6, "7": 4, "8": 4, "9": 4, "10": 8, "11": 4, "12": 6},
+ "holds": {
+  "0": 4,
+  "1": 6,
+  "2": 10,
+  "3": 6,
+  "4": 8,
+  "5": 8,
+  "7": 4,
+  "8": 4,
+  "9": 4,
+  "10": 8,
+  "11": 4,
+  "12": 6
+ },
  "skip": [],
  "pick": {},
  "ref": 0,
- "colour_region": [0.0, 0.0, 1.0, 0.45],
- "glow": {"x": 0.93, "y": 0.615, "r": 0.72, "pulse": 0.22,
-  "keys": {"0": 0.5, "6": 0.5, "9": 0.75, "10": 1.0, "11": 0.9, "12": 0.5}},
+ "colour_region": [
+  0.0,
+  0.0,
+  1.0,
+  0.45
+ ],
+ "glow": {
+  "x": 0.93,
+  "y": 0.615,
+  "r": 0.72,
+  "pulse": 0.22,
+  "keys": {
+   "0": 0.5,
+   "6": 0.5,
+   "9": 0.75,
+   "10": 1.0,
+   "11": 0.9,
+   "12": 0.5
+  }
+ },
  "sound": {
-  "music": {"0": 0.14, "6": 0.14, "9": 0.22, "10": 0.3, "11": 0.28, "12": 0.14},
+  "music": {
+   "0": 0.14,
+   "6": 0.14,
+   "9": 0.22,
+   "10": 0.3,
+   "11": 0.28,
+   "12": 0.14
+  },
   "laugh": [
-   {"move": 1, "voice": "egg_a", "from": 0.08, "len": 0.6, "gain": 0.26, "pan": -0.15},
-   {"move": 2, "voice": "egg_c", "from": 0.08, "len": 0.75, "gain": 0.34, "pan": 0.25},
-   {"move": 3, "voice": "chorus", "from": 0.1, "len": 0.6, "gain": 0.3, "pan": 0.0},
-   {"move": 4, "voice": "egg_b", "from": 0.08, "len": 0.55, "gain": 0.3, "pan": 0.3},
-   {"move": 6, "voice": "chorus", "from": 0.3, "len": 0.55, "gain": 0.28, "pan": 0.1}
+   {
+    "move": 1,
+    "voice": "egg_a",
+    "from": 0.08,
+    "len": 0.6,
+    "gain": 0.26,
+    "pan": -0.15
+   },
+   {
+    "move": 2,
+    "voice": "egg_c",
+    "from": 0.08,
+    "len": 0.75,
+    "gain": 0.34,
+    "pan": 0.25
+   },
+   {
+    "move": 3,
+    "voice": "chorus",
+    "from": 0.1,
+    "len": 0.6,
+    "gain": 0.3,
+    "pan": 0.0
+   },
+   {
+    "move": 4,
+    "voice": "egg_b",
+    "from": 0.08,
+    "len": 0.55,
+    "gain": 0.3,
+    "pan": 0.3
+   },
+   {
+    "move": 5,
+    "voice": "chorus",
+    "from": 0.3,
+    "len": 0.55,
+    "gain": 0.28,
+    "pan": 0.1
+   }
   ],
-  "echo": {"delay": 0.34, "taps": 4, "decay": 0.42, "lp": 900, "pan": 0.7},
+  "echo": {
+   "delay": 0.34,
+   "taps": 4,
+   "decay": 0.42,
+   "lp": 900,
+   "pan": 0.7
+  },
   "whisper": [],
-  "steps": [8, 9],
-  "lift": [7],
+  "steps": [
+   8,
+   9
+  ],
+  "lift": [
+   7
+  ],
   "worry_heartbeat_from": 0,
   "blink": []
  }

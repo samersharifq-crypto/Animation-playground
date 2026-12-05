@@ -8,7 +8,16 @@
     0.4,
     0.74,
     0.64
-   ]
+   ],
+   "exclude": [
+    [
+     0.42,
+     0.475,
+     0.475,
+     0.525
+    ]
+   ],
+   "_exclude": "the olive egg right eye only (its laughing eye from J must stay); the rest of its right edge, hidden behind the beige one in 00, comes from Gemini"
   },
   "J": {
    "egg": "cream + olive",
@@ -17,7 +26,15 @@
     0.42,
     0.47,
     0.62
-   ]
+   ],
+   "paste_target": [
+    0.19,
+    0.42,
+    0.455,
+    0.62
+   ],
+   "feather": 3,
+   "_paste_target": "stops short of where the beige one stood in 00, or 03 brings its old left edge back"
   },
   "K": {
    "egg": "hero",
@@ -29,7 +46,7 @@
    ]
   },
   "I2": {
-   "egg": "beige alone: walks to the rim, hearts, leaps. A fresh Gemini chat from I2_in.png (cut from frame 06 once 01-06 are in)",
+   "egg": "beige alone: walks to the rim, hearts, leaps. A fresh Gemini chat from I2_in.png (cut from frame 05: crops.py cut scene4 I2 05)",
    "target": [
     0.44,
     0.4,
@@ -50,12 +67,40 @@
   "3": "J",
   "4": "I",
   "5": "K",
-  "6": "I",
   "7": "I2",
   "8": "I2",
   "9": "I2",
   "10": "I2",
   "11": "I2",
   "12": "I2"
+ },
+ "extra": {
+  "_comment": "build/scene4_extra.py: mouth boxes [x0,y0,x1,y1] px in the frame, the lilac smile Gemini drew is inpainted away. A frame that carries an earlier I frame on (03 on 02, 05 on 04) gets the same box.",
+  "demouth": {
+   "02": [
+    928,
+    1381,
+    1028,
+    1420
+   ],
+   "03": [
+    928,
+    1381,
+    1028,
+    1420
+   ],
+   "04": [
+    893,
+    1310,
+    1003,
+    1345
+   ],
+   "05": [
+    893,
+    1310,
+    1003,
+    1345
+   ]
+  }
  }
 }

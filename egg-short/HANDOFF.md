@@ -132,6 +132,16 @@ python3 build/assemble.py scenes/scene3.json && python3 build/scene_sound.py sce
   - `scene_sound.py`: `laugh` (ضحكة من `egg-voice-tests/` على حركة معيّنة، متقطعة «ها-ها» بـ`rate`) و`echo` (صدى من تحت: `delay` و`taps` و`decay` و`lp` و`pan` على يمين الكادر). تجربة الصوت على الصورة الأم ثابتة: `renders/scene4_sound_preview.mp4`.
 - **التوقيت** في `scenes/scene4.json`: 72 إطار بالضبط. الضحك في 1–4 و6، وقلب البطلة شغال من 0، والموسيقى ترتفع عند القلوب (10).
 
+**وصل لحد الحين (01–05):** `renders/scene4.mp4` جزئي (3.5 ث).
+- **J:** 01 و03 من Gemini. في 03 رسم Gemini خطوط اهتزاز كرتونية، و`build/scene4_extra.py` يشيلها (`unshake`).
+  - `paste_target` لـJ ينتهي عند 0.455، لأن صورة J فيها طرف البيج القديم، ولو وصل اللصق له يرجع يبان.
+- **I:** 02 و04 بس. صورة Gemini الأولى (`I_src_mouth.jpg`) طلع للبيج فيها فم كبير فما استخدمناها، فما فيه حركة 06.
+  - الليلكية طلع لها فم في 02 و04، و`demouth` في `scene4_extra.py` يشيله. صناديقه في `extra.demouth` في `plan.json`، وتنطبق بعد على 03 و05 لأنهم مبنيين فوق 02 و04.
+  - `exclude` يحمي عين الزيتونية اليمين بس.
+- **K:** 05 البطلة تنكمش، وصوت الضحك مستمر عليها.
+- `I2_in.png` انقصت من الإطار 05.
+- **إعادة البناء:** `python3 build/crops.py paste scene4 all && python3 build/scene4_extra.py`، بعدها `assemble.py` و`scene_sound.py`.
+
 **البرومبتات** (سطر واحد، كل لقطة في محادثة جديدة، احفظ كل نتيجة `crops/scene4/NN.png`):
 
 | # | لقطة | البرومبت |
