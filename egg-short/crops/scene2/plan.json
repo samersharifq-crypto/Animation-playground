@@ -81,7 +81,16 @@
     "fall"
    ],
    "clear_x0": 1110,
-   "other_x1": 1155
+   "other_x1": 1155,
+   "plate": "assets/C2_clifftop.jpg",
+   "keep": [
+    [
+     1046,
+     1440,
+     100,
+     128
+    ]
+   ]
   },
   "10": {
    "base": "7",
@@ -113,7 +122,16 @@
    ],
    "eggs": [],
    "clear_x0": 1110,
-   "other_x1": 1155
+   "other_x1": 1155,
+   "plate": "assets/C2_clifftop.jpg",
+   "keep": [
+    [
+     1046,
+     1440,
+     100,
+     128
+    ]
+   ]
   },
   "eggs": {
    "fall": {

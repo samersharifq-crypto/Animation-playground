@@ -187,6 +187,7 @@ def transplant(scene, move, spec, pl):
         other = (hsv[..., 0] <= 22) & (hsv[..., 1] > 120) & (hsv[..., 2] > 90)   # the orange egg next door stays
         other = cv2.morphologyEx(other.astype(np.uint8), cv2.MORPH_OPEN, np.ones((5, 5), np.uint8)) > 0
         other[:, spec.get('other_x1', W):] = False   # only the egg beside the hole, not the hearts
+        other |= (hsv[..., 0] >= 35) & (hsv[..., 0] <= 85) & (hsv[..., 1] > 50)   # the clay grass of the rim stays too
         cm[other] = 0
         # fill each row between the drop just left and just right of the hole (the drop
         # changes going down, hardly across); a side that is another egg is not used
@@ -217,6 +218,13 @@ def transplant(scene, move, spec, pl):
         t = np.clip((np.arange(W) - xa) / max(W - 1 - xa, 1), 0, 1)[None, :, None]
         model = R[:, None, :] * (k[None, None, :] * (1 - t) + t)
         model = model + np.random.default_rng(1).normal(0, 2.0, f.shape)
+        if spec.get('plate'):   # the empty set itself (assets): its drop, matched to the frame round the hole
+            pl_ = cv2.imread(os.path.join(ROOT, spec['plate'])).astype(np.float32)
+            if pl_.shape != f.shape: pl_ = cv2.resize(pl_, (W, H))
+            ring = (cv2.dilate(cm, np.ones((41, 41), np.uint8)) > 0) & (cm == 0) & ~other & voidlike
+            if ring.sum() > 200:
+                pl_ = (pl_ - pl_[ring].mean(0)) * (f[ring].std(0) / (pl_[ring].std(0) + 1e-3)) + f[ring].mean(0)
+            model = pl_
         other = cv2.dilate(cv2.morphologyEx(other.astype(np.uint8), cv2.MORPH_CLOSE, np.ones((15, 15), np.uint8)), np.ones((5, 5), np.uint8)) > 0
         wide = cv2.dilate(cm, np.ones((51, 51), np.uint8)).astype(np.float32) / 255
         wide[:max(ys.min() - 4, 0)] = 0   # not up into the haze: its edge is the set's own
@@ -225,6 +233,9 @@ def transplant(scene, move, spec, pl):
         wide[other] = 0
         wide = cv2.GaussianBlur(wide, (0, 0), 1.5)
         mm = wide[..., None]
+        for cx, cy, ax, ay in spec.get('keep', []):   # an egg beside the hole stays as it was
+            km = np.zeros((H, W), np.float32); cv2.ellipse(km, (cx, cy), (ax, ay), 0, 0, 360, 1, -1)
+            mm = mm * (1 - cv2.GaussianBlur(km, (0, 0), 1.5)[..., None])
         out = np.clip(model * mm + f * (1 - mm), 0, 255).astype(np.uint8)
     if not spec.get('eggs'):
         dst = os.path.join(fdir(scene), f'{move:02d}.png'); cv2.imwrite(dst, out)
