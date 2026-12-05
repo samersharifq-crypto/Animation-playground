@@ -1,0 +1,12 @@
+{
+ "_comment": "Scene 1 close-ups. One Gemini chat per chain, moves applied in order on the close-up. Targets are fractions of the master frame 00.",
+ "chains": {
+  "A": {"egg": "sky blue (right, by the edge)", "target": [0.775, 0.445, 0.975, 0.635]},
+  "B": {"egg": "terracotta", "target": [0.650, 0.505, 0.800, 0.645]},
+  "C": {"egg": "lilac + sandy beige", "target": [0.450, 0.405, 0.718, 0.625]},
+  "D": {"egg": "creamy white + olive", "target": [0.193, 0.425, 0.486, 0.610]},
+  "E": {"egg": "hero, blue-green speckled (far left)", "target": [0.025, 0.473, 0.198, 0.640]}
+ },
+ "moves": {"2": "A", "3": "B", "4": "C", "5": "C", "6": "D", "7": "C",
+           "9": "E", "10": "A", "11": "A", "12": "A", "13": "A", "15": "E", "16": "E"}
+}
