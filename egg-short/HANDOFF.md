@@ -119,3 +119,9 @@ All eggs about the same size, real soft contact shadows on the clay grass, a fai
 ## قاعدة برومبتات Gemini (من التجربة)
 - لا نكتب «exactly» ولا «identical» ولا «unchanged» ولا «Keep everything else»: كل ما زادت كلمات التثبيت رجّع Gemini نفس الصورة.
 - نكتب سطر واحد قصير يوصف اللحظة الجاية، كأنها الصورة اللي بعدها في الفيلم. التثبيت مو شغلة Gemini: أداة اللصق تثبّت باقي الكادر.
+
+### Fixed rim (scene 2, chain F)
+Gemini redraws the cliff rim on every image, so pasting its whole crop made the edge change from frame to frame.
+- `egg_only: [hue_lo, hue_hi]` takes only the egg's pixels from Gemini (body hue, legs, eyes, hearts). Where the egg used to be (the master plus the saved masks in `build/out/<scene>_eggmasks/`), the previous frame shows through.
+- `ground_y` + `ground_plate`: below that row the frame is one fixed ground picture, `crops/scene2/ground.png`. It was built from scene1/10.png: the lifted foot is taken from scene1/00.jpg, and the standing foot is painted over with grass copied from 105 px to the right. The feet are drawn on top of it: bright pixels that differ from the ground and hang below the egg's body.
+- After changing the plan: `rm -rf build/out/scene2_eggmasks && python3 build/crops.py paste scene2 all`.

@@ -8,7 +8,13 @@
     0.4,
     1.0,
     0.72
-   ]
+   ],
+   "egg_only": [
+    88,
+    122
+   ],
+   "ground_y": 1560,
+   "ground_plate": "ground.png"
   },
   "G": {
    "egg": "hero, blue-green speckled (far left)",

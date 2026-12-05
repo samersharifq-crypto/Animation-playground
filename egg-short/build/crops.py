@@ -137,6 +137,54 @@ def paste(scene, move):
     m = np.clip((diff - 12) / 25, 0, 1)
     m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((25, 25), np.uint8))
     m = cv2.dilate(m, np.ones((19, 19), np.uint8))
+    if pl['chains'][name].get('egg_only'):
+        # take only the egg (body colour, legs, eyes, hearts) from Gemini, old or new place,
+        # so the set round it (rim, cliff) never changes from frame to frame
+        lo, hi = pl['chains'][name]['egg_only']
+        def eggpix(im):
+            hsv = cv2.cvtColor(im, cv2.COLOR_BGR2HSV).astype(int); hh, ss, vv = hsv[..., 0], hsv[..., 1], hsv[..., 2]
+            body = (hh >= lo) & (hh <= hi) & (ss > 70) & (vv > 60)
+            legs = (hh >= 6) & (hh <= 26) & (ss > 30) & (ss < 160) & (vv > 70)
+            eyes = (vv > 190) & (ss < 60)
+            hearts = ((hh < 6) | (hh > 170)) & (ss > 130) & (vv > 90)
+            e = (body | legs | eyes | hearts).astype(np.uint8)
+            e = cv2.morphologyEx(e, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
+            near = cv2.dilate(body.astype(np.uint8), np.ones((121, 121), np.uint8)) > 0   # parts must sit by the body
+            return (e > 0) & near
+        # where the egg was: the egg taken at this chain's last move (saved), else found in the master
+        mdir = os.path.join(ROOT, 'build', 'out', scene + '_eggmasks'); os.makedirs(mdir, exist_ok=True)
+        done = [int(k) for k, v in pl['moves'].items() if v == name and int(k) < move and os.path.exists(os.path.join(mdir, f'{int(k):02d}.png'))]
+        was = eggpix(orig)   # every place the egg has been in this chain so far
+        for k in done: was |= cv2.imread(os.path.join(mdir, f'{k:02d}.png'), 0) > 0
+        now = eggpix(ed)
+        cv2.imwrite(os.path.join(mdir, f'{move:02d}.png'), now.astype(np.uint8) * 255)
+        keep = cv2.dilate(now.astype(np.uint8), np.ones((25, 25), np.uint8)) | cv2.dilate(was.astype(np.uint8), np.ones((41, 41), np.uint8))
+        keep = cv2.morphologyEx(keep, cv2.MORPH_CLOSE, np.ones((31, 31), np.uint8))
+        m = cv2.GaussianBlur(keep.astype(np.float32), (0, 0), 4)
+        gy = pl['chains'][name].get('ground_y')
+        if gy is not None:
+            # the ground never changes: below ground_y the frame is one fixed ground (the
+            # master with the egg's first feet painted out), plus the egg's feet of this move
+            gl = max(int(gy - y0), 0)
+            gp = pl['chains'][name].get('ground_plate')   # the empty ground, made once (see HANDOFF)
+            g0 = cv2.imread(os.path.join(cdir(scene), gp))[y0:y1, x0:x1] if gp else orig.copy()
+            # the feet: whatever in Gemini's picture differs from the ground, close to the egg
+            dg = np.abs(ed.astype(np.float32) - g0.astype(np.float32)).max(2)
+            hv = cv2.cvtColor(ed, cv2.COLOR_BGR2HSV).astype(int)
+            bod = ((hv[..., 0] >= lo) & (hv[..., 0] <= hi) & (hv[..., 1] > 70) & (hv[..., 2] > 60)).astype(np.uint8)
+            bod = cv2.morphologyEx(bod, cv2.MORPH_OPEN, np.ones((9, 9), np.uint8))
+            # legs hang under the body: the zone reaches down from it, not out to the sides
+            near = (cv2.dilate(now.astype(np.uint8), np.ones((41, 41), np.uint8)) |
+                    cv2.dilate(bod, np.ones((260, 61), np.uint8), anchor=(30, 259))) > 0
+            feet = ((cv2.GaussianBlur(dg, (0, 0), 2) > 28) & near & (hv[..., 2] > 85) & (hv[..., 1] < 170)) | now
+            feet = cv2.morphologyEx(feet.astype(np.uint8), cv2.MORPH_CLOSE, np.ones((15, 15), np.uint8))
+            n_, lab_, st_, _ = cv2.connectedComponentsWithStats(feet)
+            feet = np.isin(lab_, [i for i in range(1, n_) if st_[i, cv2.CC_STAT_AREA] > 300]).astype(np.uint8)
+            feet = cv2.GaussianBlur(cv2.dilate(feet, np.ones((5, 5), np.uint8)).astype(np.float32), (0, 0), 1.5)
+            gm = np.zeros_like(m); gm[gl:] = 1; gm = cv2.GaussianBlur(gm, (0, 0), 6)
+            prev[:] = (g0 * gm[..., None] + prev * (1 - gm[..., None])).astype(np.uint8)
+            base[y0:y1, x0:x1] = prev
+            m = m * (1 - gm) + feet * gm
     tx0, ty0, tx1, ty1 = b['target']
     if 'paste_target' in pl['chains'][name]:   # paste area wider than the target the close-up was cut round
         H0, W0 = m0.shape[:2]; pt = pl['chains'][name]['paste_target']
