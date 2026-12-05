@@ -56,7 +56,63 @@ def hero_cut(pl, src, mv):
     spec = {**hs, **{k: l[k] for k in ('hue', 'sat', 'vmin', 'open', 'grow', 'src_seed') if k in l}}
     if src == '00':
         return master_cut(hs)
-    return leave.cut_egg(os.path.join(C, src), l.get('box'), spec)
+    box = pl['hero']['boxes'][os.path.splitext(src)[0]]
+    return box_cut(os.path.join(C, src), box, l.get('body', 0.72))
+
+
+def box_cut(path, box, body=0.72, pad=40):
+    """her cut-out from a Gemini picture: GrabCut inside a box drawn round her (source px).
+    Her pale grey-blue is too close to the shaded grass for a colour seed alone, so: the box is
+    probably her, the green grass and the warm rock are surely not, her clearly blue parts surely
+    are. Then the shell is filled out to its convex hull (down to `body` of her height, above the
+    feet), her white clay eyes go back in whole, and any green left on her edge is trimmed."""
+    im = cv2.imread(path); x0, y0, x1, y1 = box
+    y0 -= 50; y1 += 60; x0 -= 20; x1 += 20
+    x0, y0 = max(0, x0 - pad), max(0, y0 - pad); x1, y1 = min(im.shape[1], x1 + pad), min(im.shape[0], y1 + pad)
+    s = im[y0:y1, x0:x1].copy(); h = cv2.cvtColor(s, cv2.COLOR_BGR2HSV).astype(int)
+    gc = np.full(s.shape[:2], cv2.GC_PR_BGD, np.uint8); gc[pad:-pad, pad:-pad] = cv2.GC_PR_FGD
+    gc[(h[..., 0] >= 30) & (h[..., 0] <= 75) & (h[..., 1] > 45)] = cv2.GC_BGD
+    blue = ((h[..., 0] >= 85) & (h[..., 0] <= 115) & (h[..., 1] > 25) & (h[..., 2] > 90)).astype(np.uint8)
+    blue = cv2.morphologyEx(blue, cv2.MORPH_OPEN, np.ones((9, 9), np.uint8))
+    blue[:pad] = 0; blue[-pad:] = 0; blue[:, :pad] = 0; blue[:, -pad:] = 0
+    gc[blue > 0] = cv2.GC_FGD
+    warm = ((h[..., 0] < 25) | (h[..., 0] > 130)) & (h[..., 1] > 40) & (h[..., 2] < 200)
+    gc[warm & ~cv2.dilate(blue, np.ones((15, 15), np.uint8)).astype(bool)] = cv2.GC_BGD
+    gc[:6] = gc[-6:] = 0; gc[:, :6] = gc[:, -6:] = 0
+    cv2.grabCut(s, gc, None, np.zeros((1, 65)), np.zeros((1, 65)), 8, cv2.GC_INIT_WITH_MASK)
+    m = ((gc == 1) | (gc == 3)).astype(np.uint8)
+    m = cv2.morphologyEx(m, cv2.MORPH_OPEN, np.ones((7, 7), np.uint8)); m = largest(m)
+
+    def hull(b):
+        o = np.zeros_like(m); pts = np.column_stack(np.nonzero(b))[:, ::-1].astype(np.int32)
+        if len(pts) > 2: cv2.fillPoly(o, [cv2.convexHull(pts)], 1)
+        return o
+    ys = np.nonzero(m.any(1))[0]; top, H = ys[0], ys[-1] - ys[0]
+    up = cv2.morphologyEx(m, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (41, 41)))
+    n_, lab_, st_, _ = cv2.connectedComponentsWithStats(up)
+    if n_ > 2:   # the feet stand apart: the shell is the biggest blob, whole
+        up = (lab_ == 1 + np.argmax(st_[1:, cv2.CC_STAT_AREA])).astype(np.uint8)
+    else:        # one blob, feet and all: the shell is its part above the feet
+        up[top + int(body * H):] = 0
+    m |= hull(up)
+    wh = cv2.morphologyEx(((h[..., 1] < 45) & (h[..., 2] > 165)).astype(np.uint8), cv2.MORPH_OPEN, np.ones((5, 5), np.uint8))
+    n, lab, st, _ = cv2.connectedComponentsWithStats(wh)
+    for j in range(1, n):
+        b = (lab == j).astype(np.uint8)
+        if st[j, 4] > 150 and (b & m).sum() > 0.2 * st[j, 4] and st[j, 1] < top + 0.7 * H:
+            m |= hull(cv2.dilate(b, np.ones((5, 5), np.uint8)))
+    green = cv2.morphologyEx(((h[..., 0] >= 35) & (h[..., 0] <= 70) & (h[..., 1] > 40)).astype(np.uint8), cv2.MORPH_OPEN, np.ones((7, 7), np.uint8))
+    m &= 1 - green; m = largest(cv2.morphologyEx(m, cv2.MORPH_OPEN, np.ones((7, 7), np.uint8)))
+    ff = m.copy(); cv2.floodFill(ff, np.zeros((m.shape[0] + 2, m.shape[1] + 2), np.uint8), (0, 0), 1)
+    return s, m | (1 - ff)
+
+
+def largest(m, keep=0.03):
+    """the biggest blob, and any blob at least `keep` of its size (a foot apart from the shell)."""
+    n, lab, st, _ = cv2.connectedComponentsWithStats(m)
+    if n < 2: return m
+    a = st[1:, cv2.CC_STAT_AREA]
+    return np.isin(lab, 1 + np.nonzero(a >= keep * a.max())[0]).astype(np.uint8)
 
 
 def master_cut(hs):
@@ -95,9 +151,17 @@ def frame(pl, base, pl_img, mv):
     # her colours as they are in 00
     hs = pl['hero']; rm = hero_hole(hs, base.shape) & body_mask(base, hs)
     s = leave.match(s, m, base, rm.astype(np.uint8), (m & body_mask(s, hs)).astype(np.uint8))
-    out = leave.lay(pl_img, s, m, l['cx'], l['by'], l['h'], l.get('angle', 0), l.get('shadow', True))
+    h = l['h']
+    if src != '00' and l.get('size', 'area') == 'area':
+        # sized by area, not height: a leaning pose or a hidden foot would make her grow.
+        # The master cut-out at height h covers ref_area * (h / its height)^2 px
+        _, m0 = master_cut(hs); ys0 = np.nonzero(m0.any(1))[0]
+        want = m0.sum() * (h / (ys0[-1] - ys0[0] + 1)) ** 2
+        ys = np.nonzero(m.any(1))[0]; mh = ys[-1] - ys[0] + 1
+        h = int(round(mh * np.sqrt(want / m.sum()) * l.get('scale', 1.0)))
+    out = leave.lay(pl_img, s, m, l['cx'], l['by'], h, l.get('angle', 0), l.get('shadow', True))
     note = '' if src == l['src'] else f' (stand-in: {l["src"]} not here yet)'
-    print(f'move {mv:02d}: {src} laid at ({l["cx"]}, {l["by"]}), {l["h"]} px{note}')
+    print(f'move {mv:02d}: {src} laid at ({l["cx"]}, {l["by"]}), {h} px tall{note}')
     return out
 
 
