@@ -61,7 +61,6 @@
   }
  },
  "moves": {
-  "1": "L",
   "5": "O",
   "9": "C"
  },
@@ -69,9 +68,9 @@
   {
    "chain": "L",
    "egg": "lilac",
-   "last": 1,
+   "last": 0,
    "seed": [
-    860,
+    845,
     1290
    ],
    "gone_in": "L_in.png",
@@ -92,23 +91,31 @@
    ],
    "_bgd": "the olive and cream eggs and the rock of the cliff are never the lilac one",
    "lay": {
+    "1": {
+     "src": "01.png",
+     "box": null,
+     "cx": 985,
+     "by": 1560,
+     "h": 265
+    },
     "2": {
      "src": "L_src02.jpg",
      "box": null,
      "cx": 1120,
      "by": 1650,
-     "h": 330
+     "h": 285
     },
     "3": {
      "src": "L_src03.jpg",
      "box": null,
      "cx": 1300,
      "by": 1470,
-     "h": 310,
+     "h": 265,
      "shadow": false
     }
    },
-   "empty": 4
+   "empty": 4,
+   "_last": "Gemini redrew the rim in 01 too (no lock), so the lilac never gets pasted: 01-03 are all cut out and laid, and the plate fills where it stood in the master"
   },
   {
    "chain": "O",

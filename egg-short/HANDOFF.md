@@ -19,20 +19,21 @@
 - **نبض البطلة أسرع:** `heart_period` في `scene_sound.py` (`[أول نبضة, أسرع نبضة, كم يسرع كل نبضة]`)، والمشهد 5: `[0.66, 0.42, 0.025]`. التجربة على الصورة الأم ثابتة: `renders/scene5_sound_preview.mp4`.
 - `crops.py cut` صار يقبل اسم ملف خامس: `cut scene5 O 05 O_05_in.png`، و`egg_only` صار له `vmin` (أقل سطوع لجسم البيضة؛ الليلكية 95 عشان الفراغ الوردي أغمق منها).
 
-**الجولة 1: الليلكية.** ارفع `crops/scene5/L_in.png`.
-- **محادثة 1** (الحركات بالترتيب، سطر لكل صورة):
+**الجولة 1 (الليلكية): وصلت، والحركات 01–04 مبنية.** `renders/scene5.mp4` جزئي (1.5 ث).
+- Gemini غيّر الكادر في الصور الأربع، حتى في الخطوة 01 (رسم الحافة من جديد، وما انطبقت). عشان كذا صارت 01 و02 و03 كلها **قص ولصق** (`lay`)، وولا وحدة منها لصق عادي. و`last: 0` معناه إن الصورة الفاضية تعبّي مكان الليلكية في الصورة الأم.
+- **تصليحات في `leave.py`:**
+  - `cut_egg`: `bgd` ما يمسح شي داخل حدود البيضة. العيون والقلوب صارت أكيد من البيضة، والبيضة مع عيونها تنعبّى كشكل واحد محدّب (convex hull)، لأن نص العين السفلي مظلل وكان GrabCut يشيله.
+  - `match`: يقيس لون الجسم بس، بدون العيون والرجول.
+  - `hull_at`: لما البيضة تنلقى بلونها، القناع يمتد لتحت عشان ياخذ الرجول (`legs`، 90 بكسل).
+- **ناقص:** `L_gone.jpg` رجعت 9:16 بكادر غير (37 نقطة SIFT بس)، ورسم Gemini تلة عشب مكان الصخر ورا الليلكية. مقبولة مؤقتاً، بس هذي الصورة تبقى للمشهد 6. فيه برومبت ثاني تحت، ولو نجح تستبدل `L_gone.jpg` بنتيجته وتعيد البناء.
+  - تبديلها ما يأثر على الزيتونية: من صور Gemini للزيتونية ناخذ البيضة بس، ومكانها.
+- **ملاحظة:** فيه خطوط اهتزاز كرتونية صغيرة عند رجول الكريمية والزيتونية، جاية من المشهد 4 وموجودة في الصورة الأم. `unshake` صلّح الإطار 03 بس.
+- `O_in.png` انقصت من الإطار 04.
 
-| يحفظ باسم | البرومبت |
-|---|---|
-| `crops/scene5/01.png` | `The lilac egg walks to the right, toward the cliff edge. It has no mouth.` |
-| `crops/scene5/L_src02.jpg` | `It stands at the very edge of the cliff and leans over; its pupils turn into small red clay hearts. It has no mouth.` |
-| `crops/scene5/L_src03.jpg` | `It leaps off the edge, in the air above the dark drop. It has no mouth.` |
+**الجولة 2: الزيتونية** (على `O_in.png`). غالباً Gemini بيغيّر الكادر في الخطوة 05 بعد، فلو `[not aligned]` نحوّلها لـ`lay` مثل الليلكية.
 
-- **محادثة 2** (جديدة، على نفس `L_in.png`): `The lilac egg is gone. The grass by the cliff edge is empty.` → `crops/scene5/L_gone.jpg`.
-- بعدها: `python3 build/leave.py scene5` (يبني 01–04)، وشيّك `seed` الليلكية في `leave` (نقطة على البيضة في 01)، وأماكن الحافة (`cx` و`by` و`h`). لو صورة 02 أو 03 فيها بيضة ثانية بنفس اللون: `box` (مكان البيضة في صورة Gemini) أو `src_seed`.
-- بعدها `python3 build/crops.py cut scene5 O 04`، وندخل الجولة 2.
+تجربة ثانية للصورة الفاضية حق الليلكية (محادثة جديدة على `L_in.png`) → `L_gone.jpg`: `The lilac egg is gone. Behind the empty spot is the brown rock of the cliff wall, and the grass in front of it is flat.`
 
-**الجولة 2: الزيتونية** (على `O_in.png`):
 
 | يحفظ باسم | البرومبت |
 |---|---|
