@@ -1,7 +1,7 @@
 أنا صاحب قناة «بصيرة» (شعارها: «بصيرة.. نرى ما وراء الحكاية»). نشتغل على شورت اسمه «القشرة»، ونبي نكمل من حيث وقفنا.
 
 ## ⬅️ ابدأ من هنا (آخر تحديث: المشهد 5 جاهز للصور، الجولة 1: الليلكية)
-- **خلص:** المشاهد 1 إلى 4، كل واحد في `renders/sceneN.mp4`، ومع بعض في `renders/so_far.mp4` (24 ث). صاحب القناة شافها.
+- **خلص:** المشاهد 1 إلى 4، كل واحد في `renders/sceneN.mp4`. و`renders/so_far.mp4` فيه المشاهد 1–4 مع أول جزء من المشهد 5 (الليلكية، 25.5 ث). صاحب القناة شافها.
 - **الفرع:** `claude/zealous-brown-y203gd` (مبني على `claude/egg-short-handoff-17ksxd`). اشتغل عليه، أو على فرع جديد مبني عليه.
 - **الإطارات النهائية مرفوعة** في `frames/scene1` إلى `frames/scene5` بـ`git add -f`، لأن `.gitignore` يتجاهل `frames/*/NN.png`. وأي إطارات جديدة بعد لازم ترفعها بـ`-f`.
 - **إعادة البناء** (لو تغيّر شي): `pip install opencv-python-headless`، بعدين أوامر كل مشهد تحت. والمشهد 4: `rm -rf build/out/scene4_eggmasks && python3 build/crops.py paste scene4 all && python3 build/scene4_extra.py`.
