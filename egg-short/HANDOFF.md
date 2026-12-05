@@ -78,7 +78,26 @@ All eggs about the same size, real soft contact shadows on the clay grass, a fai
 - البطلة: 09 و15 و16 من Gemini. حدود اللقطة E ضيّقناها مع حافة ناعمة (`feather`) عشان ما تتلطخ البيضة الكريمية.
 - الصور اللي رجعت بدون تغيير انحفظت `06_old.png` (D) و`09_old.png` (E)، وما تُستخدم.
 
-**الجاية:** برومبتات المشهد 2 «الأولى». نبدأ بالصورة الأم، وبعدها لقطات قريبة. وإذا Gemini غيّر الكادر، نستخدم `transplants` بدل اللصق العادي.
+**الجاية: المشهد 2 «الأولى» (برومبتاته عند صاحب القناة الحين)**
+- الصورة الأم `frames/scene2/00.png` هي آخر إطار من المشهد 1، فما نحتاج صورة أم جديدة من Gemini.
+- فيه لقطتين: `crops/scene2/F_in.png` (السماوية عند الحافة) و`G_in.png` (البطلة). الحدود في `crops/scene2/plan.json`، والتوقيت والصوت في `scenes/scene2.json` (7 ث، 84 إطار).
+
+| # | اللقطة | البرومبت |
+|---|---|---|
+| 01 | F | `The sky blue egg turns toward the cliff edge and lifts one foot to walk.` |
+| 02 | F | `The sky blue egg steps onto the very edge of the cliff, both feet at the rim.` |
+| 03 | F | `The sky blue egg leans forward over the edge and looks down into the dark drop.` |
+| 04 | F | `The black pupils of the sky blue egg turn into small red clay hearts.` |
+| 05 | F | `The red heart pupils swell bigger.` |
+| 06 | F | `The sky blue egg bends its legs, crouching to jump.` |
+| 07 | F | `The sky blue egg leaps off the edge, in the air above the dark drop.` |
+| 08 | G | `The blue-green egg flinches, its eyes wide open in fright.` |
+| 09 | F | `The sky blue egg falls below the rim, only its top still showing.` |
+| 10 | F | `The sky blue egg is gone. The cliff edge is empty.` |
+| 11 | G | `It lifts one foot and steps back to the left.` |
+| 12 | G | `It puts the foot down a little further left, leaning back with frightened eyes.` |
+
+لما توصل الصور: تنحفظ `crops/scene2/NN.jpg`، وبعدها `python3 build/crops.py paste scene2 all`، ثم `assemble.py` و`scene_sound.py` على `scenes/scene2.json`. وإذا Gemini غيّر الكادر، نستخدم `transplants` مثل المشهد 1.
 
 ## أداة التركيب (جاهزة)
 - ارفع صور المشهد في `egg-short/frames/scene1/` بأسماء `00.png` (الأم) ثم `01.png` … `16.png`. المحاولات المكررة: `05b.png`.

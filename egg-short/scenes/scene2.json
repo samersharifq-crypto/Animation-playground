@@ -1,0 +1,65 @@
+{
+ "name": "scene2",
+ "_comment": "Scene 2, the first one goes (0:06-0:13, 7 s = 84 frames). 00 = last frame of scene 1. F: sky blue walks to the edge, looks down, heart pupils (4 small, 5 big), crouches, leaps (7), falls (9), gone (10). G: the hero flinches (8), steps back (11, 12).",
+ "hold": 2,
+ "holds": {
+  "0": 6,
+  "1": 4,
+  "2": 4,
+  "3": 8,
+  "4": 6,
+  "5": 8,
+  "6": 6,
+  "7": 4,
+  "8": 4,
+  "9": 4,
+  "10": 12,
+  "11": 4,
+  "12": 14
+ },
+ "skip": [],
+ "pick": {},
+ "ref": 0,
+ "colour_region": [
+  0.0,
+  0.0,
+  1.0,
+  0.45
+ ],
+ "glow": {
+  "x": 0.93,
+  "y": 0.615,
+  "r": 0.72,
+  "pulse": 0.22,
+  "keys": {
+   "0": 0.4,
+   "3": 0.6,
+   "4": 0.8,
+   "5": 1.0,
+   "7": 0.9,
+   "10": 0.55,
+   "12": 0.45
+  }
+ },
+ "sound": {
+  "music": {
+   "0": 0.12,
+   "3": 0.18,
+   "5": 0.3,
+   "7": 0.28,
+   "10": 0.15,
+   "12": 0.12
+  },
+  "whisper": [],
+  "steps": [
+   2,
+   12
+  ],
+  "lift": [
+   1,
+   11
+  ],
+  "worry_heartbeat_from": 8,
+  "blink": []
+ }
+}
