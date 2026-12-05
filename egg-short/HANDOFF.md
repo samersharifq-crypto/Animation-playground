@@ -69,32 +69,16 @@ All eggs about the same size, real soft contact shadows on the clay grass, a fai
 **الصورة الأم الحالية:** `frames/scene1/00.jpg` (اعتمدناها، لا تتولد من جديد).
 
 ## ⬅️ وين وقفنا (ابدأ من هنا)
-المشهد 1 يتسوى بطريقة **القص واللصق** (القسم تحت). الحركات النهائية 12: `00، 02، 03، 04، 05، 06، 07، 09، 10، 13، 15، 16`. الحركات 01 و08 و14 (توهج وسكون) و11 و12 (الخطوة صارت وضعيتين) انشالت، والتوقيت في `scenes/scene1.json` مضبوط على 6 ث بالضبط.
+**المشهد 1 خلص:** `renders/scene1.mp4` (6 ث، 1080×1920، مع الصوت).
+- الحركات اللي فيه: `00، 02، 03، 07، 09، 10، 13، 15، 16`.
+- Gemini ما قدر يسوي 04 و05 (الهمس) و06 (الكريمية والزيتونية يطالعون يمين)، فانشالت ونرضى بالمشهد كذا. عشان يبقى 6 ث طوّلنا 03 لـ6 إطارات و07 لـ8.
+- صورة اللقطة C رجعت من Gemini بكادر مختلف (`crops/scene1/C_src.jpg`)، فاللصق العادي ما زبط. انقصت كل بيضة منها لحالها ولصقناها فوق الصورة الأم (`transplants` في `plan.json`، ودالة `transplant` في `crops.py`):
+  - **03:** عيون التيراكوتا بس.
+  - **07:** البيج كاملة، وعيون الليلكية، وعيون التيراكوتا.
+- البطلة: 09 و15 و16 من Gemini. حدود اللقطة E ضيّقناها مع حافة ناعمة (`feather`) عشان ما تتلطخ البيضة الكريمية.
+- الصور اللي رجعت بدون تغيير انحفظت `06_old.png` (D) و`09_old.png` (E)، وما تُستخدم.
 
-| اللقطة | البيضة | الحركة | البرومبت (يتكتب كذا بالحرف، بدون كلمات تثبيت) | الحالة |
-|---|---|---|---|---|
-| A | السماوية | 02 | (تمّت) | ✅ `crops/scene1/02.jpg` |
-| A | السماوية | 10 | (تمّت: ترفع رجلها وعيونها ملفوفة لليمين) | ✅ `10.jpg` |
-| A | السماوية | 13 | `Put the raised foot down flat on the green grass, next to the other foot.` | ✅ `13.jpg` |
-| B | التيراكوتا | 03 | `The orange spotted egg turns its eyes to look right.` | ⏳ الجاية |
-| C | البيج + الليلكية | 04 | `The beige spotted egg and the tall lilac egg tilt toward each other, whispering.` | ⏳ |
-| C | | 05 | `They tilt closer until their tops almost touch, looking at each other.` | ⏳ |
-| C | | 07 | `Both eggs stand up straight and look to the right.` | ⏳ |
-| D | الكريمية + الزيتونية | 06 | `The white egg and the olive egg turn their eyes to look right.` | ⏳ |
-| E | البطلة | 09 | `The blue-green speckled egg looks right with worried eyes and leans back a little.` | ⏳ |
-| E | | 15 | `The blue-green egg closes its eyes.` | ⏳ |
-| E | | 16 | `The blue-green egg opens its eyes and looks right.` | ⏳ |
-
-**طريقة كل لقطة في Gemini:** محادثة جديدة، ترفق `crops/scene1/<X>_in.png` مع أول حركة بس، والحركات اللي بعدها في نفس المحادثة بدون إرفاق. إذا رجّع نفس الصورة: محادثة جديدة وترفق آخر نتيجة صحيحة، وجرّب صيغة تانية قصيرة تبدأ بـ `Show the next moment: ...`.
-
-**لما توصل النتائج (شغل Claude):**
-1. حفظ كل نتيجة باسم رقم حركتها في `crops/scene1/` (مثل `03.jpg`). النسخ المرفوضة تنحفظ `NN_old.jpg` / `NN_alt.jpg` وما تُستخدم.
-2. `pip install opencv-python-headless` (مو موجود افتراضياً) ثم `python3 build/crops.py paste scene1 all`.
-3. فحص بالعين: قص مكبّر حول البيضة قبل وبعد. إذا فيه بقايا، توسيع `target` في `crops/scene1/plan.json`.
-4. `python3 build/assemble.py scenes/scene1.json` ثم `python3 build/scene_sound.py scenes/scene1.json` → `renders/scene1.mp4`.
-5. بعد ما يخلص المشهد 1: برومبتات المشهد 2 «الأولى» بنفس الطريقة (صورة أم ثم لقطات قريبة).
-
-ملاحظات: صور `frames/scene1/NN.png` المركّبة ما تنرفع (تنعاد بأمر paste). `renders/scene1_preview_A.mp4` معاينة فيها اللقطة A بس.
+**الجاية:** برومبتات المشهد 2 «الأولى». نبدأ بالصورة الأم، وبعدها لقطات قريبة. وإذا Gemini غيّر الكادر، نستخدم `transplants` بدل اللصق العادي.
 
 ## أداة التركيب (جاهزة)
 - ارفع صور المشهد في `egg-short/frames/scene1/` بأسماء `00.png` (الأم) ثم `01.png` … `16.png`. المحاولات المكررة: `05b.png`.

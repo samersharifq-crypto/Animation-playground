@@ -1,12 +1,161 @@
 {
  "_comment": "Scene 1 close-ups. One Gemini chat per chain, moves applied in order on the close-up. Targets are fractions of the master frame 00.",
  "chains": {
-  "A": {"egg": "sky blue (right, by the edge)", "target": [0.775, 0.445, 1.0, 0.645]},
-  "B": {"egg": "terracotta", "target": [0.650, 0.505, 0.800, 0.645]},
-  "C": {"egg": "lilac + sandy beige", "target": [0.450, 0.405, 0.718, 0.625]},
-  "D": {"egg": "creamy white + olive", "target": [0.193, 0.425, 0.486, 0.610]},
-  "E": {"egg": "hero, blue-green speckled (far left)", "target": [0.025, 0.473, 0.198, 0.640]}
+  "A": {
+   "egg": "sky blue (right, by the edge)",
+   "target": [
+    0.775,
+    0.445,
+    1.0,
+    0.645
+   ]
+  },
+  "B": {
+   "egg": "terracotta",
+   "target": [
+    0.65,
+    0.505,
+    0.8,
+    0.645
+   ]
+  },
+  "C": {
+   "egg": "lilac + sandy beige",
+   "target": [
+    0.45,
+    0.405,
+    0.718,
+    0.625
+   ]
+  },
+  "D": {
+   "egg": "creamy white + olive",
+   "target": [
+    0.193,
+    0.425,
+    0.486,
+    0.61
+   ]
+  },
+  "E": {
+   "egg": "hero, blue-green speckled (far left)",
+   "target": [
+    0.025,
+    0.473,
+    0.197,
+    0.64
+   ],
+   "feather": 3
+  }
  },
- "moves": {"2": "A", "3": "B", "4": "C", "5": "C", "6": "D", "7": "C",
-           "9": "E", "10": "A", "13": "A", "15": "E", "16": "E"}
+ "moves": {
+  "2": "A",
+  "3": "B",
+  "4": "C",
+  "5": "C",
+  "6": "D",
+  "9": "E",
+  "10": "A",
+  "13": "A",
+  "15": "E",
+  "16": "E"
+ },
+ "transplants": {
+  "_comment": "Gemini reframed the C close-up (all eggs bigger and fatter), so the plain paste cannot line it up. Each egg is taken out of the Gemini picture on its own, stretched from its body box in the picture (src, pixels) onto its body box in the master (dst, pixels, legs left out), colour-matched, and laid over the previous frame back to front, inside an egg-shaped mask on the master box plus ovals for eyes that stick out (extra_src). mode eyes: only an oval round the eyes is taken (lilac: hides that its spots differ).",
+  "3": {
+   "src": "C_src.jpg",
+   "eggs": [
+    "orange"
+   ]
+  },
+  "7": {
+   "src": "C_src.jpg",
+   "eggs": [
+    "lilac",
+    "beige",
+    "orange"
+   ]
+  },
+  "eggs": {
+   "lilac": {
+    "src": [
+     810,
+     385,
+     1410,
+     1800
+    ],
+    "dst": [
+     829,
+     1063,
+     1023,
+     1557
+    ],
+    "mode": "eyes",
+    "eyes_dst": [
+     835,
+     1190,
+     1060,
+     1310
+    ]
+   },
+   "beige": {
+    "src": [
+     520,
+     1050,
+     1120,
+     1930
+    ],
+    "dst": [
+     662,
+     1270,
+     874,
+     1560
+    ],
+    "mode": "body",
+    "extra_src": [
+     [
+      1020,
+      1260,
+      1160,
+      1450
+     ],
+     [
+      820,
+      1320,
+      1020,
+      1500
+     ]
+    ]
+   },
+   "orange": {
+    "src": [
+     1225,
+     1140,
+     1735,
+     1870
+    ],
+    "dst": [
+     944,
+     1315,
+     1132,
+     1560
+    ],
+    "mode": "eyes",
+    "extra_src": [
+     [
+      1530,
+      1350,
+      1755,
+      1500
+     ]
+    ],
+    "eyes_dst": [
+     962,
+     1372,
+     1142,
+     1478
+    ]
+   }
+  }
+ }
 }

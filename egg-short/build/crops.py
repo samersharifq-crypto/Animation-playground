@@ -109,7 +109,10 @@ def lock(ed, orig):
 
 def paste(scene, move):
     move = int(move)
-    pl = plan(scene); name = pl['moves'][str(move)]
+    pl = plan(scene)
+    if str(move) in pl.get('transplants', {}):
+        return transplant(scene, move, pl['transplants'][str(move)], pl)
+    name = pl['moves'][str(move)]
     m0 = cv2.imread(master(scene))
     b = boxes(scene, m0)[name]
     x0, y0, x1, y1 = b['crop']; w, h = x1 - x0, y1 - y0
@@ -137,13 +140,62 @@ def paste(scene, move):
     tx0, ty0, tx1, ty1 = b['target']
     tgt = np.zeros((h, w), np.float32)
     tgt[max(0, ty0 - y0):ty1 - y0, max(0, tx0 - x0):tx1 - x0] = 1
-    tgt = cv2.GaussianBlur(tgt, (0, 0), 10)
-    m = cv2.GaussianBlur(np.minimum(m, tgt), (0, 0), 6)[..., None]
+    fe = pl['chains'][name].get('feather', 10)   # soft edge of the target area, pixels
+    tgt = cv2.GaussianBlur(tgt, (0, 0), fe)
+    m = cv2.GaussianBlur(np.minimum(m, tgt), (0, 0), min(6, fe))[..., None]
     out = base.copy()
     out[y0:y1, x0:x1] = (ed * m + base[y0:y1, x0:x1] * (1 - m)).astype(np.uint8)
     dst = os.path.join(fdir(scene), f'{move:02d}.png')
     cv2.imwrite(dst, out)
     print(f'move {move:02d} ({name}){"" if ok else " [not aligned]"}: changed {float((m > 0.5).mean()) * 100:.1f}% of the close-up -> {dst}')
+
+
+def egg_mask(H, W, box):
+    """egg-shaped mask on a body box: a bit wider below the middle than above."""
+    x0, y0, x1, y1 = box
+    cx, rx = (x0 + x1) / 2, (x1 - x0) / 2
+    pts = []
+    for u in np.linspace(-1, 1, 120):
+        half = rx * np.sqrt(max(0.0, 1 - u * u)) * (1 + 0.12 * u) / 1.12 * 0.99
+        pts.append((cx + half, y0 + (u + 1) / 2 * (y1 - y0)))
+    pts = pts + [(2 * cx - x, y) for x, y in reversed(pts)]
+    m = np.zeros((H, W), np.float32)
+    cv2.fillPoly(m, [np.int32(pts)], 1)
+    return m
+
+
+def transplant(scene, move, spec, pl):
+    m0 = cv2.imread(master(scene)); H, W = m0.shape[:2]
+    out = cv2.imread(prev_frame(scene, move))
+    if out.shape != m0.shape: out = cv2.resize(out, (W, H))
+    src = cv2.imread(os.path.join(cdir(scene), spec['src']))
+    for name in spec['eggs']:
+        e = pl['transplants']['eggs'][name]
+        sb, db = e['src'], e['dst']
+        sx = (db[2] - db[0]) / (sb[2] - sb[0]); sy = (db[3] - db[1]) / (sb[3] - sb[1])
+        M = np.float32([[sx, 0, db[0] - sx * sb[0]], [0, sy, db[1] - sy * sb[1]]])
+        wsrc = cv2.warpAffine(src, M, (W, H), flags=cv2.INTER_AREA, borderMode=cv2.BORDER_REPLICATE)
+        mask = egg_mask(H, W, db)
+        for b in e.get('extra_src', []):   # eyes that stick out of the body
+            p0 = M @ np.float32([b[0], b[1], 1]); p1 = M @ np.float32([b[2], b[3], 1])
+            cv2.ellipse(mask, (int((p0[0] + p1[0]) / 2), int((p0[1] + p1[1]) / 2)), (int((p1[0] - p0[0]) / 2), int((p1[1] - p0[1]) / 2)), 0, 0, 360, 1, -1)
+        if e['mode'] == 'eyes':
+            x0, y0, x1, y1 = e['eyes_dst']; ov = np.zeros((H, W), np.float32)
+            cv2.ellipse(ov, ((x0 + x1) // 2, (y0 + y1) // 2), ((x1 - x0) // 2, (y1 - y0) // 2), 0, 0, 360, 1, -1)
+            mask = np.minimum(mask, cv2.GaussianBlur(ov, (0, 0), 6))
+        # colour: match the egg to the same egg in the master
+        body = np.zeros((H, W), np.uint8)
+        cv2.ellipse(body, ((db[0] + db[2]) // 2, (db[1] + db[3]) // 2), ((db[2] - db[0]) * 4 // 10, (db[3] - db[1]) * 4 // 10), 0, 0, 360, 1, -1)
+        la = cv2.cvtColor(wsrc, cv2.COLOR_BGR2LAB).astype(np.float32)
+        lb = cv2.cvtColor(m0, cv2.COLOR_BGR2LAB).astype(np.float32)
+        sel = body > 0
+        la = (la - la[sel].mean(0)) * (lb[sel].std(0) / (la[sel].std(0) + 1e-3)) + lb[sel].mean(0)
+        wsrc = cv2.cvtColor(np.clip(la, 0, 255).astype(np.uint8), cv2.COLOR_LAB2BGR)
+        mask = cv2.GaussianBlur(mask, (0, 0), 1.5)[..., None]
+        out = (wsrc * mask + out * (1 - mask)).astype(np.uint8)
+    dst = os.path.join(fdir(scene), f'{move:02d}.png')
+    cv2.imwrite(dst, out)
+    print(f'move {move:02d} (transplant {", ".join(spec["eggs"])}) -> {dst}')
 
 
 def sheet(scene):
@@ -164,7 +216,9 @@ if __name__ == '__main__':
     elif cmd == 'sheet': sheet(scene)
     elif cmd == 'paste':
         if a[2] == 'all':
-            for k in sorted(plan(scene)['moves'], key=int):
-                if find(cdir(scene), f'{int(k):02d}'): paste(scene, k)
+            pl = plan(scene)
+            ks = set(pl['moves']) | {k for k in pl.get('transplants', {}) if k.isdigit()}
+            for k in sorted(ks, key=int):
+                if k in pl.get('transplants', {}) or find(cdir(scene), f'{int(k):02d}'): paste(scene, k)
         else: paste(scene, a[2])
     else: sys.exit(__doc__)
