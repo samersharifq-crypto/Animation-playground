@@ -35,7 +35,7 @@
 - صورة الديكور: قمة صلصال خضراء، والحافة على اليمين، وتحتها فراغ مظلم، وسماء مرسومة، وغيوم قطن معلقة بسلك، وتوهج وردي.
 - صورة البيضة السماوية لحالها.
 - صورة البطلة لحالها.
-- الملفات في مستودع `samersharifq-crypto/Animation-playground`، فرع `claude/exciting-feynman-ncu9ky`، مجلد `egg-short/`. وأصوات البيض في مجلد `egg-voice-tests/`.
+- الملفات في مستودع `samersharifq-crypto/Animation-playground`، فرع `claude/zen-bell-sf2uea` (أحدث نسخة؛ بدأ من `claude/exciting-feynman-ncu9ky`)، مجلد `egg-short/`. وأصوات البيض في مجلد `egg-voice-tests/`.
 
 ## خطة المشاهد (معتمدة)
 10 مشاهد، حوالي 170 صورة، حوالي 57 ثانية. كل مشهد له ملف إعدادات في `scenes/` ومجلد صور في `frames/sceneN/`، ويتسلّم برومبتاته لما يخلص اللي قبله.
@@ -66,42 +66,35 @@ From left to right: the pale blue-green speckled egg (attached) standing a littl
 All eggs about the same size, real soft contact shadows on the clay grass, a faint warm pink and golden glow rising from below the cliff edge. Visible fingerprints and tool marks, macro lens, shallow depth of field, locked-off camera, no text.
 ```
 
-**الحركات (النسخة 2):** النسخة الأولى كانت ترجّع نفس الصورة، لأن «everything else exactly unchanged» كانت أقوى من الحركة، والحركات كانت أصغر من أن تنشاف. القاعدة الحين: الحركة أول، وتكون واضحة وكبيرة، وتوصف الحالة النهائية. والتثبيت يجي بعدها. التوهج ما نولّده في Gemini، يضاف في التركيب، فالحركتان 1 و14 انشالت.
+**الصورة الأم الحالية:** `frames/scene1/00.jpg` (اعتمدناها، لا تتولد من جديد).
 
-قالب كل حركة (في نفس المحادثة، على آخر صورة صحيحة):
+## ⬅️ وين وقفنا (ابدأ من هنا)
+المشهد 1 يتسوى بطريقة **القص واللصق** (القسم تحت). الحركات النهائية 12: `00، 02، 03، 04، 05، 06، 07، 09، 10، 13، 15، 16`. الحركات 01 و08 و14 (توهج وسكون) و11 و12 (الخطوة صارت وضعيتين) انشالت، والتوقيت في `scenes/scene1.json` مضبوط على 6 ث بالضبط.
 
-```
-Edit this image. Make this ONE clearly visible change: <الحركة>.
-Keep the same set, camera angle, framing, lighting, and the same seven eggs in the same places with the same colors and shapes.
-```
+| اللقطة | البيضة | الحركة | البرومبت (يتكتب كذا بالحرف، بدون كلمات تثبيت) | الحالة |
+|---|---|---|---|---|
+| A | السماوية | 02 | (تمّت) | ✅ `crops/scene1/02.jpg` |
+| A | السماوية | 10 | (تمّت: ترفع رجلها وعيونها ملفوفة لليمين) | ✅ `10.jpg` |
+| A | السماوية | 13 | `Put the raised foot down flat on the green grass, next to the other foot.` | ✅ `13.jpg` |
+| B | التيراكوتا | 03 | `The orange spotted egg turns its eyes to look right.` | ⏳ الجاية |
+| C | البيج + الليلكية | 04 | `The beige spotted egg and the tall lilac egg tilt toward each other, whispering.` | ⏳ |
+| C | | 05 | `They tilt closer until their tops almost touch, looking at each other.` | ⏳ |
+| C | | 07 | `Both eggs stand up straight and look to the right.` | ⏳ |
+| D | الكريمية + الزيتونية | 06 | `The white egg and the olive egg turn their eyes to look right.` | ⏳ |
+| E | البطلة | 09 | `The blue-green speckled egg looks right with worried eyes and leans back a little.` | ⏳ |
+| E | | 15 | `The blue-green egg closes its eyes.` | ⏳ |
+| E | | 16 | `The blue-green egg opens its eyes and looks right.` | ⏳ |
 
-| # | الحركة (تنحط مكان `<الحركة>`) |
-|---|---|
-| 01 | لا تولَّد (توهج، يضاف في التركيب) |
-| 02 | the sky blue egg on the right now looks to the right at the cliff edge: move its black pupils all the way to the right side of its white eyes |
-| 03 | the small terracotta egg now also looks to the right at the cliff edge: move its black pupils all the way to the right side of its white eyes |
-| 04 | the pale lilac egg and the sandy beige egg tilt their whole bodies about 10 degrees toward each other, like two friends whispering |
-| 05 | the pale lilac egg and the sandy beige egg tilt even more toward each other until their tops almost touch, and their pupils look at each other |
-| 06 | the creamy white egg and the olive brown egg now look to the right at the cliff edge: move their pupils all the way to the right side of their eyes |
-| 07 | the pale lilac egg and the sandy beige egg stand straight up again and look to the right at the cliff edge |
-| 08 | the six eggs on the right all lean their bodies forward toward the cliff edge, as if pulled by it, their pupils fixed on the edge |
-| 09 | the pale blue-green speckled egg on the far left looks to the right at the other eggs with worried eyes: its pupils move to the right and its body leans back a little |
-| 10 | the sky blue egg lifts its right leg off the grass, its foot clearly in the air, its body leaning toward the edge |
-| 11 | the sky blue egg puts its right foot down on the grass closer to the cliff edge, about a quarter of its own width further right |
-| 12 | the sky blue egg lifts its left leg off the grass, its foot clearly in the air |
-| 13 | the sky blue egg puts its left foot down next to the right one, so the whole egg now stands closer to the cliff edge |
-| 14 | لا تولَّد (سكون، الصورة 13 تطوّل) |
-| 15 | the pale blue-green speckled egg closes its eyes: its white eyes become thin curved dark clay lines |
-| 16 | the pale blue-green speckled egg opens its eyes again, looking to the right at the sky blue egg |
+**طريقة كل لقطة في Gemini:** محادثة جديدة، ترفق `crops/scene1/<X>_in.png` مع أول حركة بس، والحركات اللي بعدها في نفس المحادثة بدون إرفاق. إذا رجّع نفس الصورة: محادثة جديدة وترفق آخر نتيجة صحيحة، وجرّب صيغة تانية قصيرة تبدأ بـ `Show the next moment: ...`.
 
-**قواعد التوليد:**
-- إذا رجعت نفس الصورة: اكتب في نفس المحادثة `The change is not visible. Do it again, more clearly:` ثم سطر الحركة.
-- إذا تحركت بيضة ما المفروض تتحرك، أو تغيّر شكلها، أعد نفس الحركة.
-- كل 5 أو 6 صور، أو إذا خربت المحادثة: افتح محادثة جديدة، ارفع آخر صورة صحيحة، وكمّل منها.
-- سمِّ الصور برقم الحركة (`00.png`، `02.png` …)، والمحاولات المكررة `05b.png`. ارفعها كلها حتى الغلط منها.
+**لما توصل النتائج (شغل Claude):**
+1. حفظ كل نتيجة باسم رقم حركتها في `crops/scene1/` (مثل `03.jpg`). النسخ المرفوضة تنحفظ `NN_old.jpg` / `NN_alt.jpg` وما تُستخدم.
+2. `pip install opencv-python-headless` (مو موجود افتراضياً) ثم `python3 build/crops.py paste scene1 all`.
+3. فحص بالعين: قص مكبّر حول البيضة قبل وبعد. إذا فيه بقايا، توسيع `target` في `crops/scene1/plan.json`.
+4. `python3 build/assemble.py scenes/scene1.json` ثم `python3 build/scene_sound.py scenes/scene1.json` → `renders/scene1.mp4`.
+5. بعد ما يخلص المشهد 1: برومبتات المشهد 2 «الأولى» بنفس الطريقة (صورة أم ثم لقطات قريبة).
 
-## الخطوة الجاية
-أنا أولّد صور المشهد 1 وأرفعها، وأنت تركّبها فيديو. بعدها تعطيني برومبتات المشهد 2 «الأولى» بنفس الطريقة: البيضة السماوية تمشي للحافة، وتطل، وتصير عيونها قلوب، وتنط، والبطلة تنتفض وترجع لورا.
+ملاحظات: صور `frames/scene1/NN.png` المركّبة ما تنرفع (تنعاد بأمر paste). `renders/scene1_preview_A.mp4` معاينة فيها اللقطة A بس.
 
 ## أداة التركيب (جاهزة)
 - ارفع صور المشهد في `egg-short/frames/scene1/` بأسماء `00.png` (الأم) ثم `01.png` … `16.png`. المحاولات المكررة: `05b.png`.
