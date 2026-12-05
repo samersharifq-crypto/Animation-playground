@@ -117,13 +117,46 @@ python3 build/assemble.py scenes/scene3.json && python3 build/scene_sound.py sce
 ```
 بعدها تنضم المشاهد 1 و2 و3 بـ`ffmpeg -f concat -c copy` في `renders/so_far.mp4` (18 ث).
 
-## ➡️ الخطوة الجاية: المشهد 4 «الثالثة تضحك» (0:18–0:24، 6 ث، ~20 صورة)
-الحركة: الثالثة تضحك على البطلة باستهزاء، والباقيات يضحكون معها، والصدى يرجع من تحت، ثم تروح للحافة وتنط.
-- **الصورة الأم:** `frames/scene4/00.png` = آخر إطار من المشهد 3 (`frames/scene3/07.png`). انسخها، وبعدين اكتب `crops/scene4/plan.json` و`scenes/scene4.json` على نفس نمط المشهد 3.
-- **الثالثة:** البيضة البيج اللي فيها بقع شوكولاتة، الحين هي الأقرب للحافة. والليلكية واقفة جنب الحافة بعد. فلازم يتقرر مين الثالثة بالضبط، والأقرب هي البيج.
-- **اللقطات:** واحدة للبيج (تضحك، بعدين تمشي للحافة وتنط)، ووحدة للبطلة أو للباقيات (يضحكون). استخدم `egg_only` بلون البيضة (البيج hue تقريباً 14–20، و`sat` ~85، مو 95 مثل التيراكوتا)، وجرّب `ground_y` بعد.
-- **مهم:** البيض ما له فم. الضحك يبان بالجسم: يهتز ويميل لورا، والعيون تضيق. والصوت من `egg-voice-tests/` (egg_a/b/c وchorus) مع صدى من تحت. أداة الصوت تحتاج تتوسع عشان تدعم الضحك والصدى.
-- **البرومبتات:** سطر واحد قصير لكل حركة، وكل لقطة في محادثة Gemini **جديدة**. Gemini يغيّر الكادر غالباً بعد 4–5 حركات، فلا تطوّل المحادثة: افتح محادثة جديدة من آخر إطار ناجح (مثل ما سوينا `H04_in.png`).
+## ➡️ المشهد 4 «الثالثة تضحك» (0:18–0:24، 6 ث): جاهز، ننتظر صور Gemini
+- **الثالثة = البيج** (الأقرب للحافة)، والليلكية وراها.
+- **الصورة الأم:** `frames/scene4/00.png` = `frames/scene3/07.png` (تنبني من جديد بأوامر المشهد 3، لأن `frames/*/NN.png` ما تنرفع للمستودع).
+- **اللقطات** في `crops/scene4/plan.json` (رسمها في `sheet.jpg`):
+  - **I** (`I_in.png`): البيج والليلكية يضحكون. **بدون** `egg_only` عشان ضحكة الليلكية تنلصق بعد.
+  - **J** (`J_in.png`): الكريمية والزيتونية يضحكون.
+  - **K** (`K_in.png`): البطلة تنكمش.
+  - **I2:** البيج تمشي للحافة وتنط، بـ`egg_only [8, 20]` و`sat: 60` (لون البيج hue ~13، sat ~100). علامتها `fresh: true`: ما تنقص من الصورة الأم، تنقص من آخر إطار بعد ما تنلصق 01–06:
+    `python3 build/crops.py cut scene4 I2 06` → `crops/scene4/I2_in.png`، ويتفتح لها محادثة Gemini جديدة.
+- **جديد في الأدوات:**
+  - `crops.py cut <scene> <chain> <frame>` يقص لقطة وحدة من أي إطار (بدل ما نسوي `H04_in.png` باليد).
+  - `sat` في إعدادات اللقطة: أقل تشبّع للون جسم البيضة في `egg_only` (الافتراضي 70).
+  - `scene_sound.py`: `laugh` (ضحكة من `egg-voice-tests/` على حركة معيّنة، متقطعة «ها-ها» بـ`rate`) و`echo` (صدى من تحت: `delay` و`taps` و`decay` و`lp` و`pan` على يمين الكادر). تجربة الصوت على الصورة الأم ثابتة: `renders/scene4_sound_preview.mp4`.
+- **التوقيت** في `scenes/scene4.json`: 72 إطار بالضبط. الضحك في 1–4 و6، وقلب البطلة شغال من 0، والموسيقى ترتفع عند القلوب (10).
+
+**البرومبتات** (سطر واحد، كل لقطة في محادثة جديدة، احفظ كل نتيجة `crops/scene4/NN.png`):
+
+| # | لقطة | البرومبت |
+|---|---|---|
+| 01 | J | `The two eggs lean back and laugh, their eyes squeezed into happy curves.` |
+| 03 | J | `They rock forward, still laughing, their bodies shaking.` |
+| 02 | I | `The spotted beige egg leans back laughing at someone on the left, its eyes squeezed into curves; the lilac egg laughs too.` |
+| 04 | I | `Both eggs bend forward, shaking with laughter.` |
+| 06 | I | `The beige egg leans back again, laughing harder, one foot lifted off the grass.` |
+| 05 | K | `The blue-green egg shrinks down a little and looks at the ground, ashamed.` |
+| 07 | I2 | `The beige egg turns toward the cliff edge on the right and lifts one foot to walk.` |
+| 08 | I2 | `It walks to the right, closer to the cliff edge.` |
+| 09 | I2 | `It stands at the very edge of the cliff, both feet at the rim.` |
+| 10 | I2 | `It leans over the edge and its pupils turn into small red clay hearts.` |
+| 11 | I2 | `It leaps off the edge, in the air above the dark drop.` |
+| 12 | I2 | `The beige egg is gone. The cliff edge is empty.` |
+
+- لو Gemini غيّر الكادر في I2 بعد 4–5 حركات: محادثة جديدة من `cut scene4 I2 NN`. ولو ما زبطت 11 أو 12، نستخدم حلول المشهد 3 (`scene3_extra.py`: قص البيضة، والحافة الفاضية من الإطارات).
+- **بعد ما توصل الصور:**
+```
+python3 build/crops.py paste scene4 all
+python3 build/crops.py cut scene4 I2 06     # بعد 01-06 بس
+python3 build/assemble.py scenes/scene4.json && python3 build/scene_sound.py scenes/scene4.json
+```
+بعدها تنضم المشاهد 1–4 في `renders/so_far.mp4` (24 ث).
 
 ## دروس المشهد 3 (أدوات جديدة)
 - **لما Gemini يغيّر الكادر**، ثلاث حلول:

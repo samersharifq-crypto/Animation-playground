@@ -12,6 +12,7 @@ The plan lives in crops/<scene>/plan.json:
   # order; save each result as crops/scene1/02.png, 10.png ...
   python3 build/crops.py paste scene1 02     # -> frames/scene1/02.png (on top of the previous move)
   python3 build/crops.py paste scene1 all    # every move that has a result, in order
+  python3 build/crops.py cut scene4 I2 06    # one chain, cut from frames/scene4/06 (a fresh chat)
   python3 build/crops.py sheet scene1        # contact sheet with the chains drawn on
 """
 import json, os, re, sys
@@ -61,12 +62,17 @@ def boxes(scene, im):
     return out
 
 
-def cut(scene):
+def cut(scene, only=None, frame=None):
+    """close-ups of every chain from the master; or of one chain from a later frame
+    (a fresh Gemini chat that starts from the last good frame, e.g. cut scene4 I2 06)."""
     im = cv2.imread(master(scene))
+    src = cv2.imread(find(fdir(scene), frame)) if frame else im
     os.makedirs(cdir(scene), exist_ok=True)
     for name, b in boxes(scene, im).items():
+        if only and name != only: continue
+        if not only and plan(scene)['chains'][name].get('fresh'): continue
         x0, y0, x1, y1 = b['crop']
-        c = im[y0:y1, x0:x1]
+        c = src[y0:y1, x0:x1]
         s = max(1.0, 1200 / c.shape[0])
         c = cv2.resize(c, None, fx=s, fy=s, interpolation=cv2.INTER_LANCZOS4)
         p = os.path.join(cdir(scene), f'{name}_in.png')
@@ -141,9 +147,10 @@ def paste(scene, move):
         # take only the egg (body colour, legs, eyes, hearts) from Gemini, old or new place,
         # so the set round it (rim, cliff) never changes from frame to frame
         lo, hi = pl['chains'][name]['egg_only']
+        smin = pl['chains'][name].get('sat', 70)   # body saturation floor (beige ~85, terracotta 70)
         def eggpix(im):
             hsv = cv2.cvtColor(im, cv2.COLOR_BGR2HSV).astype(int); hh, ss, vv = hsv[..., 0], hsv[..., 1], hsv[..., 2]
-            body = (hh >= lo) & (hh <= hi) & (ss > 70) & (vv > 60)
+            body = (hh >= lo) & (hh <= hi) & (ss > smin) & (vv > 60)
             legs = (hh >= 6) & (hh <= 26) & (ss > 30) & (ss < 160) & (vv > 70)
             eyes = (vv > 190) & (ss < 60)
             hearts = ((hh < 6) | (hh > 170)) & (ss > 130) & (vv > 90)
@@ -333,7 +340,7 @@ if __name__ == '__main__':
     a = sys.argv[1:]
     if len(a) < 2: sys.exit(__doc__)
     cmd, scene = a[0], a[1]
-    if cmd == 'cut': cut(scene)
+    if cmd == 'cut': cut(scene, *a[2:4])
     elif cmd == 'sheet': sheet(scene)
     elif cmd == 'paste':
         if a[2] == 'all':

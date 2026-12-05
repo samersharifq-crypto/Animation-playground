@@ -81,6 +81,29 @@ def main(cfg_path):
             env = np.sin(np.pi * np.linspace(0, 1, len(clip))) ** 0.6
             place(clip * env / (np.abs(clip).max() + 1e-6), at[m] + 0.04, 0.16, pan=0.25)
 
+    # laughing: gibberish laugh bursts on the laugh moves; each one comes back from below the
+    # edge as an echo (later, darker, quieter, from the right where the drop is)
+    ec = snd.get('echo', {})
+    for j, lg in enumerate(snd.get('laugh', [])):
+        m = lg['move']
+        if m not in at: continue
+        src = load_voice(lg.get('voice', 'egg_a'))
+        k0 = int(lg.get('from', 0.1) * SR); span = lg.get('len', end[m] - at[m] + 0.2)
+        clip = src[k0:k0 + int(span * SR)].copy()
+        if lg.get('ha', True):   # chop it into ha-ha-ha pulses
+            tt = np.arange(len(clip)) / SR
+            clip *= 0.35 + 0.65 * np.clip(np.sin(2 * np.pi * lg.get('rate', 6.5) * tt), 0, 1) ** 0.7
+        fl = min(len(clip) // 4, int(0.06 * SR)); clip[:fl] *= np.linspace(0, 1, fl); clip[-fl:] *= np.linspace(1, 0, fl)
+        clip /= np.abs(clip).max() + 1e-6
+        g, pan = lg.get('gain', 0.3), lg.get('pan', 0.0)
+        place(clip, at[m] + lg.get('at', 0.03), g, pan)
+        if ec.get('on', True):
+            e = clip
+            for i in range(ec.get('taps', 4)):
+                e = lp(e, ec.get('lp', 900) / (1 + 0.4 * i), 1)
+                place(e, at[m] + lg.get('at', 0.03) + ec.get('delay', 0.34) * (i + 1),
+                      g * ec.get('decay', 0.42) ** (i + 1), ec.get('pan', 0.7))
+
     # clay: soft pat on each foot put down, small squelch on each lift
     def pat(pitch):
         Ln = int(0.09 * SR); tt = np.arange(Ln) / SR

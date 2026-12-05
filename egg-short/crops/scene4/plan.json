@@ -1,0 +1,61 @@
+{
+ "_comment": "Scene 4 close-ups. The master 00 is the last frame of scene 3 (frames/scene3/07.png). I: the beige chocolate-blotched egg (the third to go) with the lilac one behind it; they laugh (I chat), then the beige one walks to the rim and leaps (I2, a fresh chat from the last good I frame). J: the cream and olive eggs laugh along. K: the hero shrinks.",
+ "chains": {
+  "I": {
+   "egg": "beige with chocolate blotches (third to go) + lilac: the laugh",
+   "target": [
+    0.44,
+    0.4,
+    0.74,
+    0.64
+   ]
+  },
+  "J": {
+   "egg": "cream + olive",
+   "target": [
+    0.19,
+    0.42,
+    0.47,
+    0.62
+   ]
+  },
+  "K": {
+   "egg": "hero",
+   "target": [
+    0.02,
+    0.48,
+    0.2,
+    0.63
+   ]
+  },
+  "I2": {
+   "egg": "beige alone: walks to the rim, hearts, leaps. A fresh Gemini chat from I2_in.png (cut from frame 06 once 01-06 are in)",
+   "target": [
+    0.44,
+    0.4,
+    0.74,
+    0.64
+   ],
+   "egg_only": [
+    8,
+    20
+   ],
+   "sat": 60,
+   "fresh": true
+  }
+ },
+ "moves": {
+  "1": "J",
+  "2": "I",
+  "3": "J",
+  "4": "I",
+  "5": "K",
+  "6": "I",
+  "7": "I2",
+  "8": "I2",
+  "9": "I2",
+  "10": "I2",
+  "11": "I2",
+  "12": "I2"
+ }
+}
