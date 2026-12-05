@@ -66,35 +66,39 @@ From left to right: the pale blue-green speckled egg (attached) standing a littl
 All eggs about the same size, real soft contact shadows on the clay grass, a faint warm pink and golden glow rising from below the cliff edge. Visible fingerprints and tool marks, macro lens, shallow depth of field, locked-off camera, no text.
 ```
 
-**مقدمة كل تعديل:** في نفس المحادثة، وكل مرة على آخر صورة طلعت:
+**الحركات (النسخة 2):** النسخة الأولى كانت ترجّع نفس الصورة، لأن «everything else exactly unchanged» كانت أقوى من الحركة، والحركات كانت أصغر من أن تنشاف. القاعدة الحين: الحركة أول، وتكون واضحة وكبيرة، وتوصف الحالة النهائية. والتثبيت يجي بعدها. التوهج ما نولّده في Gemini، يضاف في التركيب، فالحركتان 1 و14 انشالت.
+
+قالب كل حركة (في نفس المحادثة، على آخر صورة صحيحة):
 
 ```
-Same photo, same camera, same framing, same lighting, everything else exactly unchanged. Only change, as if an animator moved the clay puppets by hand a few millimeters:
+Edit this image. Make this ONE clearly visible change: <الحركة>.
+Keep the same set, camera angle, framing, lighting, and the same seven eggs in the same places with the same colors and shapes.
 ```
 
-**الحركات بالترتيب** (كل سطر صورة وحدة):
-
-1. the pink glow below the cliff edge becomes slightly brighter
-2. the sky blue egg turns its pupils toward the cliff edge
-3. the terracotta egg turns its pupils toward the cliff edge too
-4. the lilac egg and the sandy beige egg lean slightly toward each other, as if whispering
-5. the lilac egg and the sandy beige egg lean a bit more toward each other, their pupils looking at each other
-6. the creamy white egg and the olive egg turn their pupils toward the cliff edge
-7. the lilac and sandy beige eggs straighten up and look toward the cliff edge
-8. the pink glow pulses brighter, all eggs except the blue-green one stare at the cliff edge
-9. the blue-green speckled egg on the far left looks toward the other eggs, worried
-10. the sky blue egg lifts its right foot slightly, leaning toward the edge
-11. the sky blue egg puts its right foot down 1 cm closer to the edge
-12. the sky blue egg lifts its left foot slightly
-13. the sky blue egg puts its left foot down 1 cm closer to the edge
-14. the pink glow gets slightly dimmer, then everything stays still
-15. the blue-green egg blinks: its eyes become thin closed clay lines
-16. the blue-green egg opens its eyes again, looking at the sky blue egg
+| # | الحركة (تنحط مكان `<الحركة>`) |
+|---|---|
+| 01 | لا تولَّد (توهج، يضاف في التركيب) |
+| 02 | the sky blue egg on the right now looks to the right at the cliff edge: move its black pupils all the way to the right side of its white eyes |
+| 03 | the small terracotta egg now also looks to the right at the cliff edge: move its black pupils all the way to the right side of its white eyes |
+| 04 | the pale lilac egg and the sandy beige egg tilt their whole bodies about 10 degrees toward each other, like two friends whispering |
+| 05 | the pale lilac egg and the sandy beige egg tilt even more toward each other until their tops almost touch, and their pupils look at each other |
+| 06 | the creamy white egg and the olive brown egg now look to the right at the cliff edge: move their pupils all the way to the right side of their eyes |
+| 07 | the pale lilac egg and the sandy beige egg stand straight up again and look to the right at the cliff edge |
+| 08 | the six eggs on the right all lean their bodies forward toward the cliff edge, as if pulled by it, their pupils fixed on the edge |
+| 09 | the pale blue-green speckled egg on the far left looks to the right at the other eggs with worried eyes: its pupils move to the right and its body leans back a little |
+| 10 | the sky blue egg lifts its right leg off the grass, its foot clearly in the air, its body leaning toward the edge |
+| 11 | the sky blue egg puts its right foot down on the grass closer to the cliff edge, about a quarter of its own width further right |
+| 12 | the sky blue egg lifts its left leg off the grass, its foot clearly in the air |
+| 13 | the sky blue egg puts its left foot down next to the right one, so the whole egg now stands closer to the cliff edge |
+| 14 | لا تولَّد (سكون، الصورة 13 تطوّل) |
+| 15 | the pale blue-green speckled egg closes its eyes: its white eyes become thin curved dark clay lines |
+| 16 | the pale blue-green speckled egg opens its eyes again, looking to the right at the sky blue egg |
 
 **قواعد التوليد:**
+- إذا رجعت نفس الصورة: اكتب في نفس المحادثة `The change is not visible. Do it again, more clearly:` ثم سطر الحركة.
 - إذا تحركت بيضة ما المفروض تتحرك، أو تغيّر شكلها، أعد نفس الحركة.
-- إذا خربت المحادثة، افتح محادثة جديدة وارفع آخر صورة صح، وكمّل منها.
-- رقّم الصور، وارفعها كلها حتى الغلط منها.
+- كل 5 أو 6 صور، أو إذا خربت المحادثة: افتح محادثة جديدة، ارفع آخر صورة صحيحة، وكمّل منها.
+- سمِّ الصور برقم الحركة (`00.png`، `02.png` …)، والمحاولات المكررة `05b.png`. ارفعها كلها حتى الغلط منها.
 
 ## الخطوة الجاية
 أنا أولّد صور المشهد 1 وأرفعها، وأنت تركّبها فيديو. بعدها تعطيني برومبتات المشهد 2 «الأولى» بنفس الطريقة: البيضة السماوية تمشي للحافة، وتطل، وتصير عيونها قلوب، وتنط، والبطلة تنتفض وترجع لورا.
