@@ -88,7 +88,19 @@ All eggs about the same size, real soft contact shadows on the clay grass, a fai
   - `paste_target` يوسّع منطقة اللصق عشان ما يبان خط، و`exclude` يحمي البيضة الكريمية.
 - الصور اللي رجعت بدون تغيير ما استخدمناها.
 
-**الجاية:** المشهد 3 «الثانية تلتفت على البطلة مستغربة ثم تروح». الصورة الأم = `frames/scene2/11.png`.
+**الجاية: المشهد 3 «الثانية» (برومبتاته عند صاحب القناة الحين)**
+- الصورة الأم `frames/scene3/00.png` هي آخر إطار من المشهد 2.
+- اللقطة `crops/scene3/H_in.png` (التيراكوتا عند الحافة). التوقيت في `scenes/scene3.json` (5 ث).
+
+| # | البرومبت |
+|---|---|
+| 01 | `The orange spotted egg turns around and looks to the left with puzzled eyes.` |
+| 02 | `It tilts its body to one side, still looking left, confused.` |
+| 03 | `It turns back toward the cliff edge and lifts one foot to walk.` |
+| 04 | `It steps onto the very edge of the cliff, both feet at the rim.` |
+| 05 | `It leans over the edge and its pupils turn into small red clay hearts.` |
+| 06 | `It leaps off the edge, in the air above the dark drop.` |
+| 07 | `The orange egg is gone. The cliff edge is empty.` |
 
 ## أداة التركيب (جاهزة)
 - ارفع صور المشهد في `egg-short/frames/scene1/` بأسماء `00.png` (الأم) ثم `01.png` … `16.png`. المحاولات المكررة: `05b.png`.

@@ -1,0 +1,55 @@
+{
+ "name": "scene3",
+ "_comment": "Scene 3, the second one goes (0:13-0:18, 5 s = 60 frames). 00 = last frame of scene 2. H: the terracotta egg turns to the hero, puzzled (1, 2), turns back and lifts a foot (3), at the rim (4), heart pupils (5), leaps (6), gone (7). The hero holds still.",
+ "hold": 2,
+ "holds": {
+  "0": 6,
+  "1": 8,
+  "2": 10,
+  "3": 4,
+  "4": 6,
+  "5": 10,
+  "6": 4,
+  "7": 12
+ },
+ "skip": [],
+ "pick": {},
+ "ref": 0,
+ "colour_region": [
+  0.0,
+  0.0,
+  1.0,
+  0.45
+ ],
+ "glow": {
+  "x": 0.93,
+  "y": 0.615,
+  "r": 0.72,
+  "pulse": 0.22,
+  "keys": {
+   "0": 0.45,
+   "4": 0.7,
+   "5": 1.0,
+   "6": 0.9,
+   "7": 0.5
+  }
+ },
+ "sound": {
+  "music": {
+   "0": 0.12,
+   "4": 0.2,
+   "5": 0.3,
+   "6": 0.28,
+   "7": 0.14
+  },
+  "whisper": [],
+  "steps": [
+   4
+  ],
+  "lift": [
+   3
+  ],
+  "worry_heartbeat_from": 0,
+  "blink": []
+ }
+}

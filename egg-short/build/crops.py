@@ -190,24 +190,42 @@ def transplant(scene, move, spec, pl):
         cm[other] = 0
         # fill each row between the drop just left and just right of the hole (the drop
         # changes going down, hardly across); a side that is another egg is not used
+        # the drop is a smooth wash: darker going down, pinker to the right. Model it from a
+        # clean column left of the hole and one at the right edge, rows with no clean pixel
+        # filled from the rows round them, and lay the model over the hole and well past it
         f = out.astype(np.float32)
         bad = other | (cm > 0)
-        kn = (~bad).astype(np.float32)
-        sm = cv2.blur(f * kn[..., None], (9, 31)) / np.maximum(cv2.blur(kn, (9, 31)), 1e-3)[..., None]   # smoothed over the drop only
-        for y in np.nonzero(cm.any(1))[0]:
-            xs = np.nonzero(cm[y])[0]; a0, a1 = xs.min(), xs.max()
-            l = a0 - 2
-            while l > 0 and bad[y, l]: l -= 1
-            r = a1 + 2
-            while r < W - 1 and bad[y, r]: r += 1
-            R = sm[y, min(r, W - 1)]
-            L = sm[y, l] if (l > 0 and a0 - l < 40) else R
-            if r >= W - 1: R = L
-            t = np.linspace(0, 1, a1 - a0 + 1)[:, None]
-            f[y, a0:a1 + 1] = np.where(cm[y, a0:a1 + 1, None] > 0, L * (1 - t) + R * t, f[y, a0:a1 + 1])
-        f = np.where(cm[..., None] > 0, cv2.GaussianBlur(f, (0, 0), 4) + np.random.default_rng(1).normal(0, 2.0, f.shape), f)
-        mm = cv2.GaussianBlur(cm.astype(np.float32) / 255, (0, 0), 3)[..., None]
-        out = np.clip(f * mm + out * (1 - mm), 0, 255).astype(np.uint8)
+        ys = np.nonzero(cm.any(1))[0]; ya, yb = max(ys.min() - 60, 0), min(ys.max() + 60, H - 1)
+        xs = np.nonzero(cm.any(0))[0]; xa, xb = xs.min(), min(xs.max(), W - 1)
+        hh, ss, vv = hsv[..., 0], hsv[..., 1], hsv[..., 2]
+        voidlike = (vv < 150) & ~((hh >= 4) & (hh <= 28) & (ss > 60))   # dark wash, not lit clay
+        def column(x0_, x1_):
+            prof = np.full((H, 3), np.nan, np.float32)
+            for y in range(ya, yb + 1):
+                ok = ~bad[y, x0_:x1_] & voidlike[y, x0_:x1_]
+                if ok.sum() >= 3: prof[y] = np.median(f[y, x0_:x1_][ok], axis=0)
+            rows = np.arange(H); good = ~np.isnan(prof[:, 0])
+            for ch in range(3): prof[:, ch] = np.interp(rows, rows[good], prof[good, ch])
+            return cv2.GaussianBlur(prof[:, None, :], (1, 0), sigmaX=0.1, sigmaY=12)[:, 0, :]
+        R = column(max(W - 9, xb + 1), W) if xb < W - 4 else column(W - 9, W)
+        # the left side is darker by a steady factor: measure it where the left is clean
+        lk = []
+        for y in range(ya, yb + 1):
+            ok = ~bad[y, max(xa - 14, 0):xa] & voidlike[y, max(xa - 14, 0):xa]
+            if ok.sum() >= 5: lk.append(np.median(f[y, max(xa - 14, 0):xa][ok], axis=0) / np.maximum(R[y], 1))
+        k = np.clip(np.median(lk, axis=0), 0.3, 1.2) if lk else np.ones(3, np.float32)
+        t = np.clip((np.arange(W) - xa) / max(W - 1 - xa, 1), 0, 1)[None, :, None]
+        model = R[:, None, :] * (k[None, None, :] * (1 - t) + t)
+        model = model + np.random.default_rng(1).normal(0, 2.0, f.shape)
+        other = cv2.dilate(cv2.morphologyEx(other.astype(np.uint8), cv2.MORPH_CLOSE, np.ones((15, 15), np.uint8)), np.ones((5, 5), np.uint8)) > 0
+        wide = cv2.dilate(cm, np.ones((51, 51), np.uint8)).astype(np.float32) / 255
+        wide[:max(ys.min() - 4, 0)] = 0   # not up into the haze: its edge is the set's own
+        wide[other] = 0
+        wide = np.maximum(cv2.GaussianBlur(wide, (0, 0), 10), cm / 255.0)
+        wide[other] = 0
+        wide = cv2.GaussianBlur(wide, (0, 0), 1.5)
+        mm = wide[..., None]
+        out = np.clip(model * mm + f * (1 - mm), 0, 255).astype(np.uint8)
     if not spec.get('eggs'):
         dst = os.path.join(fdir(scene), f'{move:02d}.png'); cv2.imwrite(dst, out)
         return print(f'move {move:02d} (cleared) -> {dst}')
