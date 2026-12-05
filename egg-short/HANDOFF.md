@@ -116,3 +116,7 @@ Keep the same set, camera angle, framing, lighting, and the same seven eggs in t
 - الحركات 01 و08 و14 ما تتولد: نبض التوهج والسكون يتسوى في التركيب.
 - نتيجة كل حركة تنحفظ `crops/scene1/NN.png`، وبعدها `python3 build/crops.py paste scene1 all` يركّبها فوق بعض بالترتيب في `frames/scene1/`. اللصق يصير بس داخل حدود البيضة المستهدفة وبس في المنطقة اللي تغيّرت، وباقي الكادر يبقى بكسلات الصورة الأم.
 - بعدها `assemble.py` ثم `scene_sound.py` كالعادة.
+
+## قاعدة برومبتات Gemini (من التجربة)
+- لا نكتب «exactly» ولا «identical» ولا «unchanged» ولا «Keep everything else»: كل ما زادت كلمات التثبيت رجّع Gemini نفس الصورة.
+- نكتب سطر واحد قصير يوصف اللحظة الجاية، كأنها الصورة اللي بعدها في الفيلم. التثبيت مو شغلة Gemini: أداة اللصق تثبّت باقي الكادر.
