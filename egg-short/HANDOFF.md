@@ -1,7 +1,7 @@
 أنا صاحب قناة «بصيرة» (شعارها: «بصيرة.. نرى ما وراء الحكاية»). نشتغل على شورت اسمه «القشرة»، ونبي نكمل من حيث وقفنا.
 
 ## ⬅️ ابدأ من هنا (آخر تحديث: المشهد 5 جاهز للصور، الجولة 1: الليلكية)
-- **خلص:** المشاهد 1 إلى 4، كل واحد في `renders/sceneN.mp4`. و`renders/so_far.mp4` فيه المشاهد 1–4 مع أول جزء من المشهد 5 (الليلكية، 25.5 ث). صاحب القناة شافها.
+- **خلص:** المشاهد 1 إلى 4، كل واحد في `renders/sceneN.mp4`. و`renders/so_far.mp4` فيه المشاهد 1–4 مع المشهد 5 لحد الزيتونية (26.6 ث). صاحب القناة شافها.
 - **الفرع:** `claude/zealous-brown-y203gd` (مبني على `claude/egg-short-handoff-17ksxd`). اشتغل عليه، أو على فرع جديد مبني عليه.
 - **الإطارات النهائية مرفوعة** في `frames/scene1` إلى `frames/scene5` بـ`git add -f`، لأن `.gitignore` يتجاهل `frames/*/NN.png`. وأي إطارات جديدة بعد لازم ترفعها بـ`-f`.
 - **إعادة البناء** (لو تغيّر شي): `pip install opencv-python-headless`، بعدين أوامر كل مشهد تحت. والمشهد 4: `rm -rf build/out/scene4_eggmasks && python3 build/crops.py paste scene4 all && python3 build/scene4_extra.py`.
@@ -30,19 +30,14 @@
 - **ملاحظة:** فيه خطوط اهتزاز كرتونية صغيرة عند رجول الكريمية والزيتونية، جاية من المشهد 4 وموجودة في الصورة الأم. `unshake` صلّح الإطار 03 بس.
 - `O_in.png` انقصت من الإطار 04.
 
-**الجولة 2: الزيتونية** (على `O_in.png`). غالباً Gemini بيغيّر الكادر في الخطوة 05 بعد، فلو `[not aligned]` نحوّلها لـ`lay` مثل الليلكية.
-
-تجربة ثانية للصورة الفاضية حق الليلكية (محادثة جديدة على `L_in.png`) → `L_gone.jpg`: `The lilac egg is gone. Behind the empty spot is the brown rock of the cliff wall, and the grass in front of it is flat.`
-
-
-| يحفظ باسم | البرومبت |
-|---|---|
-| `05.png` | `The olive egg with dark scribbles walks to the right, toward the cliff edge. It has no mouth.` |
-| `O_src06.jpg` | `It stands at the very edge of the cliff and leans over; its pupils turn into small red clay hearts. It has no mouth.` |
-| `O_src07.jpg` | `It leaps off the edge, in the air above the dark drop. It has no mouth.` |
-| `O_gone.jpg` (محادثة جديدة على `O_in.png`) | `The olive egg is gone. Only the creamy white egg stands there on the grass.` |
-
-بعدها `leave.py scene5`، وصحّح `seed` الزيتونية على 05، ثم `crops.py cut scene5 C 08`.
+**الجولة 2 (الزيتونية): وصلت، والحركات 05–08 مبنية.** `renders/scene5.mp4` جزئي (2.6 ث).
+- **ما جات صورة خطوة.** وصلت أربع صور، وطابقناها بالمحتوى: `O_src05.jpg` على الحافة بالقلوب، و`O_src06.jpg` تنط لفوق، و`O_src07.jpg` تغطس، و`O_gone.jpg`. فصار ترتيب الزيتونية: 05 قلوب على الحافة، 06 نطّة، 07 غطسة، 08 فاضية. وتطول 04 لـ4 إطارات بدل الخطوة.
+  - كل الحركات قص ولصق (`last: 4`). `at` مربع حول البيضة في 04، لأن لون الأرض قريب من لونها، وبدونه طلع القناع ضخم.
+- **`O_gone.jpg` ما نفعت:** Gemini حط الكريمية مكان الزيتونية، فطلعت بيضتين كريمية. الحين مكان الزيتونية يتعبّى من الأرض اللي على يمينه بـ230 بكسل، مدموجة بـPoisson (`fill_dx` في `leave`). شكلها مقبول، بس لو جات صورة فاضية أحسن، تشيل `fill_dx`.
+- **`cut_egg`:** العيون تنحسب بس في أعلى 75% من الجسم، عشان ما ينقص معها شي من الأرض.
+- `C_in.png` انقصت من الإطار 08.
+- برومبتات الجولة 2 كانت نفس جدول الجولة 3 تحت، بس باسم الزيتونية.
+- **إعادة الصورة الفاضية حق الليلكية** (للحين ما وصلت؛ محادثة جديدة على `L_in.png`) → `L_gone.jpg`: `The lilac egg is gone. Behind the empty spot is the brown rock of the cliff wall, and the grass in front of it is flat.`
 
 **الجولة 3: الكريمية** (على `C_in.png`):
 
@@ -51,7 +46,7 @@
 | `09.png` | `The creamy white egg walks to the right, toward the cliff edge. It has no mouth.` |
 | `C_src10.jpg` | `It stands at the very edge of the cliff and leans over; its pupils turn into small red clay hearts. It has no mouth.` |
 | `C_src11.jpg` | `It leaps off the edge, in the air above the dark drop. It has no mouth.` |
-| `C_gone.jpg` (محادثة جديدة على `C_in.png`) | `The creamy white egg is gone. Only the blue-green egg stands there on the grass.` |
+| `C_gone.jpg` (محادثة جديدة على `C_in.png`) | `The creamy white egg is gone; the grass where it stood is empty. The blue-green egg stays at the left edge.` |
 
 **بعد الجولة 3:**
 ```

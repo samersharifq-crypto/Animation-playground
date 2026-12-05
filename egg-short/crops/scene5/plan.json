@@ -61,7 +61,6 @@
   }
  },
  "moves": {
-  "5": "O",
   "9": "C"
  },
  "leave": [
@@ -115,51 +114,73 @@
     }
    },
    "empty": 4,
-   "_last": "Gemini redrew the rim in 01 too (no lock), so the lilac never gets pasted: 01-03 are all cut out and laid, and the plate fills where it stood in the master"
+   "_last": "Gemini redrew the rim in 01 too (no lock), so the lilac never gets pasted: 01-03 are all cut out and laid, and the plate fills where it stood in the master",
+   "at": [
+    760,
+    1110,
+    940,
+    1470
+   ]
   },
   {
    "chain": "O",
    "egg": "olive",
-   "last": 5,
+   "last": 4,
    "seed": [
-    650,
-    1320
+    600,
+    1330
    ],
    "gone_in": "O_in.png",
    "gone": "O_gone.jpg",
    "hue": [
-    9,
-    24
+    8,
+    26
    ],
-   "sat": 65,
+   "sat": 45,
    "vmin": 40,
    "bgd": [
     [
      120,
      179,
      15,
-     90
+     60
     ]
    ],
    "lay": {
-    "6": {
-     "src": "O_src06.jpg",
+    "5": {
+     "src": "O_src05.jpg",
      "box": null,
      "cx": 1120,
      "by": 1650,
      "h": 400
     },
+    "6": {
+     "src": "O_src06.jpg",
+     "box": null,
+     "cx": 1290,
+     "by": 1500,
+     "h": 370,
+     "shadow": false
+    },
     "7": {
      "src": "O_src07.jpg",
      "box": null,
-     "cx": 1300,
-     "by": 1470,
-     "h": 380,
+     "cx": 1340,
+     "by": 1600,
+     "h": 250,
      "shadow": false
     }
    },
    "empty": 8,
-   "_seed": "a guess at where the egg stands after its step; set it once that frame is in"
+   "_last": "no step picture came for the olive: it goes from where it stands in 04 to the rim (5, hearts), hops off (6), dives (7), gone (8). All cut out of Gemini and laid; the plate fills where it stood in 04",
+   "at": [
+    488,
+    1110,
+    705,
+    1545
+   ],
+   "fill_dx": 230,
+   "_fill_dx": "O_gone.jpg put the cream egg where the olive stood, so the hole is filled from the set 230 px to the right until a better gone picture comes"
   },
   {
    "chain": "C",

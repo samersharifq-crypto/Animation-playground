@@ -24,7 +24,10 @@ crops/<scene>/plan.json, "leave": a list, one per egg, in the order they go:
                                                  are surely not the egg (grass is built in)
    "lay": {"2": {"src": "L_src02.jpg", "box": [x0, y0, x1, y1] or null, "cx": 1120,
                  "by": 1650, "h": 330, "angle": 0, "shadow": true}, "3": {...}},
-   "empty": 4}                   the move that shows the plate (the egg is gone)
+   "empty": 4,                   the move that shows the plate (the egg is gone)
+   "fill_dx": 230}               instead of Gemini's empty picture: the set this far to the right
+                                 (when Gemini moved another egg into the hole, as in scene 5's O_gone.jpg)
+   "at": [x0, y0, x1, y1]        a box round the egg in frame `last` when it is found by colour
 """
 import json, os, sys
 import numpy as np
@@ -56,7 +59,8 @@ def hull_at(scene, chain, move, seed, spec=None):
         hsv = cv2.cvtColor(f, cv2.COLOR_BGR2HSV).astype(int)
         lo, hi = spec['hue']
         body = (hsv[..., 0] >= lo) & (hsv[..., 0] <= hi) & (hsv[..., 1] > spec.get('sat', 50)) & (hsv[..., 2] > spec.get('vmin', 60))
-        m[y0:y1, x0:x1] = body[y0:y1, x0:x1]
+        bx = spec.get('at', [x0, y0, x1, y1])   # a box round the egg in that frame (its ground is the same colour)
+        m[bx[1]:bx[3], bx[0]:bx[2]] = body[bx[1]:bx[3], bx[0]:bx[2]]
         m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((15, 15), np.uint8))
     n, lab, st, _ = cv2.connectedComponentsWithStats(m)
     i = lab[seed[1], seed[0]]
@@ -123,8 +127,9 @@ def cut_egg(path, box, spec):
     eh = cv2.morphologyEx(((eyes | hearts) & near).astype(np.uint8), cv2.MORPH_OPEN, np.ones((5, 5), np.uint8))
     n2, lab2, st2, _ = cv2.connectedComponentsWithStats(eh)
     face = body.copy()
+    by_ = np.nonzero(body.any(1))[0]; eye_lo = by_[0] + 0.75 * (by_[-1] - by_[0])   # eyes sit high on the shell
     for j in range(1, n2):   # the blobs that touch the body
-        if st2[j, cv2.CC_STAT_AREA] > 150 and (cv2.dilate((lab2 == j).astype(np.uint8), np.ones((9, 9), np.uint8)) & body).any():
+        if st2[j, cv2.CC_STAT_AREA] > 150 and st2[j, 1] + st2[j, 3] / 2 < eye_lo and (cv2.dilate((lab2 == j).astype(np.uint8), np.ones((9, 9), np.uint8)) & body).any():
             gc[cv2.morphologyEx((lab2 == j).astype(np.uint8), cv2.MORPH_CLOSE, np.ones((15, 15), np.uint8)) > 0] = cv2.GC_FGD
             face |= (lab2 == j).astype(np.uint8)
     gc[:6] = gc[-6:] = cv2.GC_BGD; gc[:, :6] = gc[:, -6:] = cv2.GC_BGD
@@ -182,7 +187,7 @@ def build(scene):
     for k in pl['moves']:
         if crops.find(C, f'{int(k):02d}'): todo[int(k)] = ('paste', None)
     for sp in pl.get('leave', []):
-        if not os.path.exists(os.path.join(C, sp['gone'])): continue   # no plate yet: stop at this egg
+        if not sp.get('fill_dx') and not os.path.exists(os.path.join(C, sp['gone'])): continue   # no plate yet: stop at this egg
         for k, l in sp.get('lay', {}).items():
             if os.path.exists(os.path.join(C, l['src'])): todo[int(k)] = ('lay', (sp, l))
         todo[sp['empty']] = ('empty', (sp, None))
@@ -197,7 +202,13 @@ def build(scene):
         if key not in plates:
             base = cv2.imread(os.path.join(F, f'{sp["last"]:02d}.png'))
             hole = hull_at(scene, sp['chain'], sp['last'], sp['seed'], sp)
-            plates[key] = (empty_plate(scene, sp['chain'], base, hole, sp['gone_in'], sp['gone']), base, hole)
+            if sp.get('fill_dx'):   # no usable Gemini picture: the set fill_dx px to the right, blended in (Poisson)
+                ys, xs = np.nonzero(hole)
+                pl_ = cv2.seamlessClone(np.roll(base, -sp['fill_dx'], axis=1), base, hole * 255,
+                                        (int((xs.min() + xs.max()) // 2), int((ys.min() + ys.max()) // 2)), cv2.NORMAL_CLONE)
+            else:
+                pl_ = empty_plate(scene, sp['chain'], base, hole, sp['gone_in'], sp['gone'])
+            plates[key] = (pl_, base, hole)
         plate, base, hole = plates[key]
         if kind == 'empty':
             cv2.imwrite(os.path.join(F, f'{mv:02d}.png'), plate); print(f'move {mv:02d} ({key} gone): the empty plate')

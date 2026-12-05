@@ -1,33 +1,116 @@
 {
  "name": "scene5",
- "_comment": "Scene 5, three go one after another, fast (0:24-0:28, 4 s = 48 frames). 00 = last frame of scene 4. Lilac: step to the rim (1), hearts (2), leap (3), gone (4). Olive: 5-8. Cream: 9-12, then the hero is alone (12 holds into scene 6). Each egg goes a little faster than the one before; the hero's heart races.",
+ "_comment": "Scene 5, three go one after another, fast (0:24-0:28, 4 s = 48 frames). 00 = last frame of scene 4. Lilac: step to the rim (1), hearts (2), leap (3), gone (4). Olive (no step picture): at the rim with hearts (5), hops off (6), dives (7), gone (8). Cream: 9-12, then the hero is alone (12 holds into scene 6). Each egg goes a little faster than the one before; the hero's heart races.",
  "hold": 2,
  "holds": {
   "0": 3,
-  "1": 4, "2": 5, "3": 3, "4": 3,
-  "5": 3, "6": 4, "7": 3, "8": 3,
-  "9": 3, "10": 4, "11": 3, "12": 7
+  "1": 4,
+  "2": 5,
+  "3": 3,
+  "4": 4,
+  "5": 4,
+  "6": 3,
+  "7": 2,
+  "8": 3,
+  "9": 3,
+  "10": 4,
+  "11": 3,
+  "12": 7
  },
  "skip": [],
  "pick": {},
  "ref": 0,
- "colour_region": [0.0, 0.0, 1.0, 0.45],
+ "colour_region": [
+  0.0,
+  0.0,
+  1.0,
+  0.45
+ ],
  "glow": {
-  "x": 0.93, "y": 0.615, "r": 0.72, "pulse": 0.22,
-  "keys": {"0": 0.5, "1": 0.6, "2": 1.0, "3": 0.9, "4": 0.6, "5": 0.65, "6": 1.0, "7": 0.95, "8": 0.65, "9": 0.7, "10": 1.0, "11": 1.0, "12": 0.6}
+  "x": 0.93,
+  "y": 0.615,
+  "r": 0.72,
+  "pulse": 0.22,
+  "keys": {
+   "0": 0.5,
+   "1": 0.6,
+   "2": 1.0,
+   "3": 0.9,
+   "4": 0.6,
+   "5": 0.65,
+   "6": 1.0,
+   "7": 0.95,
+   "8": 0.65,
+   "9": 0.7,
+   "10": 1.0,
+   "11": 1.0,
+   "12": 0.6
+  }
  },
  "sound": {
-  "music": {"0": 0.14, "1": 0.17, "2": 0.28, "3": 0.26, "4": 0.18, "5": 0.2, "6": 0.31, "7": 0.29, "8": 0.21, "9": 0.23, "10": 0.34, "11": 0.32, "12": 0.18},
+  "music": {
+   "0": 0.14,
+   "1": 0.17,
+   "2": 0.28,
+   "3": 0.26,
+   "4": 0.18,
+   "5": 0.2,
+   "6": 0.31,
+   "7": 0.29,
+   "8": 0.21,
+   "9": 0.23,
+   "10": 0.34,
+   "11": 0.32,
+   "12": 0.18
+  },
   "laugh": [
-   {"move": 6, "voice": "egg_b", "from": 0.1, "len": 0.35, "gain": 0.2, "pan": 0.45, "rate": 8},
-   {"move": 10, "voice": "egg_a", "from": 0.1, "len": 0.35, "gain": 0.2, "pan": 0.45, "rate": 8}
+   {
+    "move": 5,
+    "voice": "egg_b",
+    "from": 0.1,
+    "len": 0.35,
+    "gain": 0.2,
+    "pan": 0.45,
+    "rate": 8
+   },
+   {
+    "move": 10,
+    "voice": "egg_a",
+    "from": 0.1,
+    "len": 0.35,
+    "gain": 0.2,
+    "pan": 0.45,
+    "rate": 8
+   }
   ],
-  "echo": {"delay": 0.3, "taps": 3, "decay": 0.4, "lp": 900, "pan": 0.7},
+  "echo": {
+   "delay": 0.3,
+   "taps": 3,
+   "decay": 0.4,
+   "lp": 900,
+   "pan": 0.7
+  },
   "whisper": [],
-  "steps": [1, 2, 5, 6, 9, 10],
-  "lift": [1, 3, 5, 7, 9, 11],
+  "steps": [
+   1,
+   2,
+   5,
+   9,
+   10
+  ],
+  "lift": [
+   1,
+   3,
+   6,
+   9,
+   11
+  ],
   "worry_heartbeat_from": 0,
-  "heart_period": [0.66, 0.42, 0.025],
+  "heart_period": [
+   0.66,
+   0.42,
+   0.025
+  ],
   "blink": []
  }
 }
