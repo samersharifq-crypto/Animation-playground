@@ -122,11 +122,14 @@ def cut_egg(path, box, spec):
         gc[(hh >= h0) & (hh <= h1) & (ss > smin) & (vv > vmin) & (hull == 0)] = cv2.GC_BGD
     # the clay eyes (pale cream) and heart pupils (red) on the body: sure egg, GrabCut drops them otherwise
     near = cv2.dilate(hull, np.ones((31, 31), np.uint8)) > 0
-    eyes = (vv > 165) & (hh >= 8) & (hh <= 35) & (ss < 150)
+    eyes = (vv > 165) & (hh >= 8) & (hh <= 35) & (ss < 150) & spec.get('eyes', True)   # off for the cream egg: its eyes are its body colour
     hearts = ((hh < 8) | (hh > 172)) & (ss > 120) & (vv > 80)
     eh = cv2.morphologyEx(((eyes | hearts) & near).astype(np.uint8), cv2.MORPH_OPEN, np.ones((5, 5), np.uint8))
     n2, lab2, st2, _ = cv2.connectedComponentsWithStats(eh)
-    face = body.copy()
+    # the shell alone: thin joins to pale ground of the same colour are opened apart first
+    sh_ = cv2.morphologyEx(body, cv2.MORPH_OPEN, np.ones((spec.get('open', 5), spec.get('open', 5)), np.uint8))
+    n3, lab3, st3, _ = cv2.connectedComponentsWithStats(sh_)
+    face = (lab3 == 1 + int(np.argmax(st3[1:, cv2.CC_STAT_AREA]))).astype(np.uint8) if n3 > 1 else body.copy()
     by_ = np.nonzero(body.any(1))[0]; eye_lo = by_[0] + 0.75 * (by_[-1] - by_[0])   # eyes sit high on the shell
     for j in range(1, n2):   # the blobs that touch the body
         if st2[j, cv2.CC_STAT_AREA] > 150 and st2[j, 1] + st2[j, 3] / 2 < eye_lo and (cv2.dilate((lab2 == j).astype(np.uint8), np.ones((9, 9), np.uint8)) & body).any():
@@ -140,6 +143,11 @@ def cut_egg(path, box, spec):
     m = cv2.morphologyEx(m, cv2.MORPH_OPEN, np.ones((5, 5), np.uint8))
     # the shell and its eyes are one convex lump: the eyes' shaded halves and the hearts go back in
     fh = np.zeros_like(m); cv2.fillPoly(fh, [cv2.convexHull(np.column_stack(np.nonzero(face))[:, ::-1].astype(np.int32))], 1)
+    if spec.get('open'):   # nothing outside the shell's outline, but for the legs under it
+        ys, xs = np.nonzero(fh); H_, W_ = ys.max() - ys.min(), xs.max() - xs.min()
+        g_ = spec.get('grow', 9); zone = cv2.dilate(fh, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (g_, g_)))   # GrabCut may add the shaded side
+        zone[int(ys.min() + 0.6 * H_):int(ys.max() + 0.45 * H_), max(0, int(xs.min() - 0.3 * W_)):int(xs.max() + 0.3 * W_)] = 1
+        m &= zone
     m |= fh
     ff = m.copy(); cv2.floodFill(ff, np.zeros((m.shape[0] + 2, m.shape[1] + 2), np.uint8), (0, 0), 1)
     return s, m | (1 - ff)
@@ -213,7 +221,7 @@ def build(scene):
         if kind == 'empty':
             cv2.imwrite(os.path.join(F, f'{mv:02d}.png'), plate); print(f'move {mv:02d} ({key} gone): the empty plate')
             continue
-        s, m = cut_egg(os.path.join(C, l['src']), l.get('box'), sp)
+        s, m = cut_egg(os.path.join(C, l['src']), l.get('box'), {**sp, **{k: l[k] for k in ('hue', 'sat', 'vmin', 'open', 'grow') if k in l}})   # a move may set its own colour limits
         hb = cv2.cvtColor(base, cv2.COLOR_BGR2HSV).astype(int); lo, hi = sp['hue']
         rm = hole & (hb[..., 0] >= lo) & (hb[..., 0] <= hi) & (hb[..., 1] > sp.get('sat', 50)) & (hb[..., 2] > sp.get('vmin', 60))
         hs = cv2.cvtColor(s, cv2.COLOR_BGR2HSV).astype(int)   # the body only on both sides, not the eyes and feet

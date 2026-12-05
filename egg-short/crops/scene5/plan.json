@@ -60,9 +60,7 @@
    "fresh": true
   }
  },
- "moves": {
-  "9": "C"
- },
+ "moves": {},
  "leave": [
   {
    "chain": "L",
@@ -185,47 +183,85 @@
   {
    "chain": "C",
    "egg": "cream",
-   "last": 9,
+   "last": 8,
    "seed": [
-    480,
-    1360
+    380,
+    1380
    ],
    "gone_in": "C_in.png",
    "gone": "C_gone.jpg",
    "hue": [
-    9,
-    25
+    4,
+    22
    ],
-   "sat": 30,
+   "sat": 18,
    "vmin": 100,
    "bgd": [
     [
      80,
-     110,
-     15,
-     90
+     125,
+     10,
+     60
+    ],
+    [
+     140,
+     179,
+     60,
+     20
     ]
    ],
-   "_bgd": "the hero (blue-green) is never the cream one",
+   "_bgd": "the hero (blue-green) and the purple rock are never the cream one",
    "lay": {
+    "9": {
+     "src": "C_src09.jpg",
+     "box": [
+      620,
+      820,
+      1260,
+      1640
+     ],
+     "cx": 650,
+     "by": 1560,
+     "h": 320
+    },
     "10": {
      "src": "C_src10.jpg",
-     "box": null,
+     "box": [
+      650,
+      880,
+      1280,
+      1620
+     ],
      "cx": 1120,
      "by": 1650,
-     "h": 320
+     "h": 330
     },
     "11": {
      "src": "C_src11.jpg",
-     "box": null,
+     "box": [
+      980,
+      600,
+      1560,
+      1400
+     ],
      "cx": 1300,
      "by": 1470,
-     "h": 300,
-     "shadow": false
+     "h": 310,
+     "shadow": false,
+     "vmin": 130
     }
    },
    "empty": 12,
-   "_seed": "a guess at where the egg stands after its step; set it once that frame is in"
+   "at": [
+    268,
+    1195,
+    495,
+    1560
+   ],
+   "_last": "the step (09) is laid too, like the other two: the plate fills where the cream stood in 08",
+   "eyes": false,
+   "open": 31,
+   "_open": "the cream egg is the colour of the lit ground: its body mask is opened (31 px) to cut it loose, and the cut-out is kept to its outline plus the legs under it. In 11 a pale patch of ground touches it, so the body is found on its bright part only (vmin 130)"
   }
  ]
 }
