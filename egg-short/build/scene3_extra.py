@@ -206,7 +206,32 @@ if __name__ == '__main__':
     e5 = P['m05']
     cv2.imwrite(os.path.join(F, '05.png'), lay(pl, s, m, cx4 + e5['dx'], P['feet_y'], e5['h'], e5.get('angle', 0)))
     e6 = P['m06']
-    cv2.imwrite(os.path.join(F, '06.png'), lay(pl, s, m, cx4 + e6['dx'], P['feet_y'] + e6['dy'], e6['h'], e6['angle'], shadow=False))
+    if e6.get('src'):
+        # Gemini's own leap (H_src06.jpg): it lines up with H04_in.png, but its rim is
+        # drawn smaller, so only the egg is taken, moved by (dx, dy) to clear our rim
+        import crops
+        ref = cv2.imread(os.path.join(C, 'H04_in.png'))
+        al, ok = crops.lock(crops.fit(cv2.imread(os.path.join(C, e6['src'])), ref.shape[1], ref.shape[0]), ref)
+        em = eggmask(al, tuple(e6['seed']))
+        em = cv2.morphologyEx(em, cv2.MORPH_CLOSE, np.ones((15, 15), np.uint8))
+        # the heart eyes at the front are too small and soft for the colour test: take the
+        # outline (convex hull) of the egg, legs and eyes together
+        hsv = cv2.cvtColor(al, cv2.COLOR_BGR2HSV).astype(int)
+        near = cv2.dilate(em, np.ones((41, 41), np.uint8)) > 0
+        eyes = ((hsv[..., 2] > 150) & (hsv[..., 1] < 90)) | (((hsv[..., 0] < 8) | (hsv[..., 0] > 170)) & (hsv[..., 1] > 120))
+        em = em | (eyes & near).astype(np.uint8)
+        cs, _ = cv2.findContours(em, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
+        em = np.zeros_like(em); cv2.fillPoly(em, [cv2.convexHull(np.vstack(cs))], 1)
+        em = cv2.erode(em, np.ones((5, 5), np.uint8))
+        cx0, cy0, cx1, cy1 = P['h04_box']; k = (cx1 - cx0) / ref.shape[1]
+        M = np.float32([[k, 0, cx0 + e6['dx']], [0, k, cy0 + e6['dy']]])
+        Hh, Ww = pl.shape[:2]
+        wi = cv2.warpAffine(al, M, (Ww, Hh), flags=cv2.INTER_CUBIC)
+        wm = cv2.GaussianBlur(cv2.warpAffine(em.astype(np.float32), M, (Ww, Hh)), (0, 0), 1.5)[..., None]
+        wi = match(wi, (wm[..., 0] > 0.5).astype(np.uint8), f4[Y0:Y1, X0:X1], e4) if False else wi
+        cv2.imwrite(os.path.join(F, '06.png'), (wi * wm + pl * (1 - wm)).astype(np.uint8))
+    else:
+        cv2.imwrite(os.path.join(F, '06.png'), lay(pl, s, m, cx4 + e6['dx'], P['feet_y'] + e6['dy'], e6['h'], e6['angle'], shadow=False))
     cv2.imwrite(os.path.join(F, '07.png'), pl)
     print('egg in 04: centre x %d, top %d' % (cx4, top4))
     print('wrote frames/scene3/05.png 06.png 07.png')
