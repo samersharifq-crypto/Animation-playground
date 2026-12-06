@@ -63,6 +63,24 @@ def canvas(prev, pl, white=False):
     return out, (x0, y0, x0 + w, y0 + h)
 
 
+def scrub(img, fixes):
+    """take out things Gemini added that must not be there (Z2: tiny people on the heap).
+    Each fix: box [x0, y0, x1, y1] in the picture's own px; with dx, dy the box is covered by
+    the patch that far away (soft edge), without them it is inpainted."""
+    img = img.copy()
+    for f in fixes:
+        x0, y0, x1, y1 = f['box']
+        if 'dx' in f:
+            src = img[y0 + f.get('dy', 0):y1 + f.get('dy', 0), x0 + f['dx']:x1 + f['dx']].astype(np.float32)
+            m = np.zeros((y1 - y0, x1 - x0), np.float32); e = max(3, (x1 - x0) // 8)
+            m[e:-e, e:-e] = 1; m = cv2.GaussianBlur(m, (0, 0), e / 2)[..., None]
+            img[y0:y1, x0:x1] = (src * m + img[y0:y1, x0:x1] * (1 - m)).astype(np.uint8)
+        else:
+            m = np.zeros(img.shape[:2], np.uint8); m[y0:y1, x0:x1] = 255
+            img = cv2.inpaint(img, m, 7, cv2.INPAINT_TELEA)
+    return img
+
+
 def find_prev(img, prev, guess, native):
     """where the last view sits in Gemini's picture (already W x H): scale s and top-left o.
     Gemini often reframes the canvas a little, so this is measured, not assumed. SIFT on the
@@ -94,7 +112,7 @@ def level(prev, pl, n):
     if not src:
         print(f'level {n}: Z{n} has not come, the blurred canvas stands in (preview)')
         return canvas(prev, pl)[0], (s0, o0), False
-    raw = cv2.imread(src)
+    raw = scrub(cv2.imread(src), pl.get('scrub', {}).get(os.path.basename(src), []))
     if raw.shape[1] < W * 0.5: print(f'level {n}: {os.path.basename(src)} is only {raw.shape[1]} px wide: ask for the full size')
     img = cv2.resize(crops.fit(raw, raw.shape[1], int(round(raw.shape[1] * H / W))), (W, H), interpolation=cv2.INTER_CUBIC)
     g = pl.get('levels', {}).get(str(n))
@@ -103,7 +121,13 @@ def level(prev, pl, n):
     else:
         geo, pts = find_prev(img, prev, s0, raw.shape[1])
         if geo is None or pts < 8:
-            print(f'level {n}: {os.path.basename(src)} would not lock ({pts} points): the canvas stands in'); return canvas(prev, pl)[0], (s0, o0), False
+            if pl['step'].get('mode', 'cut') != 'cut':
+                print(f'level {n}: {os.path.basename(src)} would not lock ({pts} points): the canvas stands in'); return canvas(prev, pl)[0], (s0, o0), False
+            # a cut needs no lock: Gemini redrew it all. Taken whole, colours eased halfway to ours
+            print(f'level {n}: {os.path.basename(src)} redrawn by Gemini ({pts} points): taken whole, as a cut')
+            a = cv2.cvtColor(img, cv2.COLOR_BGR2LAB).astype(np.float32); b = cv2.cvtColor(prev, cv2.COLOR_BGR2LAB).astype(np.float32)
+            a = a + 0.5 * (b.reshape(-1, 3).mean(0) - a.reshape(-1, 3).mean(0))
+            return cv2.cvtColor(np.clip(a, 0, 255).astype(np.uint8), cv2.COLOR_LAB2BGR), (s0, o0), True
     s, o = geo
     print(f'level {n}: {os.path.basename(src)} locked on {pts} points, our view at {s:.3f} of the width, top-left ({o[0] / W:.3f}, {o[1] / H:.3f})'
           + ('' if pts < 0 or pts >= 25 else '  (weak: check it)'))

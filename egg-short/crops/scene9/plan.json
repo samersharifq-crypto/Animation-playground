@@ -43,7 +43,7 @@
     "src": "S1",
     "cx": 737,
     "by": 395,
-    "h": 118,
+    "h": 110,
     "flip": true,
     "angle": -5.7
    },
@@ -55,7 +55,7 @@
     "src": "S2",
     "cx": 943,
     "by": 542,
-    "h": 117,
+    "h": 109,
     "flip": true,
     "angle": -5.9
    },
@@ -67,7 +67,7 @@
     "src": "S1",
     "cx": 1124,
     "by": 681,
-    "h": 126,
+    "h": 117,
     "flip": true,
     "angle": -4.3
    },
@@ -79,7 +79,7 @@
     "src": "S1",
     "cx": 1228,
     "by": 732,
-    "h": 141,
+    "h": 132,
     "flip": true,
     "angle": -1.5
    },
@@ -91,7 +91,7 @@
     "src": "S2",
     "cx": 1223,
     "by": 792,
-    "h": 159,
+    "h": 149,
     "flip": false,
     "angle": 1.8
    },
@@ -103,7 +103,7 @@
     "src": "S1",
     "cx": 1110,
     "by": 842,
-    "h": 174,
+    "h": 163,
     "flip": false,
     "angle": 4.5
    },
@@ -113,9 +113,9 @@
    "z": 2,
    "bird": {
     "src": "S1",
-    "cx": 924,
-    "by": 868,
-    "h": 177,
+    "cx": 908,
+    "by": 841,
+    "h": 109,
     "flip": false,
     "angle": 5.9
    },
@@ -125,9 +125,9 @@
    "z": 2,
    "bird": {
     "src": "S2",
-    "cx": 719,
-    "by": 862,
-    "h": 168,
+    "cx": 754,
+    "by": 836,
+    "h": 108,
     "flip": false,
     "angle": 5.6
    },
@@ -137,9 +137,9 @@
    "z": 2,
    "bird": {
     "src": "S1",
-    "cx": 555,
-    "by": 825,
-    "h": 151,
+    "cx": 631,
+    "by": 809,
+    "h": 101,
     "flip": false,
     "angle": 3.6
    },
@@ -149,9 +149,9 @@
    "z": 2,
    "bird": {
     "src": "S1",
-    "cx": 481,
-    "by": 770,
-    "h": 131,
+    "cx": 576,
+    "by": 767,
+    "h": 91,
     "flip": false,
     "angle": 0.5
    },
@@ -161,9 +161,9 @@
    "z": 2,
    "bird": {
     "src": "S2",
-    "cx": 519,
-    "by": 711,
-    "h": 115,
+    "cx": 604,
+    "by": 723,
+    "h": 81,
     "flip": true,
     "angle": -2.7
    },
@@ -173,9 +173,9 @@
    "z": 2,
    "bird": {
     "src": "S1",
-    "cx": 657,
-    "by": 666,
-    "h": 104,
+    "cx": 708,
+    "by": 690,
+    "h": 73,
     "flip": true,
     "angle": -5.1
    },
@@ -185,9 +185,9 @@
    "z": 2,
    "bird": {
     "src": "S1",
-    "cx": 855,
-    "by": 650,
-    "h": 99,
+    "cx": 856,
+    "by": 677,
+    "h": 70,
     "flip": true,
     "angle": -6.0
    },
@@ -197,9 +197,9 @@
    "z": 2,
    "bird": {
     "src": "S2",
-    "cx": 1054,
-    "by": 665,
-    "h": 103,
+    "cx": 1005,
+    "by": 689,
+    "h": 72,
     "flip": true,
     "angle": -5.2
    },
@@ -209,9 +209,9 @@
    "z": 2,
    "bird": {
     "src": "S1",
-    "cx": 1196,
-    "by": 708,
-    "h": 114,
+    "cx": 1112,
+    "by": 721,
+    "h": 80,
     "flip": true,
     "angle": -2.8
    },
@@ -221,9 +221,9 @@
    "z": 3,
    "bird": {
     "src": "S1",
-    "cx": 1239,
-    "by": 767,
-    "h": 127,
+    "cx": 1087,
+    "by": 764,
+    "h": 65,
     "flip": false,
     "angle": 0.4
    },
@@ -233,9 +233,9 @@
    "z": 3,
    "bird": {
     "src": "S2",
-    "cx": 1169,
-    "by": 823,
-    "h": 135,
+    "cx": 1045,
+    "by": 798,
+    "h": 73,
     "flip": false,
     "angle": 3.5
    },
@@ -245,9 +245,9 @@
    "z": 3,
    "bird": {
     "src": "S1",
-    "cx": 1009,
-    "by": 861,
-    "h": 136,
+    "cx": 949,
+    "by": 820,
+    "h": 78,
     "flip": false,
     "angle": 5.5
    },
@@ -257,9 +257,9 @@
    "z": 3,
    "bird": {
     "src": "S1",
-    "cx": 804,
-    "by": 868,
-    "h": 131,
+    "cx": 826,
+    "by": 825,
+    "h": 79,
     "flip": false,
     "angle": 5.9
    },
@@ -269,9 +269,9 @@
    "z": 3,
    "bird": {
     "src": "S2",
-    "cx": 616,
-    "by": 844,
-    "h": 123,
+    "cx": 713,
+    "by": 810,
+    "h": 75,
     "flip": false,
     "angle": 4.6
    },
@@ -281,9 +281,9 @@
    "z": 3,
    "bird": {
     "src": "S1",
-    "cx": 499,
-    "by": 795,
-    "h": 113,
+    "cx": 643,
+    "by": 781,
+    "h": 69,
     "flip": false,
     "angle": 1.9
    },
@@ -293,9 +293,9 @@
    "z": 3,
    "bird": {
     "src": "S1",
-    "cx": 489,
-    "by": 735,
-    "h": 100,
+    "cx": 637,
+    "by": 745,
+    "h": 61,
     "flip": true,
     "angle": -1.3
    },
@@ -305,9 +305,9 @@
    "z": 3,
    "bird": {
     "src": "S2",
-    "cx": 588,
-    "by": 683,
-    "h": 89,
+    "cx": 697,
+    "by": 713,
+    "h": 54,
     "flip": true,
     "angle": -4.2
    },
@@ -317,9 +317,9 @@
    "z": 3,
    "bird": {
     "src": "S1",
-    "cx": 767,
-    "by": 653,
-    "h": 83,
+    "cx": 804,
+    "by": 695,
+    "h": 51,
     "flip": true,
     "angle": -5.8
    },
@@ -329,9 +329,9 @@
    "z": 3,
    "bird": {
     "src": "S1",
-    "cx": 973,
-    "by": 655,
-    "h": 83,
+    "cx": 928,
+    "by": 697,
+    "h": 51,
     "flip": true,
     "angle": -5.7
    },
@@ -341,9 +341,9 @@
    "z": 3,
    "bird": {
     "src": "S2",
-    "cx": 1146,
-    "by": 687,
-    "h": 90,
+    "cx": 1031,
+    "by": 716,
+    "h": 55,
     "flip": true,
     "angle": -3.9
    },
@@ -353,9 +353,9 @@
    "z": 3,
    "bird": {
     "src": "S1",
-    "cx": 1234,
-    "by": 741,
-    "h": 102,
+    "cx": 1084,
+    "by": 749,
+    "h": 62,
     "flip": true,
     "angle": -1.0
    },
@@ -365,9 +365,9 @@
    "z": 3,
    "bird": {
     "src": "S1",
-    "cx": 1274,
-    "by": 441,
-    "h": 86,
+    "cx": 1124,
+    "by": 449,
+    "h": 52,
     "flip": true,
     "angle": -6
    },
@@ -377,9 +377,9 @@
    "z": 3,
    "bird": {
     "src": "S2",
-    "cx": 1314,
-    "by": 141,
-    "h": 73,
+    "cx": 1164,
+    "by": 149,
+    "h": 44,
     "flip": true,
     "angle": -6
    },
@@ -389,9 +389,9 @@
    "z": 3,
    "bird": {
     "src": "S1",
-    "cx": 1354,
-    "by": -159,
-    "h": 62,
+    "cx": 1204,
+    "by": -151,
+    "h": 38,
     "flip": true,
     "angle": -6
    },
@@ -402,5 +402,48 @@
    "push": 0.0
   }
  },
- "_moves": "z: which view (0 = scene 8's last frame, 1/2/3 = Gemini's Z1/Z2/Z3: each step back is a cut). push: 1 = pushed in by drift, 0 = as Gemini drew it (the camera eases back through each shot). bird: src (S1 glide, S2 wings up; B06 stands in until they come), cx/by bottom centre and h height in frame px (1438 x 2576), flip (faces right), angle"
+ "_moves": "z: which view (0 = scene 8's last frame, 1/2/3 = Gemini's Z1/Z2/Z3: each step back is a cut). push: 1 = pushed in by drift, 0 = as Gemini drew it (the camera eases back through each shot). bird: src (S1 glide, S2 wings up; B06 stands in until they come), cx/by bottom centre and h height in frame px (1438 x 2576), flip (faces right), angle",
+ "scrub": {
+  "Z2.jpg": [
+   {
+    "box": [
+     1205,
+     1860,
+     1340,
+     2080
+    ],
+    "dx": -200,
+    "dy": 0
+   },
+   {
+    "box": [
+     112,
+     1272,
+     180,
+     1385
+    ],
+    "dx": -72,
+    "dy": 0
+   },
+   {
+    "box": [
+     658,
+     922,
+     694,
+     974
+    ],
+    "dx": -55,
+    "dy": 0
+   },
+   {
+    "box": [
+     734,
+     920,
+     764,
+     958
+    ]
+   }
+  ]
+ },
+ "_scrub": "per Gemini picture: boxes (its own px) of things that must go (Z2: tiny people Gemini put on the heap and the rim). dx/dy: cover with the patch that far away; none: inpaint"
 }
