@@ -1,7 +1,7 @@
 """The finishing pass over the whole film (after the ten scenes are joined):
 - the word «صمود» (Reem Kufi Bold, clay orange like the bird) rises letter by letter into the
-  sky as the bird lifts off in scene 8, boils a little like clay, and blows away as feathers
-  early in scene 9;
+  sky as the bird lifts off in scene 8, boils a little like clay, and blows away just before
+  scene 9 cuts to the heap;
 - a warm light from the sky (top right) while the bird climbs: hope from above against the
   glow from below;
 - a few orange and cream feathers knocked loose at the lift-off, drifting down;
@@ -175,7 +175,7 @@ def main(src, dst):
     T = timings()
     s8, s9 = T[8], T[9]
     t_in = s8['moves'][5][0]                         # the bird lifts off
-    t_out = s9['start'] + 0.9                        # the word blows away early in scene 9
+    t_out = s9['start'] - 0.3                        # the word blows away before scene 9 cuts to the heap
     word = Word()
     feathers = Feathers(t_in + 0.05, 935, 1060)
 
