@@ -1,0 +1,7 @@
+{
+ "_comment": "Scene 8, the bird goes to the rim and flies up (0:42-0:47, 5 s = 60 frames). 00 = frames/scene7/09.png. One close-up chain B round the bird at the rim (B_in.png, one Gemini chat, moves in order); B_gone is the rim with only the shell pieces (a new chat on B_in.png).",
+ "chains": {
+  "B": {"egg": "the orange bird by its broken shell, at the rim", "target": [0.6, 0.46, 0.88, 0.66]}
+ },
+ "moves": {}
+}

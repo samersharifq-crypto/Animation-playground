@@ -2,7 +2,7 @@
 
 ## ⬅️ ابدأ من هنا (آخر تحديث: المشهد 7 خلص)
 - **خلص:** المشاهد 1 إلى 7، كل واحد في `renders/sceneN.mp4`، ومع بعض في `renders/so_far.mp4` (42 ث).
-- **الجاي:** المشهد 8 (الطير يمشي للحافة مثل الباقيات، ويطير لفوق، 0:42–0:47). الصورة الأم = `frames/scene7/09.png`. شكل الطير المرجع: `crops/scene7/K08.jpg`.
+- **الجاي:** المشهد 8 (الطير يطير لفوق)، برومبتاته تحت ونتنظر الصور. شكل الطير المرجع: `crops/scene7/K08.jpg`.
 - **تعديلات مؤجلة (صاحب القناة قال «بعدين»):**
   - المشهد 6: E01 أسفل جسمها اليمين ناقص شوي، وE03 فيها خيط أخضر على اليسار، وR10 القلب في عين وحدة بس.
   - المشهد 5: رقع الأرض في النص (مكان الليلكية والزيتونية)، وخطوط الاهتزاز عند رجول البطلة.
@@ -13,6 +13,22 @@
   - المشهد 5: `python3 build/leave.py scene5` (حوالي دقيقة ونص)، بعدين `assemble.py` و`scene_sound.py`.
   - المشهد 6: `python3 build/scene6.py`، بعدين `assemble.py` و`scene_sound.py`.
   - المشهد 7: `python3 build/scene7.py`، بعدين `assemble.py` و`scene_sound.py`.
+
+### ➡️ الجاي: المشهد 8 «الطير يطير لفوق» (0:42–0:47، 5 ث = 60 إطار): ننتظر صور Gemini
+- **الصورة الأم:** `frames/scene8/00.png` = `frames/scene7/09.png`.
+- **لقطة وحدة B** (`crops/scene8/B_in.png`): الطير وقشره، والحافة يمين، وفوقه فراغ للطيران. محادثة وحدة بالترتيب.
+- **الفكرة:** يمشي للحافة ويطل تحت مثل الباقيات، بس **عيونه ما تصير قلوب**: يرفع راسه للسما ويطير.
+- لما توصل الصور: سكربت مثل `scene7.py` (لصق كامل لو انطبقت، وإلا قص ولصق على `B_gone`)، و`scenes/scene8.json`، والصوت (رفرفة).
+
+| الاسم | البرومبت |
+|---|---|
+| `B01` | `The orange bird steps out of its broken shell and walks toward the cliff edge on the right.` |
+| `B02` | `It stands at the very edge of the cliff and looks down into the glowing drop.` |
+| `B03` | `Its eyes stay round and black; it lifts its head and looks up at the sky.` |
+| `B04` | `It spreads its wings wide at the edge, ready to fly.` |
+| `B05` | `It flaps its wings and lifts off the edge, its feet off the grass.` |
+| `B06` | `It flies up high above the cliff edge, small against the sky.` |
+| `B_gone` (محادثة جديدة على `B_in.png`) | `The orange bird is gone; only the broken blue-green shell pieces lie on the grass.` |
 
 ### المشهد 7 «التشقق ويطلع الطير» (0:36–0:42، 6 ث = 72 إطار): خلص، `renders/scene7.mp4`
 **الجولة 1 وصلت (9 صور)، وكلها انطبقت على `K_in.png` وانلصقت كاملة:**
