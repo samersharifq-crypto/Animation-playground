@@ -1,5 +1,5 @@
 """The finishing pass over the whole film (after the ten scenes are joined):
-- the word «صمود» (Reem Kufi Bold, clay orange like the bird) rises letter by letter into the
+- (off now: WORD_ON) the word «صمود» (Reem Kufi Bold, clay orange like the bird) rises letter by letter into the
   sky as the bird lifts off in scene 8, boils a little like clay, and blows away just before
   scene 9 cuts to the heap;
 - a warm light from the sky (top right) while the bird climbs: hope from above against the
@@ -23,6 +23,7 @@ ROOT = os.path.dirname(HERE)
 W, H, FPS, ANIM = 1080, 1920, 24, 12
 
 WORD = 'صمود'
+WORD_ON = False                   # the owner took the word out: True brings it back (and "word" in scene8.json's sound)
 FONT = os.path.join(ROOT, 'assets', 'fonts', 'ReemKufi-Bold.ttf')
 WORD_SIZE = 260
 WORD_CY = 500                     # in the open sky, between the clouds
@@ -176,7 +177,7 @@ def main(src, dst):
     s8, s9 = T[8], T[9]
     t_in = s8['moves'][5][0]                         # the bird lifts off
     t_out = s9['start'] - 0.3                        # the word blows away before scene 9 cuts to the heap
-    word = Word()
+    word = Word() if WORD_ON else None
     feathers = Feathers(t_in + 0.05, 935, 1060)
 
     yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
@@ -218,7 +219,7 @@ def main(src, dst):
             fr = fr + SUN * (k * rays)[..., None] * (1 - fr)
         if t_in - 0.1 <= t <= t_in + 2.5:
             fr = feathers.draw(fr, t)
-        if t_in <= t <= t_out + 0.8:
+        if word and t_in <= t <= t_out + 0.8:
             fr = word.draw(fr, t, t_in, t_out, af)
 
         v = 1 - smooth((t - vig_off) / 0.5)

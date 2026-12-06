@@ -65,12 +65,6 @@
    7,
    8
   ],
-  "flap_rate": 0.13,
-  "word": {
-   "move": 5,
-   "at": 0.0,
-   "settle": 0.55,
-   "gain": 0.28
-  }
+  "flap_rate": 0.13
  }
 }
