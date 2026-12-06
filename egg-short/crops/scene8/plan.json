@@ -1,7 +1,112 @@
 {
  "_comment": "Scene 8, the bird goes to the rim and flies up (0:42-0:47, 5 s = 60 frames). 00 = frames/scene7/09.png. One close-up chain B round the bird at the rim (B_in.png, one Gemini chat, moves in order); B_gone is the rim with only the shell pieces (a new chat on B_in.png).",
  "chains": {
-  "B": {"egg": "the orange bird by its broken shell, at the rim", "target": [0.6, 0.46, 0.88, 0.66]}
+  "B": {
+   "egg": "the orange bird by its broken shell, at the rim",
+   "target": [
+    0.6,
+    0.46,
+    0.88,
+    0.66
+   ]
+  }
  },
- "moves": {}
+ "moves": {},
+ "path": {
+  "1": {
+   "src": "B01.jpg",
+   "cx": 1110,
+   "by": 1620,
+   "h": 230
+  },
+  "2": {
+   "src": "B02.jpg",
+   "cx": 1250,
+   "by": 1660,
+   "h": 210
+  },
+  "3": {
+   "src": "B03.jpg",
+   "cx": 1250,
+   "by": 1660,
+   "h": 240
+  },
+  "4": {
+   "src": "B04.jpg",
+   "cx": 1250,
+   "by": 1660,
+   "h": 250
+  },
+  "5": {
+   "src": "B05.jpg",
+   "cx": 1260,
+   "by": 1570,
+   "h": 250,
+   "shadow": false
+  },
+  "6": {
+   "src": "B06.jpg",
+   "cx": 1290,
+   "by": 1310,
+   "h": 200,
+   "shadow": false
+  },
+  "7": {
+   "src": "B06.jpg",
+   "cx": 1310,
+   "by": 1000,
+   "h": 160,
+   "shadow": false
+  },
+  "8": {
+   "src": "B06.jpg",
+   "cx": 1330,
+   "by": 650,
+   "h": 120,
+   "shadow": false
+  },
+  "9": {
+   "src": "plate"
+  }
+ },
+ "_path": "Gemini redrew the rim in B02-B06, so every move is cut-and-lay on plate.png (00 without the bird, from B_gone.jpg). cx, by: bottom centre in the frame; h: cut-out height. 7-8 lay B06 again, higher and smaller (the flight up); 9 = the rim with only the shells",
+ "boxes": {
+  "B01.jpg": [
+   640,
+   750,
+   1230,
+   1460
+  ],
+  "B02.jpg": [
+   340,
+   420,
+   870,
+   950
+  ],
+  "B03.jpg": [
+   450,
+   640,
+   1000,
+   1290
+  ],
+  "B04.jpg": [
+   300,
+   640,
+   1120,
+   1290
+  ],
+  "B05.jpg": [
+   360,
+   500,
+   1120,
+   1210
+  ],
+  "B06.jpg": [
+   870,
+   450,
+   1070,
+   615
+  ]
+ },
+ "_boxes": "a box round the bird in each Gemini picture, in px of a 1499 px wide picture (scaled to the real size); the orange glow of the drop must stay out"
 }

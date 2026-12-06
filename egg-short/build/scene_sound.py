@@ -157,6 +157,16 @@ def main(cfg_path):
             ch = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.sin(np.pi * tt / 0.09) ** 2
             place(ch, at[m] + 0.15 + i * 0.16, 0.12, pan=-0.45)
 
+    # flap: soft clay-feather whooshes, one every `flap_rate` s through each listed move, fading as it rises
+    for j, m in enumerate(snd.get('flap', [])):
+        if m not in at: continue
+        x = at[m]; rate = snd.get('flap_rate', 0.14)
+        while x < end[m]:
+            Ln = int(0.11 * SR); tt = np.arange(Ln) / SR
+            w_ = lp(rng.standard_normal(Ln), 1200, 1) * np.sin(np.pi * tt / 0.11) ** 2
+            place(w_ / (np.abs(w_).max() + 1e-6), x, 0.2 * 0.8 ** j, pan=0.3 - 0.1 * j)
+            x += rate
+
     # the hero's heart: starts when she gets worried, slow and soft
     hb = snd.get('worry_heartbeat_from')
     if hb in at:

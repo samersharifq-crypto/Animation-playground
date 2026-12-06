@@ -1,0 +1,70 @@
+{
+ "name": "scene8",
+ "_comment": "Scene 8, the bird flies up (0:42-0:47, 5 s = 60 frames). 00 = scene7/09. It steps out of its shell (1), stands at the rim and looks down into the glow (2, its eyes stay round: no hearts), looks up (3), spreads its wings (4), lifts off (5), flies up and away (6-8), the rim with only the shells (9). The glow from below swells while it looks down, then falls. Frames: python3 build/scene8.py",
+ "hold": 2,
+ "holds": {
+  "0": 4,
+  "1": 6,
+  "2": 10,
+  "3": 8,
+  "4": 6,
+  "5": 5,
+  "6": 5,
+  "7": 4,
+  "8": 4,
+  "9": 8
+ },
+ "skip": [],
+ "pick": {},
+ "ref": 0,
+ "colour_region": [
+  0.0,
+  0.0,
+  1.0,
+  0.45
+ ],
+ "glow": {
+  "x": 0.93,
+  "y": 0.615,
+  "r": 0.72,
+  "pulse": 0.22,
+  "keys": {
+   "0": 0.15,
+   "1": 0.2,
+   "2": 0.55,
+   "3": 0.3,
+   "4": 0.2,
+   "9": 0.15
+  }
+ },
+ "sound": {
+  "music": {
+   "0": 0.0
+  },
+  "laugh": [],
+  "whisper": [],
+  "steps": [
+   1,
+   2
+  ],
+  "lift": [
+   1,
+   5
+  ],
+  "blink": [
+   3
+  ],
+  "chirp": [
+   3,
+   6
+  ],
+  "flap": [
+   4,
+   5,
+   6,
+   7,
+   8
+  ],
+  "flap_rate": 0.13
+ }
+}
