@@ -7,29 +7,38 @@
    0.07
   ],
   "feather": 0.025,
-  "fade": 0.25
+  "fade": 0.25,
+  "soft": 0.08,
+  "soft_bottom": 0.18,
+  "mode": "cut",
+  "drift": 0.06
  },
- "_step": "each step shrinks the last view by scale and sets its top-left at `at` (fractions of the frame): it sits up and left, so the drop on the right and the ground below open up. fade: how much paler (less colour) the new border is than the middle",
+ "_step": "mode: cut (each step back is a cut to Gemini's whole picture) or zoom (smooth zoom, our middle kept, soft edges: soft / soft_bottom). drift: how far each shot is pushed in at its start. scale/at: where the last view is set in the canvas for Gemini. fade: how much paler the new border is",
  "boxes": {},
  "_boxes": "a box round the bird in S1 / S2 if the cut takes something else, px of a 1499 px wide picture",
  "moves": {
   "0": {
-   "z": 0
+   "z": 0,
+   "push": 0
   },
   "1": {
-   "z": 0.12
+   "z": 1,
+   "push": 1.0
   },
   "2": {
-   "z": 0.42
+   "z": 1,
+   "push": 0.889
   },
   "3": {
-   "z": 0.76
+   "z": 1,
+   "push": 0.778
   },
   "4": {
-   "z": 1.0
+   "z": 1,
+   "push": 0.667
   },
   "5": {
-   "z": 1.0,
+   "z": 1,
    "bird": {
     "src": "S1",
     "cx": 737,
@@ -37,10 +46,11 @@
     "h": 118,
     "flip": true,
     "angle": -5.7
-   }
+   },
+   "push": 0.556
   },
   "6": {
-   "z": 1.0,
+   "z": 1,
    "bird": {
     "src": "S2",
     "cx": 943,
@@ -48,10 +58,11 @@
     "h": 117,
     "flip": true,
     "angle": -5.9
-   }
+   },
+   "push": 0.444
   },
   "7": {
-   "z": 1.0,
+   "z": 1,
    "bird": {
     "src": "S1",
     "cx": 1124,
@@ -59,10 +70,11 @@
     "h": 126,
     "flip": true,
     "angle": -4.3
-   }
+   },
+   "push": 0.333
   },
   "8": {
-   "z": 1.0,
+   "z": 1,
    "bird": {
     "src": "S1",
     "cx": 1228,
@@ -70,10 +82,11 @@
     "h": 141,
     "flip": true,
     "angle": -1.5
-   }
+   },
+   "push": 0.222
   },
   "9": {
-   "z": 1.0,
+   "z": 1,
    "bird": {
     "src": "S2",
     "cx": 1223,
@@ -81,10 +94,11 @@
     "h": 159,
     "flip": false,
     "angle": 1.8
-   }
+   },
+   "push": 0.111
   },
   "10": {
-   "z": 1.0,
+   "z": 1,
    "bird": {
     "src": "S1",
     "cx": 1110,
@@ -92,10 +106,11 @@
     "h": 174,
     "flip": false,
     "angle": 4.5
-   }
+   },
+   "push": 0.0
   },
   "11": {
-   "z": 1.18,
+   "z": 2,
    "bird": {
     "src": "S1",
     "cx": 924,
@@ -103,10 +118,11 @@
     "h": 177,
     "flip": false,
     "angle": 5.9
-   }
+   },
+   "push": 1.0
   },
   "12": {
-   "z": 1.45,
+   "z": 2,
    "bird": {
     "src": "S2",
     "cx": 719,
@@ -114,10 +130,11 @@
     "h": 168,
     "flip": false,
     "angle": 5.6
-   }
+   },
+   "push": 0.875
   },
   "13": {
-   "z": 1.75,
+   "z": 2,
    "bird": {
     "src": "S1",
     "cx": 555,
@@ -125,10 +142,11 @@
     "h": 151,
     "flip": false,
     "angle": 3.6
-   }
+   },
+   "push": 0.75
   },
   "14": {
-   "z": 1.95,
+   "z": 2,
    "bird": {
     "src": "S1",
     "cx": 481,
@@ -136,10 +154,11 @@
     "h": 131,
     "flip": false,
     "angle": 0.5
-   }
+   },
+   "push": 0.625
   },
   "15": {
-   "z": 2.0,
+   "z": 2,
    "bird": {
     "src": "S2",
     "cx": 519,
@@ -147,10 +166,11 @@
     "h": 115,
     "flip": true,
     "angle": -2.7
-   }
+   },
+   "push": 0.5
   },
   "16": {
-   "z": 2.0,
+   "z": 2,
    "bird": {
     "src": "S1",
     "cx": 657,
@@ -158,10 +178,11 @@
     "h": 104,
     "flip": true,
     "angle": -5.1
-   }
+   },
+   "push": 0.375
   },
   "17": {
-   "z": 2.0,
+   "z": 2,
    "bird": {
     "src": "S1",
     "cx": 855,
@@ -169,10 +190,11 @@
     "h": 99,
     "flip": true,
     "angle": -6.0
-   }
+   },
+   "push": 0.25
   },
   "18": {
-   "z": 2.0,
+   "z": 2,
    "bird": {
     "src": "S2",
     "cx": 1054,
@@ -180,10 +202,11 @@
     "h": 103,
     "flip": true,
     "angle": -5.2
-   }
+   },
+   "push": 0.125
   },
   "19": {
-   "z": 2.0,
+   "z": 2,
    "bird": {
     "src": "S1",
     "cx": 1196,
@@ -191,10 +214,11 @@
     "h": 114,
     "flip": true,
     "angle": -2.8
-   }
+   },
+   "push": 0.0
   },
   "20": {
-   "z": 2.1,
+   "z": 3,
    "bird": {
     "src": "S1",
     "cx": 1239,
@@ -202,10 +226,11 @@
     "h": 127,
     "flip": false,
     "angle": 0.4
-   }
+   },
+   "push": 1.0
   },
   "21": {
-   "z": 2.35,
+   "z": 3,
    "bird": {
     "src": "S2",
     "cx": 1169,
@@ -213,10 +238,11 @@
     "h": 135,
     "flip": false,
     "angle": 3.5
-   }
+   },
+   "push": 0.933
   },
   "22": {
-   "z": 2.65,
+   "z": 3,
    "bird": {
     "src": "S1",
     "cx": 1009,
@@ -224,10 +250,11 @@
     "h": 136,
     "flip": false,
     "angle": 5.5
-   }
+   },
+   "push": 0.867
   },
   "23": {
-   "z": 2.9,
+   "z": 3,
    "bird": {
     "src": "S1",
     "cx": 804,
@@ -235,10 +262,11 @@
     "h": 131,
     "flip": false,
     "angle": 5.9
-   }
+   },
+   "push": 0.8
   },
   "24": {
-   "z": 3.0,
+   "z": 3,
    "bird": {
     "src": "S2",
     "cx": 616,
@@ -246,10 +274,11 @@
     "h": 123,
     "flip": false,
     "angle": 4.6
-   }
+   },
+   "push": 0.733
   },
   "25": {
-   "z": 3.0,
+   "z": 3,
    "bird": {
     "src": "S1",
     "cx": 499,
@@ -257,10 +286,11 @@
     "h": 113,
     "flip": false,
     "angle": 1.9
-   }
+   },
+   "push": 0.667
   },
   "26": {
-   "z": 3.0,
+   "z": 3,
    "bird": {
     "src": "S1",
     "cx": 489,
@@ -268,10 +298,11 @@
     "h": 100,
     "flip": true,
     "angle": -1.3
-   }
+   },
+   "push": 0.6
   },
   "27": {
-   "z": 3.0,
+   "z": 3,
    "bird": {
     "src": "S2",
     "cx": 588,
@@ -279,10 +310,11 @@
     "h": 89,
     "flip": true,
     "angle": -4.2
-   }
+   },
+   "push": 0.533
   },
   "28": {
-   "z": 3.0,
+   "z": 3,
    "bird": {
     "src": "S1",
     "cx": 767,
@@ -290,10 +322,11 @@
     "h": 83,
     "flip": true,
     "angle": -5.8
-   }
+   },
+   "push": 0.467
   },
   "29": {
-   "z": 3.0,
+   "z": 3,
    "bird": {
     "src": "S1",
     "cx": 973,
@@ -301,10 +334,11 @@
     "h": 83,
     "flip": true,
     "angle": -5.7
-   }
+   },
+   "push": 0.4
   },
   "30": {
-   "z": 3.0,
+   "z": 3,
    "bird": {
     "src": "S2",
     "cx": 1146,
@@ -312,10 +346,11 @@
     "h": 90,
     "flip": true,
     "angle": -3.9
-   }
+   },
+   "push": 0.333
   },
   "31": {
-   "z": 3.0,
+   "z": 3,
    "bird": {
     "src": "S1",
     "cx": 1234,
@@ -323,10 +358,11 @@
     "h": 102,
     "flip": true,
     "angle": -1.0
-   }
+   },
+   "push": 0.267
   },
   "32": {
-   "z": 3.0,
+   "z": 3,
    "bird": {
     "src": "S1",
     "cx": 1274,
@@ -334,10 +370,11 @@
     "h": 86,
     "flip": true,
     "angle": -6
-   }
+   },
+   "push": 0.2
   },
   "33": {
-   "z": 3.0,
+   "z": 3,
    "bird": {
     "src": "S2",
     "cx": 1314,
@@ -345,10 +382,11 @@
     "h": 73,
     "flip": true,
     "angle": -6
-   }
+   },
+   "push": 0.133
   },
   "34": {
-   "z": 3.0,
+   "z": 3,
    "bird": {
     "src": "S1",
     "cx": 1354,
@@ -356,11 +394,13 @@
     "h": 62,
     "flip": true,
     "angle": -6
-   }
+   },
+   "push": 0.067
   },
   "35": {
-   "z": 3.0
+   "z": 3,
+   "push": 0.0
   }
  },
- "_moves": "z: camera level (0 = scene 8's last frame, 1/2/3 = after each step back; between = moving). bird: src (S1 glide, S2 wings up; B06 stands in until they come), cx/by bottom centre and h height in frame px (1438 x 2576), flip (faces right), angle"
+ "_moves": "z: which view (0 = scene 8's last frame, 1/2/3 = Gemini's Z1/Z2/Z3: each step back is a cut). push: 1 = pushed in by drift, 0 = as Gemini drew it (the camera eases back through each shot). bird: src (S1 glide, S2 wings up; B06 stands in until they come), cx/by bottom centre and h height in frame px (1438 x 2576), flip (faces right), angle"
 }
