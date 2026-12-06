@@ -69,6 +69,6 @@
   },
   "boxes": {},
   "_": "per move: src (file stem in crops/scene7, any extension); mode auto (paste if it locks, else lay) | paste | lay; for lay: box [x0,y0,x1,y1] in source px round egg/bird and shell pieces (or boxes[src]), cx, by, scale, angle, shadow",
-  "_7": "K07.jpg: bird up, eyes open, shell pieces round it (Gemini skipped closed eyes). K07_eyes_on_grass.jpg: the same with her two clay eyes lying on the grass, not used. K08 (eyes closed -> open) never came: 7 stands in"
+  "_7": "K07.jpg: bird up, wings spread, eyes closed (second chat on the open-eyed picture). K08.jpg: the same, eyes open. K07_eyes_on_grass.jpg: her two clay eyes lying on the grass, not used"
  }
 }
