@@ -1,7 +1,8 @@
 """Scene 10, the logo (0:54-0:57, 3 s = 36 frames): the channel's own logo, as it is.
 
 The sea of shells (scene 9's last frame) goes soft and fades to the logo's cream. The ب lands
-(a small squash), its eye opens, blinks once, then the name with «نرى ما وراء الحكاية» and
+(a small squash), its eye opens, blinks once, the bird flies in from the top right and lands
+on top of the ب, then the name with «نرى ما وراء الحكاية» and
 «تاريخ • علوم • وثائقيات • تأملات» lands under it. Drawings on twos like the rest of the film.
 
   python3 build/scene10.py      # frames/scene10/00.png ...
@@ -32,8 +33,20 @@ DRAW = [
     (1.0, 1.0, 0.15, None), (1.0, 1.0, 1.0, None), (1.0, 1.0, 1.0, None),
     (1.0, 1.0, 0.1, None), (1.0, 1.0, 1.0, None),
     (1.0, 1.0, 1.0, 0.96), (1.0, 1.0, 1.0, 1.0), (1.0, 1.0, 1.0, 1.0),
+    (1.0, 1.0, 1.0, 1.0), (1.0, 1.0, 1.0, 1.0), (1.0, 1.0, 1.0, 1.0),
 ]
-HOLDS = [2] * 13 + [10]   # 36 frames
+HOLDS = [2] * 13 + [4, 4, 4, 10]   # 48 frames (4 s): the bird lands and stays a moment
+
+# the bird flies in from the top right and lands on top of the ب (its flat bar, top at y 825 in the
+# 1438 x 2576 frame): per drawing (sprite from crops/scene8, centre x, feet y, height px) or None
+BAR_Y = 825
+BIRD = [None] * 6 + [
+    ('B06', 1390, 330, 150), ('B06', 1180, 500, 185), ('B05', 960, 650, 235), ('B05', 790, 770, 255),
+    ('B04', 700, BAR_Y + 4, 250),                                  # touches down, wings still out
+    ('B04', 698, BAR_Y + 6, 238),                                  # a little squash on landing
+    ('B03', 700, BAR_Y + 4, 262), ('B03', 701, BAR_Y + 4, 262),     # settles, looks up
+    ('B03', 699, BAR_Y + 4, 263), ('B01', 690, BAR_Y + 6, 268), ('B01', 690, BAR_Y + 6, 268),   # turns to us
+]
 
 
 def pieces():
@@ -66,6 +79,37 @@ def lay(frame, img, cx, cy, width, s, bg):
     return np.minimum(frame, lw)
 
 
+_birds = {}
+
+def bird_sprite(name):
+    """the bird cut out of crops/scene8 (as scene 8 cuts it), green grass bits left out."""
+    if name not in _birds:
+        import scene8
+        pl = crops.plan('scene8')
+        sp, m = scene8.cut(os.path.join(crops.cdir('scene8'), name + '.jpg'), pl.get('boxes', {}).get(name + '.jpg'))
+        hs = cv2.cvtColor(sp, cv2.COLOR_BGR2HSV).astype(int)
+        m = m & ~((hs[..., 0] >= 35) & (hs[..., 0] <= 90) & (hs[..., 1] > 35)).astype(np.uint8)
+        m = cv2.morphologyEx(m, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
+        ys = np.nonzero(m.any(1))[0]; xs = np.nonzero(m.any(0))[0]
+        sp, m = sp[ys[0]:ys[-1] + 1, xs[0]:xs[-1] + 1], m[ys[0]:ys[-1] + 1, xs[0]:xs[-1] + 1]
+        _birds[name] = (sp, cv2.GaussianBlur(m.astype(np.float32), (0, 0), 1.2))
+    return _birds[name]
+
+
+def put_bird(fr, spec):
+    name, cx, fy, h = spec
+    sp, m = bird_sprite(name)
+    k = h / sp.shape[0]; w = max(1, int(sp.shape[1] * k)); hh = max(1, int(h))
+    sp = cv2.resize(sp, (w, hh), interpolation=cv2.INTER_AREA); m = cv2.resize(m, (w, hh), interpolation=cv2.INTER_AREA)
+    x0, y0 = int(cx - w / 2), int(fy - hh)
+    X0, Y0, X1, Y1 = max(0, x0), max(0, y0), min(fr.shape[1], x0 + w), min(fr.shape[0], y0 + hh)
+    if X1 <= X0 or Y1 <= Y0: return fr
+    a = m[Y0 - y0:Y1 - y0, X0 - x0:X1 - x0, None]
+    roi = fr[Y0:Y1, X0:X1].astype(np.float32)
+    fr[Y0:Y1, X0:X1] = (roi * (1 - a) + sp[Y0 - y0:Y1 - y0, X0 - x0:X1 - x0] * a).astype(np.uint8)
+    return fr
+
+
 def build():
     os.makedirs(F, exist_ok=True)
     for f in os.listdir(F):
@@ -81,6 +125,8 @@ def build():
             fr = lay(fr, eye_state(icon, body, eye, bg, ek), W / 2, H * 0.36, W * 0.40, si, bg)
         if sn is not None:
             fr = lay(fr, name, W / 2, H * 0.62, W * 0.62, sn, bg)
+        if BIRD[i] is not None:
+            fr = put_bird(fr, BIRD[i])
         cv2.imwrite(os.path.join(F, f'{i:02d}.png'), fr)
     print(f'{len(DRAW)} drawings in frames/scene10; holds {HOLDS} = {sum(HOLDS)} frames')
 

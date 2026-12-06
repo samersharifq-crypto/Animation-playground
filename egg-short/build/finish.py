@@ -6,6 +6,7 @@
   glow from below;
 - a few orange and cream feathers knocked loose at the lift-off, drifting down;
 - a slow push-in on the hero alone (scene 6);
+- «ما يُغريك اليوم… قد يكسرك غداً» over the far shot of the sea of shells (scene 9);
 - a gentle vignette over the film, gone once the logo's cream takes over in scene 10.
 
     python3 build/finish.py renders/all.mp4 renders/qishra_final.mp4
@@ -145,6 +146,42 @@ class Word:
         return fr * (1 - layer[..., None]) + paint * layer[..., None]
 
 
+# ---------- the line over the far shot of the shells (scene 9) ----------
+LINES = ['ما  يُغريك  اليوم…', 'قد  يكسرك  غداً']    # two spaces: Kufi words sit close
+LINE_FONT = os.path.join(ROOT, 'assets', 'fonts', 'ReemKufi-Bold.ttf')
+LINE_SIZE = 112
+LINE_Y = [1050, 1205]                                # over the sea of shells, clear of the phone's buttons
+LINE_GAP = 0.9                                       # the second line comes this long after the first
+
+
+class Sentence:
+    def __init__(self):
+        font = ImageFont.truetype(LINE_FONT, LINE_SIZE)
+        self.lines = []
+        for txt, cy in zip(LINES, LINE_Y):
+            im = Image.new('L', (W, 260), 0)
+            ImageDraw.Draw(im).text((W // 2, 130), txt, font=font, fill=255, anchor='mm', direction='rtl', language='ar')
+            m = np.asarray(im).astype(np.float32) / 255
+            self.lines.append((m, cy - 130))
+        self.col = np.array([220, 236, 246], np.float32) / 255           # BGR cream, the logo's paper
+
+    def draw(self, fr, t, t_in, t_out):
+        for i, (m, y0) in enumerate(self.lines):
+            u = (t - t_in - i * LINE_GAP) / 0.55
+            if u <= 0: continue
+            a = smooth(u) * (1 - smooth((t - t_out) / 0.35))
+            if a <= 0: continue
+            dy = int(round((1 - smooth(u)) * 28))                        # rises a little into place
+            full = np.zeros((H, W), np.float32)
+            y = y0 + dy; full[max(0, y):y + m.shape[0]] = m[max(0, -y):H - y]
+            back = cv2.GaussianBlur(full, (0, 0), 38)                    # a soft dark bed under the words
+            fr = fr * (1 - 0.65 * a * np.clip(back * 2.2, 0, 1)[..., None])
+            sh = cv2.GaussianBlur(np.roll(full, 5, 0), (0, 0), 4)
+            fr = fr * (1 - 0.6 * a * sh[..., None])
+            fr = fr * (1 - a * full[..., None]) + self.col * (a * full)[..., None]
+        return fr
+
+
 # ---------- feathers ----------
 class Feathers:
     def __init__(self, t0, x, y, n=16, seed=3):
@@ -178,6 +215,9 @@ def main(src, dst):
     t_in = s8['moves'][5][0]                         # the bird lifts off
     t_out = s9['start'] - 0.3                        # the word blows away before scene 9 cuts to the heap
     word = Word() if WORD_ON else None
+    sentence = Sentence()
+    l_in = s9['moves'][21][0]                        # the far shot of the heap, once it has settled
+    l_out = T[10]['start']                           # fades as the shells go soft into the logo
     feathers = Feathers(t_in + 0.05, 935, 1060)
 
     yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
@@ -221,6 +261,9 @@ def main(src, dst):
             fr = feathers.draw(fr, t)
         if word and t_in <= t <= t_out + 0.8:
             fr = word.draw(fr, t, t_in, t_out, af)
+
+        if l_in <= t <= l_out + 0.4:
+            fr = sentence.draw(fr, t, l_in, l_out)
 
         v = 1 - smooth((t - vig_off) / 0.5)
         if v > 0: fr = fr * (1 - v + v * VIG)

@@ -1,9 +1,12 @@
 {
  "name": "scene10",
- "_comment": "Scene 10, the channel's logo (0:54-0:57, 3 s = 36 frames): the sea of shells fades to the logo's cream (0-2), the \u0628 lands (3-5), its eye opens (6-7), blinks (9-10), the name block lands (11-12), holds (13). Frames: python3 build/scene10.py",
+ "_comment": "Scene 10, the channel's logo (0:54-0:58, 4 s = 48 frames): the sea of shells fades to the logo's cream (0-2), the ب lands (3-5), its eye opens (6-7), blinks (9-10), the name block lands (11-12), the bird flies in from the top right (6-9) and lands on top of the ب (10-11), settles and turns to us (12-16). Frames: python3 build/scene10.py",
  "hold": 2,
  "holds": {
-  "13": 10
+  "13": 4,
+  "14": 4,
+  "15": 4,
+  "16": 10
  },
  "skip": [],
  "pick": {},
@@ -32,6 +35,7 @@
   },
   "steps": [
    4,
+   10,
    11
   ],
   "steps_pan": 0.0,
@@ -46,7 +50,19 @@
    "5": 0.04,
    "13": 0.04
   },
-  "blink_pan": 0.0
+  "blink_pan": 0.0,
+  "flap": [
+   6,
+   7,
+   8,
+   9
+  ],
+  "flap_rate": 0.12,
+  "flap_fade": 0.9,
+  "chirp": [
+   13,
+   15
+  ]
  },
  "grain": 0.012,
  "flicker": 0.01
