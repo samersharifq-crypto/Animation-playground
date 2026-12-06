@@ -120,7 +120,7 @@ def main(cfg_path):
         s = np.sin(2 * np.pi * (260 - 1400 * tt) * tt) * np.exp(-tt * 45) * 0.6 + 0.3 * lp(rng.standard_normal(Ln), 1500) * np.exp(-tt * 60)
         return s / np.abs(s).max()
     for m in snd.get('steps', []):
-        if m in at: place(pat(140 + 10 * rng.standard_normal()), at[m], 0.32, pan=0.45)
+        if m in at: place(pat(140 + 10 * rng.standard_normal()), at[m], 0.32, pan=snd.get('steps_pan', 0.45))
     for m in snd.get('lift', []):
         if m in at: place(squelch(), at[m], 0.14, pan=0.45)
 

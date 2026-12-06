@@ -1,0 +1,43 @@
+{
+ "name": "scene10",
+ "_comment": "Scene 10, the logo (0:54-0:57, 3 s = 36 frames): the sea of shells goes out of focus and dark (0-3), the name lands in orange clay and settles (4-7), the line is pressed in (8-9), then holds with the clay boiling. Frames: python3 build/scene10.py",
+ "hold": 2,
+ "holds": {},
+ "skip": [],
+ "pick": {},
+ "ref": 0,
+ "lock": false,
+ "colour_strength": 0,
+ "glow": {
+  "x": 0.93,
+  "y": 0.615,
+  "r": 0.72,
+  "pulse": 0.0,
+  "keys": {
+   "0": 0.0
+  }
+ },
+ "sound": {
+  "music": {
+   "0": 0.0
+  },
+  "laugh": [],
+  "whisper": [],
+  "wind": {
+   "0": 2.4,
+   "3": 0.8,
+   "9": 0.35
+  },
+  "steps": [
+   5,
+   9
+  ],
+  "steps_pan": 0.0,
+  "hum": {
+   "0": 0.0,
+   "4": 0.0,
+   "6": 0.05,
+   "17": 0.04
+  }
+ }
+}
