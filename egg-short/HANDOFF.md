@@ -1,19 +1,56 @@
 أنا صاحب قناة «بصيرة» (شعارها: «بصيرة.. نرى ما وراء الحكاية»). نشتغل على شورت اسمه «القشرة»، ونبي نكمل من حيث وقفنا.
 
-## ⬅️ ابدأ من هنا (آخر تحديث: المشهد 8 خلص)
+## ⬅️ ابدأ من هنا (آخر تحديث: المشهد 9 جاهز لـGemini)
 - **خلص:** المشاهد 1 إلى 8، كل واحد في `renders/sceneN.mp4`، ومع بعض في `renders/so_far.mp4` (47 ث).
-- **الجاي:** المشهد 9 (الكاميرا ترجع 3 خطوات وتكشف كومة القشر الباهت، والطير يحوم حزين ويرتفع، 0:47–0:54). الصورة الأم = `frames/scene8/09.png` (الحافة فاضية إلا القشر). الطير المرجع: `crops/scene8/B06.jpg` (يطير). شكل الطير المرجع: `crops/scene7/K08.jpg`.
+- **الجاي:** صور Gemini للمشهد 9 (تحت). `renders/scene9.mp4` الحين **معاينة توقيت وصوت بس**: الحواف مغبّشة مكان اللي بيرسمه Gemini، والطير هو B06.
 - **تعديلات مؤجلة (صاحب القناة قال «بعدين»):**
   - المشهد 6: E01 أسفل جسمها اليمين ناقص شوي، وE03 فيها خيط أخضر على اليسار، وR10 القلب في عين وحدة بس.
   - المشهد 5: رقع الأرض في النص (مكان الليلكية والزيتونية)، وخطوط الاهتزاز عند رجول البطلة.
-- **الفرع:** `claude/focused-goldberg-epvsfq` (مبني على `claude/inspiring-cerf-iv9ts9`). اشتغل عليه، أو على فرع جديد مبني عليه.
-- **الإطارات النهائية مرفوعة** في `frames/scene1` إلى `frames/scene6` بـ`git add -f`، لأن `.gitignore` يتجاهل `frames/*/NN.png`. وأي إطارات جديدة بعد لازم ترفعها بـ`-f`.
+- **الفرع:** `claude/handoff-focused-goldberg-p4wqnk` (مبني على `claude/focused-goldberg-epvsfq`). اشتغل عليه، أو على فرع جديد مبني عليه.
+- **الإطارات النهائية مرفوعة** في `frames/scene1` إلى `frames/scene8` بـ`git add -f`، لأن `.gitignore` يتجاهل `frames/*/NN.png`. وأي إطارات جديدة بعد لازم ترفعها بـ`-f`.
 - **إعادة البناء** (لو تغيّر شي): `pip install opencv-python-headless`، بعدين أوامر كل مشهد تحت.
   - المشهد 4: `rm -rf build/out/scene4_eggmasks && python3 build/crops.py paste scene4 all && python3 build/scene4_extra.py`.
   - المشهد 5: `python3 build/leave.py scene5` (حوالي دقيقة ونص)، بعدين `assemble.py` و`scene_sound.py`.
   - المشهد 6: `python3 build/scene6.py`، بعدين `assemble.py` و`scene_sound.py`.
   - المشهد 7: `python3 build/scene7.py`، بعدين `assemble.py` و`scene_sound.py`.
   - المشهد 8: `python3 build/scene8.py`، بعدين `assemble.py` و`scene_sound.py`.
+  - المشهد 9: `python3 build/scene9.py`، بعدين `assemble.py` و`scene_sound.py`.
+
+### المشهد 9 «الكاميرا ترجع وتكشف كومة القشر» (0:47–0:54، 7 ث = 84 إطار): جاهز لـGemini
+**الفكرة:** الكاميرا ترجع لورا 3 خطوات من الحافة الفاضية (آخر إطار في المشهد 8)، وكل خطوة تكشف أكثر: تحت قمة الجرف وحولها كومة قشر بيض مكسّر باهت ما لها نهاية. الطير يدخل من فوق، يحوم فوق الكومة حزين، وبعدين يرتفع ويطلع من الكادر، ويبقى المنظر الواسع فاضي ثانية (قبل الشعار).
+
+**الطريقة (`build/scene9.py`، جديد):**
+- **الصورة الأم:** `frames/scene9/00.png` = `frames/scene8/09.png`.
+- **كل خطوة لورا = لوحة (canvas):** آخر منظر مصغّر لـ0.62 ومحطوط فوق يسار (`step` في `plan.json`)، عشان ينفتح الفراغ على اليمين والأرض تحت. حوله حافة يعبّيها Gemini. فيه نسختين: `Z1_in.png` (الحافة مغبّشة وأغمق، من نفس الصورة) و`Z1_in_white.png` (الحافة بيضا).
+- لما ترجع صورة Gemini (`Z1`): تنطبق على اللوحة بـSIFT من النص الواضح بس، والنص يرجع بكسلاتنا بالضبط، وألوان الحافة تتوحّد معه وتصير أبهت شوي (`fade`). الناتج `L1.png`، ومنه تنبني تلقائي لوحة الخطوة الجاية `Z2_in.png`. يعني **3 جولات**، جولة لكل خطوة.
+- **حركة الكاميرا:** زوم ناعم بين المستويات (مثل رافعة تصوير)، وكل رسمة تنعرض إطارين مثل باقي الفيلم: 1–4 الخطوة الأولى، 11–14 الثانية، 20–24 الثالثة. `z` لكل حركة في `moves` (0 = المشهد 8، 3 = أوسع منظر).
+- **الطير:** ينقص من `S1` (يطير ومنزّل راسه) و`S2` (جناحاته فوق)، ويتبادلون (S2 كل ثالث رسمة = رفرفة). لين توصل يحط B06. مكانه بيضاوي فوق الكومة، أصغر لما يكون ورا، ويلتفت (`flip`) على حسب اتجاهه. كله في `moves` (`cx` و`by` و`h` ببكسلات الإطار 1438×2576، و`flip` و`angle`)، فعدّل لما نشوف وين رسم Gemini الكومة.
+- **`assemble.py`:** صار فيه `"lock": false` (لا يثبّت الكاميرا لأنها تتحرك قصد) و`colour_strength: 0`.
+- **الصوت** (جديد في `scene_sound.py`): الريح تكبر مع كل خطوة (`wind` بالحركة)، صيحة حزينة نازلة «پي-يو» مع صداها من الكومة (`chirp_sad`: 7، 17، 27)، ورفرفة خفيفة على رسمات S2 (`flap_fade` 0.97 عشان ما تختفي). التوهج من تحت يطفى. بدون موسيقى.
+
+**البرومبتات** (سطر واحد؛ احفظ كل نتيجة في `crops/scene9/` بالاسم، أي امتداد):
+
+| الاسم | على | البرومبت |
+|---|---|---|
+| `Z1` | `Z1_in.png` (محادثة جديدة) | `The camera pulls back: below the clifftop the drop opens onto a heap of broken clay eggshells in faded colours.` |
+| `Z2` | `Z2_in.png` (محادثة جديدة، تنبني بعد Z1) | `The camera pulls back further: the heap of faded broken eggshells is huge, piled high against the foot of the cliff.` |
+| `Z3` | `Z3_in.png` (محادثة جديدة، تنبني بعد Z2) | `The camera pulls far back: the small clifftop rises out of an endless sea of faded broken eggshells, far more than seven.` |
+| `S1` | `S_in.jpg` (= B06، محادثة جديدة) | `The orange bird glides to the left, seen from the side, its wings spread and its head bowed, looking down sadly.` |
+| `S2` | نفس محادثة S1 | `It beats its wings up over its back, its head still bowed.` |
+
+- لو Gemini خلّى الحافة مغبّشة (حسبها عمق ميدان)، جرّب النسخة البيضا `Z1_in_white.png` بنفس البرومبت، وقدّامه `Fill the white border: `.
+- لو رسم Gemini التوهج الوردي أو شي يطلع من تحت: الإغراء ما يبان أبداً، فنعيدها.
+- S1 وS2 تقدر تسويها في الجولة الأولى مع Z1.
+- لو الطير انقص غلط: ارسم له `boxes` في `plan.json` (بكسلات صورة عرضها 1499، مثل المشهد 8).
+
+**بعد ما توصل الصور (كل جولة):**
+```
+python3 build/scene9.py
+python3 build/assemble.py scenes/scene9.json && python3 build/scene_sound.py scenes/scene9.json
+```
+- يطبع كم نقطة انطبقت كل خطوة (أقل من 25 = شيّك عليها).
+- بعد الجولة الثالثة: عدّل مسار الطير على مكان الكومة، وتنضم المشاهد 1–9 في `renders/so_far.mp4` (54 ث)، وترفع `frames/scene9/*.png` بـ`git add -f`.
+- **بعده:** المشهد 10، الشعار «بصيرة.. نرى ما وراء الحكاية» (3 ث، تصميم مو من Gemini).
 
 ### المشهد 8 «الطير يطير لفوق» (0:42–0:47، 5 ث = 60 إطار): خلص، `renders/scene8.mp4`
 **الجولة 1 وصلت (7 صور):** B01 بس بنفس الكادر تقريباً. من B02 لين B06 رسم Gemini الحافة من جديد (أقرب، وتحتها نار)، فـ**كل الحركات قص ولصق** (`build/scene8.py`، جديد):
@@ -237,7 +274,7 @@ python3 build/assemble.py scenes/scene5.json && python3 build/scene_sound.py sce
 - صورة الديكور: قمة صلصال خضراء، والحافة على اليمين، وتحتها فراغ مظلم، وسماء مرسومة، وغيوم قطن معلقة بسلك، وتوهج وردي.
 - صورة البيضة السماوية لحالها.
 - صورة البطلة لحالها.
-- الملفات في مستودع `samersharifq-crypto/Animation-playground`، فرع `claude/focused-goldberg-epvsfq` (**أحدث نسخة**، فيها المشاهد 1 إلى 6 وتجهيز المشهد 7؛ قبله `claude/inspiring-cerf-iv9ts9` ثم `claude/zealous-brown-y203gd` ثم `claude/egg-short-handoff-17ksxd` ثم `claude/egg-short-handoff-h1yys7` ثم `claude/egg-short-handoff-mln9td` ثم `claude/zen-bell-sf2uea`)، مجلد `egg-short/`. وأصوات البيض في مجلد `egg-voice-tests/`.
+- الملفات في مستودع `samersharifq-crypto/Animation-playground`، فرع `claude/handoff-focused-goldberg-p4wqnk` (**أحدث نسخة**، فيها المشاهد 1 إلى 8 وتجهيز المشهد 9؛ قبله `claude/focused-goldberg-epvsfq` ثم `claude/inspiring-cerf-iv9ts9` ثم `claude/zealous-brown-y203gd` ثم `claude/egg-short-handoff-17ksxd` ثم `claude/egg-short-handoff-h1yys7` ثم `claude/egg-short-handoff-mln9td` ثم `claude/zen-bell-sf2uea`)، مجلد `egg-short/`. وأصوات البيض في مجلد `egg-voice-tests/`.
 
 ## خطة المشاهد (معتمدة)
 10 مشاهد، حوالي 170 صورة، حوالي 57 ثانية. كل مشهد له ملف إعدادات في `scenes/` ومجلد صور في `frames/sceneN/`، ويتسلّم برومبتاته لما يخلص اللي قبله.

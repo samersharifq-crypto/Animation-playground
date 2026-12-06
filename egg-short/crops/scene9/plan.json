@@ -1,0 +1,366 @@
+{
+ "_comment": "Scene 9, the pull-back (0:47-0:54, 7 s = 84 frames). 00 = frames/scene8/09.png. The camera moves back in three steps (Z1, Z2, Z3: Gemini fills the border of a canvas, one round each) and shows a huge heap of faded broken eggshells below and around the clifftop. The bird circles over it, sad, and rises out of the frame. python3 build/scene9.py",
+ "step": {
+  "scale": 0.62,
+  "at": [
+   0.12,
+   0.07
+  ],
+  "feather": 0.025,
+  "fade": 0.25
+ },
+ "_step": "each step shrinks the last view by scale and sets its top-left at `at` (fractions of the frame): it sits up and left, so the drop on the right and the ground below open up. fade: how much paler (less colour) the new border is than the middle",
+ "boxes": {},
+ "_boxes": "a box round the bird in S1 / S2 if the cut takes something else, px of a 1499 px wide picture",
+ "moves": {
+  "0": {
+   "z": 0
+  },
+  "1": {
+   "z": 0.12
+  },
+  "2": {
+   "z": 0.42
+  },
+  "3": {
+   "z": 0.76
+  },
+  "4": {
+   "z": 1.0
+  },
+  "5": {
+   "z": 1.0,
+   "bird": {
+    "src": "S1",
+    "cx": 737,
+    "by": 395,
+    "h": 118,
+    "flip": true,
+    "angle": -5.7
+   }
+  },
+  "6": {
+   "z": 1.0,
+   "bird": {
+    "src": "S2",
+    "cx": 943,
+    "by": 542,
+    "h": 117,
+    "flip": true,
+    "angle": -5.9
+   }
+  },
+  "7": {
+   "z": 1.0,
+   "bird": {
+    "src": "S1",
+    "cx": 1124,
+    "by": 681,
+    "h": 126,
+    "flip": true,
+    "angle": -4.3
+   }
+  },
+  "8": {
+   "z": 1.0,
+   "bird": {
+    "src": "S1",
+    "cx": 1228,
+    "by": 732,
+    "h": 141,
+    "flip": true,
+    "angle": -1.5
+   }
+  },
+  "9": {
+   "z": 1.0,
+   "bird": {
+    "src": "S2",
+    "cx": 1223,
+    "by": 792,
+    "h": 159,
+    "flip": false,
+    "angle": 1.8
+   }
+  },
+  "10": {
+   "z": 1.0,
+   "bird": {
+    "src": "S1",
+    "cx": 1110,
+    "by": 842,
+    "h": 174,
+    "flip": false,
+    "angle": 4.5
+   }
+  },
+  "11": {
+   "z": 1.18,
+   "bird": {
+    "src": "S1",
+    "cx": 924,
+    "by": 868,
+    "h": 177,
+    "flip": false,
+    "angle": 5.9
+   }
+  },
+  "12": {
+   "z": 1.45,
+   "bird": {
+    "src": "S2",
+    "cx": 719,
+    "by": 862,
+    "h": 168,
+    "flip": false,
+    "angle": 5.6
+   }
+  },
+  "13": {
+   "z": 1.75,
+   "bird": {
+    "src": "S1",
+    "cx": 555,
+    "by": 825,
+    "h": 151,
+    "flip": false,
+    "angle": 3.6
+   }
+  },
+  "14": {
+   "z": 1.95,
+   "bird": {
+    "src": "S1",
+    "cx": 481,
+    "by": 770,
+    "h": 131,
+    "flip": false,
+    "angle": 0.5
+   }
+  },
+  "15": {
+   "z": 2.0,
+   "bird": {
+    "src": "S2",
+    "cx": 519,
+    "by": 711,
+    "h": 115,
+    "flip": true,
+    "angle": -2.7
+   }
+  },
+  "16": {
+   "z": 2.0,
+   "bird": {
+    "src": "S1",
+    "cx": 657,
+    "by": 666,
+    "h": 104,
+    "flip": true,
+    "angle": -5.1
+   }
+  },
+  "17": {
+   "z": 2.0,
+   "bird": {
+    "src": "S1",
+    "cx": 855,
+    "by": 650,
+    "h": 99,
+    "flip": true,
+    "angle": -6.0
+   }
+  },
+  "18": {
+   "z": 2.0,
+   "bird": {
+    "src": "S2",
+    "cx": 1054,
+    "by": 665,
+    "h": 103,
+    "flip": true,
+    "angle": -5.2
+   }
+  },
+  "19": {
+   "z": 2.0,
+   "bird": {
+    "src": "S1",
+    "cx": 1196,
+    "by": 708,
+    "h": 114,
+    "flip": true,
+    "angle": -2.8
+   }
+  },
+  "20": {
+   "z": 2.1,
+   "bird": {
+    "src": "S1",
+    "cx": 1239,
+    "by": 767,
+    "h": 127,
+    "flip": false,
+    "angle": 0.4
+   }
+  },
+  "21": {
+   "z": 2.35,
+   "bird": {
+    "src": "S2",
+    "cx": 1169,
+    "by": 823,
+    "h": 135,
+    "flip": false,
+    "angle": 3.5
+   }
+  },
+  "22": {
+   "z": 2.65,
+   "bird": {
+    "src": "S1",
+    "cx": 1009,
+    "by": 861,
+    "h": 136,
+    "flip": false,
+    "angle": 5.5
+   }
+  },
+  "23": {
+   "z": 2.9,
+   "bird": {
+    "src": "S1",
+    "cx": 804,
+    "by": 868,
+    "h": 131,
+    "flip": false,
+    "angle": 5.9
+   }
+  },
+  "24": {
+   "z": 3.0,
+   "bird": {
+    "src": "S2",
+    "cx": 616,
+    "by": 844,
+    "h": 123,
+    "flip": false,
+    "angle": 4.6
+   }
+  },
+  "25": {
+   "z": 3.0,
+   "bird": {
+    "src": "S1",
+    "cx": 499,
+    "by": 795,
+    "h": 113,
+    "flip": false,
+    "angle": 1.9
+   }
+  },
+  "26": {
+   "z": 3.0,
+   "bird": {
+    "src": "S1",
+    "cx": 489,
+    "by": 735,
+    "h": 100,
+    "flip": true,
+    "angle": -1.3
+   }
+  },
+  "27": {
+   "z": 3.0,
+   "bird": {
+    "src": "S2",
+    "cx": 588,
+    "by": 683,
+    "h": 89,
+    "flip": true,
+    "angle": -4.2
+   }
+  },
+  "28": {
+   "z": 3.0,
+   "bird": {
+    "src": "S1",
+    "cx": 767,
+    "by": 653,
+    "h": 83,
+    "flip": true,
+    "angle": -5.8
+   }
+  },
+  "29": {
+   "z": 3.0,
+   "bird": {
+    "src": "S1",
+    "cx": 973,
+    "by": 655,
+    "h": 83,
+    "flip": true,
+    "angle": -5.7
+   }
+  },
+  "30": {
+   "z": 3.0,
+   "bird": {
+    "src": "S2",
+    "cx": 1146,
+    "by": 687,
+    "h": 90,
+    "flip": true,
+    "angle": -3.9
+   }
+  },
+  "31": {
+   "z": 3.0,
+   "bird": {
+    "src": "S1",
+    "cx": 1234,
+    "by": 741,
+    "h": 102,
+    "flip": true,
+    "angle": -1.0
+   }
+  },
+  "32": {
+   "z": 3.0,
+   "bird": {
+    "src": "S1",
+    "cx": 1274,
+    "by": 441,
+    "h": 86,
+    "flip": true,
+    "angle": -6
+   }
+  },
+  "33": {
+   "z": 3.0,
+   "bird": {
+    "src": "S2",
+    "cx": 1314,
+    "by": 141,
+    "h": 73,
+    "flip": true,
+    "angle": -6
+   }
+  },
+  "34": {
+   "z": 3.0,
+   "bird": {
+    "src": "S1",
+    "cx": 1354,
+    "by": -159,
+    "h": 62,
+    "flip": true,
+    "angle": -6
+   }
+  },
+  "35": {
+   "z": 3.0
+  }
+ },
+ "_moves": "z: camera level (0 = scene 8's last frame, 1/2/3 = after each step back; between = moving). bird: src (S1 glide, S2 wings up; B06 stands in until they come), cx/by bottom centre and h height in frame px (1438 x 2576), flip (faces right), angle"
+}

@@ -33,6 +33,7 @@ def load_config(path):
     c.setdefault('ref', None)       # move number used as the camera/colour reference
     c.setdefault('colour_region', [0.0, 0.0, 1.0, 0.5])  # x0,y0,x1,y1 of the stable area
     c.setdefault('colour_strength', 0.85)
+    c.setdefault('lock', True)       # false: the camera moves on purpose (scene 9 pulls back), no locking
     c.setdefault('glow', {'x': 0.93, 'y': 0.615, 'r': 0.72, 'keys': {}, 'pulse': 0.25})
     c.setdefault('jitter_px', 1.6)
     c.setdefault('flicker', 0.018)
@@ -148,8 +149,8 @@ def main(cfg_path):
 
     fixed, report = [], []
     for k, im in zip(moves, imgs):
-        a, info = align(im, rg, rkp, rdes) if im is not ref else (im, (0, 0, 1, 0, -1))
-        a = colour_match(a, ref_stats, c['colour_region'], c['colour_strength'])
+        a, info = align(im, rg, rkp, rdes) if im is not ref and c['lock'] else (im, (0, 0, 1, 0, -1))
+        if c['colour_strength']: a = colour_match(a, ref_stats, c['colour_region'], c['colour_strength'])
         fixed.append(a)
         report.append({'move': k, 'align': info})
         print(f'  move {k:>2}: ' + ('camera locked' if info and info[4] < 0 else

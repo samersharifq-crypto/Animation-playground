@@ -47,7 +47,10 @@ def main(cfg_path):
     # wind on the clifftop
     w = lp(rng.standard_normal(n), 300) * (0.6 + 0.4 * np.sin(2 * np.pi * 0.13 * t))
     w2 = lp(rng.standard_normal(n), 300) * (0.6 + 0.4 * np.sin(2 * np.pi * 0.11 * t + 1))
-    L += 0.05 * w / np.abs(w).max(); R += 0.05 * w2 / np.abs(w2).max()
+    wk = snd.get('wind', {'0': 1.0})   # wind loudness by move (scene 9: the space opens up)
+    wk = sorted((at[int(k)], v) for k, v in wk.items() if int(k) in at)
+    wv = lp(np.interp(t, [x for x, _ in wk], [v for _, v in wk]), 3, 1)
+    L += 0.05 * wv * w / np.abs(w).max(); R += 0.05 * wv * w2 / np.abs(w2).max()
 
     # muffled party music from below the edge (never seen), right of frame
     bpm = 104; beat = 60 / bpm
@@ -164,8 +167,21 @@ def main(cfg_path):
         while x < end[m]:
             Ln = int(0.11 * SR); tt = np.arange(Ln) / SR
             w_ = lp(rng.standard_normal(Ln), 1200, 1) * np.sin(np.pi * tt / 0.11) ** 2
-            place(w_ / (np.abs(w_).max() + 1e-6), x, 0.2 * 0.8 ** j, pan=0.3 - 0.1 * j)
+            place(w_ / (np.abs(w_).max() + 1e-6), x, 0.2 * snd.get('flap_fade', 0.8) ** j, pan=max(-0.6, 0.3 - 0.1 * j))
             x += rate
+
+    # scene 9: the bird's sad call, a small falling 'pee-oo', and its echo back off the heap
+    for m in snd.get('chirp_sad', []):
+        if m not in at: continue
+        Ln = int(0.32 * SR); tt = np.arange(Ln) / SR
+        f = 2300 - 900 * (tt / 0.32) ** 0.8 + 60 * np.sin(2 * np.pi * 9 * tt)
+        ch = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.sin(np.pi * tt / 0.32) ** 1.5
+        ch *= 0.6 + 0.4 * (tt < 0.1)   # two notes: a little dip between
+        place(ch, at[m] + 0.05, 0.1, pan=0.1)
+        e = ch
+        for i in range(3):
+            e = lp(e, 2500 / (1 + 0.5 * i), 1)
+            place(e, at[m] + 0.05 + 0.42 * (i + 1), 0.1 * 0.4 ** (i + 1), pan=-0.3 + 0.3 * i)
 
     # the hero's heart: starts when she gets worried, slow and soft
     hb = snd.get('worry_heartbeat_from')

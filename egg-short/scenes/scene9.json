@@ -1,0 +1,58 @@
+{
+ "name": "scene9",
+ "_comment": "Scene 9, the pull-back (0:47-0:54, 7 s = 84 frames). 00 = scene8/09. The camera moves back in three steps (1-4, 11-14, 20-24) and shows the heap of faded broken eggshells; the bird glides in (5), circles over the heap, sad, and rises out of the frame (32-34); the wide view holds empty (35). The camera moves on purpose: no locking, no colour matching (scene9.py builds every frame from the same levels). The glow from below dies away. Frames: python3 build/scene9.py",
+ "hold": 2,
+ "holds": {
+  "0": 4,
+  "35": 12
+ },
+ "skip": [],
+ "pick": {},
+ "ref": 0,
+ "lock": false,
+ "colour_strength": 0,
+ "glow": {
+  "x": 0.93,
+  "y": 0.615,
+  "r": 0.72,
+  "pulse": 0.15,
+  "keys": {
+   "0": 0.15,
+   "4": 0.05,
+   "14": 0.0
+  }
+ },
+ "sound": {
+  "music": {
+   "0": 0.0
+  },
+  "laugh": [],
+  "whisper": [],
+  "wind": {
+   "0": 1.0,
+   "4": 1.6,
+   "14": 2.2,
+   "24": 3.0,
+   "35": 2.4
+  },
+  "chirp_sad": [
+   7,
+   17,
+   27
+  ],
+  "flap": [
+   6,
+   9,
+   12,
+   15,
+   18,
+   21,
+   24,
+   27,
+   30,
+   33
+  ],
+  "flap_rate": 0.18,
+  "flap_fade": 0.97
+ }
+}
