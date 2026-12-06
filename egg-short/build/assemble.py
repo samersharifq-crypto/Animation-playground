@@ -168,6 +168,13 @@ def main(cfg_path):
     d = np.sqrt((xx - gx) ** 2 + ((yy - gy) * 1.3) ** 2)
     g1 = np.clip(1 - d / gr, 0, 1) ** 2.2
     GLOW = np.dstack([g1 * 0.42, g1 * 0.47, g1 * 1.0]) + np.dstack([g1 ** 3 * 0.35, g1 ** 3 * 0.75, g1 ** 3 * 1.0])  # BGR
+    # optional second light, warm gold (scene 7: the light out of her cracked shell)
+    lc = c.get('light')
+    if lc:
+        light = glow_curve({'glow': lc}, moves, n, starts)
+        d = np.sqrt((xx - lc['x'] * W) ** 2 + ((yy - lc['y'] * H) * lc.get('squash', 1.0)) ** 2)
+        l1 = np.clip(1 - d / (lc['r'] * W), 0, 1) ** 2.0
+        LIGHT = np.dstack([l1 * 0.35, l1 * 0.72, l1 * 1.0]) + np.dstack([l1 ** 4 * 0.2, l1 ** 4 * 0.35, l1 ** 4 * 0.45])  # BGR
 
     out_dir = os.path.join(ROOT, 'build', 'out', c['name'])
     shutil.rmtree(out_dir, ignore_errors=True); os.makedirs(out_dir)
@@ -177,6 +184,7 @@ def main(cfg_path):
         base = im.astype(np.float32) / 255
         for j in range(h):
             fr = base + GLOW * glow[f] * 0.5 * (1 - base)          # screen-ish add
+            if lc: fr = fr + LIGHT * light[f] * 0.6 * (1 - fr)
             fr *= 1 + c['flicker'] * rng.standard_normal()
             gt = cv2.resize(grain_tiles[f % 6], (W, H), interpolation=cv2.INTER_LINEAR)
             fr += c['grain'] * gt[..., None] * (0.5 + 0.5 * fr)

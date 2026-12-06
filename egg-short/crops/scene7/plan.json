@@ -1,0 +1,29 @@
+{
+ "_comment": "Scene 7, the hatching (0:36-0:42, 6 s = 72 frames). 00 = frames/scene6/16.png (she sits at the rim, eyes shut). One close-up chain K round her (K_in.png, one Gemini chat, moves in order). Build: python3 build/scene7.py",
+ "chains": {
+  "K": {
+   "egg": "the hero sitting at the rim, then the bird",
+   "target": [0.6, 0.5, 0.84, 0.66]
+  }
+ },
+ "moves": {},
+ "cx": 1020,
+ "by": 1640,
+ "_cx_by": "her bottom centre in 00 (frame px): where a cut-and-laid picture stands",
+ "feather": 18,
+ "oval_pad": 0,
+ "_oval": "a locked Gemini close-up is laid in inside a soft oval over K's target (grown by oval_pad px), feathered by feather px",
+ "K": {
+  "1": {"src": "K01"},
+  "2": {"src": "K02"},
+  "3": {"src": "K03"},
+  "4": {"src": "K04"},
+  "5": {"src": "K05"},
+  "6": {"src": "K06"},
+  "7": {"src": "K07"},
+  "8": {"src": "K08"},
+  "9": {"src": "K09"},
+  "boxes": {},
+  "_": "per move: src (file stem in crops/scene7, any extension); mode auto (paste if it locks, else lay) | paste | lay; for lay: box [x0,y0,x1,y1] in source px round egg/bird and shell pieces (or boxes[src]), cx, by, scale, angle, shadow"
+ }
+}

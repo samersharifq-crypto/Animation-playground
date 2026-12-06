@@ -127,6 +127,36 @@ def main(cfg_path):
             Ln = int(0.03 * SR); tt = np.arange(Ln) / SR
             place(np.sin(2 * np.pi * 900 * tt) * np.exp(-tt * 180), at[m], 0.08, pan=-0.6)
 
+    # scene 7, the hatching. crack: dry eggshell ticks (a short burst of clicks) on these moves;
+    # rattle: the shell trembles on the grass; hum: a warm low swell with the light (keys by move);
+    # chirp: the new bird's small voice
+    for j, m in enumerate(snd.get('crack', [])):
+        if m not in at: continue
+        for i in range(int(rng.integers(3, 6))):
+            Ln = int(0.012 * SR); tt = np.arange(Ln) / SR
+            c = rng.standard_normal(Ln) * np.exp(-tt * 600)
+            c = c - lp(c, 1800, 1)
+            place(c / (np.abs(c).max() + 1e-6), at[m] + 0.02 + i * rng.uniform(0.025, 0.07), 0.22 * rng.uniform(0.6, 1), pan=-0.5)
+    for m in snd.get('rattle', []):
+        if m not in at: continue
+        span = end[m] - at[m]; Ln = int(span * SR); tt = np.arange(Ln) / SR
+        r = lp(rng.standard_normal(Ln), 2500, 1) * (np.sin(2 * np.pi * 14 * tt) > 0.3) * np.sin(np.pi * tt / span)
+        place(r / (np.abs(r).max() + 1e-6), at[m], 0.09, pan=-0.5)
+    if snd.get('hum'):
+        hk = sorted((at[int(k)], v) for k, v in snd['hum'].items() if int(k) in at)
+        hv = lp(np.interp(t, [x for x, _ in hk], [v for _, v in hk]), 3, 1)
+        hm = sum(a * np.sin(2 * np.pi * f * t + p) for f, a, p in [(130.8, 1, 0), (196, 0.6, 1), (261.6, 0.35, 2), (329.6, 0.2, 3)])
+        hm *= 1 + 0.15 * np.sin(2 * np.pi * 0.6 * t)
+        hm /= np.abs(hm).max()
+        L += hm * hv * 0.9; R += hm * hv * 0.9
+    for m in snd.get('chirp', []):
+        if m not in at: continue
+        for i in range(2 if m == snd['chirp'][-1] else 1):
+            Ln = int(0.09 * SR); tt = np.arange(Ln) / SR
+            f = 2600 + 1500 * np.sin(np.pi * tt / 0.09)
+            ch = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.sin(np.pi * tt / 0.09) ** 2
+            place(ch, at[m] + 0.15 + i * 0.16, 0.12, pan=-0.45)
+
     # the hero's heart: starts when she gets worried, slow and soft
     hb = snd.get('worry_heartbeat_from')
     if hb in at:
@@ -136,9 +166,10 @@ def main(cfg_path):
         # heart_period [first, fastest, quicker by each beat]: scene 5 starts where 4 left off and races
         p0, pmin, dp = snd.get('heart_period', [0.9, 0.72, 0.03])
         # heart_calm {"from": move, "period": slowest, "by": slower by each beat, "gain": softest}: she settles
-        hc = snd.get('heart_calm', {}); calm = at.get(hc.get('from'), 1e9); g = 1.0
+        hc = snd.get("heart_calm", {}); calm = at.get(hc.get("from"), 1e9); g = snd.get("heart_gain", 1.0)   # heart_gain: how loud it starts (scene 7 picks up her calm heart)
         x = at[hb]; period = p0
-        while x < DUR - 0.3:
+        stop = at.get(snd.get('heart_stop'), 1e9)   # scene 7: her heart stops as the shell opens
+        while x < min(DUR - 0.3, stop):
             place(thump(1.0), x, 0.42 * g, pan=-0.5); place(thump(0.6), x + min(0.17, period * 0.3), 0.42 * g, pan=-0.5)
             x += period
             if x < calm: period = max(pmin, period - dp)

@@ -1,0 +1,108 @@
+{
+ "name": "scene7",
+ "_comment": "Scene 7, the hatching (0:36-0:42, 6 s = 72 frames). 00 = scene6/16 (she sits, eyes shut, no music). A crack of warm light (1), it spreads (2), the shell trembles (3), a piece breaks off and light beams out (4), an orange beak pokes out (5), the top lifts and the bird's head comes up (6), it stands and spreads its wings, the shell falls apart (7), it opens its eyes among the pieces (8), shakes its feathers and looks to the rim (9). Her heart stops on 4; the warm light swells with a low hum and fades as the bird stands. Frames: python3 build/scene7.py",
+ "hold": 2,
+ "holds": {
+  "0": 6,
+  "1": 6,
+  "2": 6,
+  "3": 7,
+  "4": 6,
+  "5": 6,
+  "6": 8,
+  "7": 8,
+  "8": 10,
+  "9": 9
+ },
+ "skip": [],
+ "pick": {},
+ "ref": 0,
+ "colour_region": [
+  0.0,
+  0.0,
+  1.0,
+  0.45
+ ],
+ "glow": {
+  "x": 0.93,
+  "y": 0.615,
+  "r": 0.72,
+  "pulse": 0.22,
+  "keys": {
+   "0": 0.15,
+   "9": 0.15
+  }
+ },
+ "light": {
+  "x": 0.709,
+  "y": 0.575,
+  "r": 0.36,
+  "pulse": 0.12,
+  "squash": 1.1,
+  "keys": {
+   "0": 0.0,
+   "1": 0.2,
+   "2": 0.32,
+   "3": 0.42,
+   "4": 0.7,
+   "5": 0.75,
+   "6": 0.9,
+   "7": 0.75,
+   "8": 0.4,
+   "9": 0.3
+  }
+ },
+ "sound": {
+  "music": {
+   "0": 0.0
+  },
+  "laugh": [],
+  "whisper": [],
+  "steps": [
+   8
+  ],
+  "lift": [],
+  "blink": [
+   8
+  ],
+  "crack": [
+   1,
+   2,
+   3,
+   4,
+   6,
+   7
+  ],
+  "rattle": [
+   3
+  ],
+  "hum": {
+   "0": 0.0,
+   "1": 0.03,
+   "3": 0.06,
+   "4": 0.1,
+   "6": 0.13,
+   "7": 0.1,
+   "8": 0.05,
+   "9": 0.035
+  },
+  "chirp": [
+   8,
+   9
+  ],
+  "worry_heartbeat_from": 0,
+  "heart_period": [
+   1.3,
+   1.3,
+   0.0
+  ],
+  "heart_gain": 0.5,
+  "heart_calm": {
+   "from": 0,
+   "period": 1.5,
+   "by": 0.05,
+   "gain": 0.35
+  },
+  "heart_stop": 4
+ }
+}
