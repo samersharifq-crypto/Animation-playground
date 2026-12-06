@@ -94,6 +94,7 @@ def main(cfg_path):
     # laughing: gibberish laugh bursts on the laugh moves; each one comes back from below the
     # edge as an echo (later, darker, quieter, from the right where the drop is)
     ec = snd.get('echo', {})
+    echo_on = snd.get('echo_on', False)   # no echoes in the film now (the owner's call): set echo_on to bring them back
     for j, lg in enumerate(snd.get('laugh', [])):
         m = lg['move']
         if m not in at: continue
@@ -110,7 +111,7 @@ def main(cfg_path):
         clip /= np.abs(clip).max() + 1e-6
         g, pan = lg.get('gain', 0.3), lg.get('pan', 0.0)
         place(clip, at[m] + lg.get('at', 0.03), g, pan)
-        if ec.get('on', True):
+        if echo_on and ec.get('on', True):
             e = clip
             for i in range(ec.get('taps', 4)):
                 e = lp(e, ec.get('lp', 900) / (1 + 0.4 * i), 1)
@@ -125,7 +126,7 @@ def main(cfg_path):
         clip = gibberish.say(tk['say'], tk.get('voice', 'egg_a'), tk.get('len', 0.5), seed=200 + j)
         g, pan, w0 = tk.get('gain', 0.22), tk.get('pan', 0.0), at[m] + tk.get('at', 0.03)
         place(clip, w0, g, pan)
-        if tk.get('echo'):
+        if echo_on and tk.get('echo'):
             e = clip
             for i in range(ec.get('taps', 3)):
                 e = lp(e, ec.get('lp', 900) / (1 + 0.4 * i), 1)
@@ -200,9 +201,29 @@ def main(cfg_path):
         ch *= 0.6 + 0.4 * (tt < 0.1)   # two notes: a little dip between
         place(ch, at[m] + 0.05, 0.1, pan=0.1)
         e = ch
-        for i in range(3):
+        for i in range(3 if echo_on else 0):
             e = lp(e, 2500 / (1 + 0.5 * i), 1)
             place(e, at[m] + 0.05 + 0.42 * (i + 1), 0.1 * 0.4 ** (i + 1), pan=-0.3 + 0.3 * i)
+
+    # scene 8: the word on the bird's flight ("word" {"move", "at", "settle", "gain"}): a soft rising
+    # breath up to the moment the letters settle, a warm low clay thump and a bright clean shimmer (no echo)
+    wd = snd.get('word')
+    if wd and wd['move'] in at:
+        t0 = at[wd['move']] + wd.get('at', 0.0); rise = wd.get('settle', 0.55); g = wd.get('gain', 0.25)
+        Ln = int(rise * SR); tt = np.arange(Ln) / SR; u = tt / rise
+        nz = rng.standard_normal(Ln)
+        r = (lp(nz, 900 + 3500 * u[-1], 1) - lp(nz, 300, 1)) * u ** 2.2
+        r += 0.5 * np.sin(2 * np.pi * np.cumsum(220 + 440 * u ** 1.5) / SR) * u ** 3
+        place(r / (np.abs(r).max() + 1e-6), t0, g * 0.6, pan=0.2)
+        Ln = int(0.35 * SR); tt = np.arange(Ln) / SR
+        th = np.sin(2 * np.pi * (70 + 50 * np.exp(-tt * 30)) * tt) * np.exp(-tt * 14)
+        th += 0.4 * lp(rng.standard_normal(Ln), 700, 1) * np.exp(-tt * 40)
+        place(th / np.abs(th).max(), t0 + rise, g, pan=0.0)
+        Ln = int(1.6 * SR); tt = np.arange(Ln) / SR
+        sh = sum(a * np.sin(2 * np.pi * f * tt) * np.exp(-tt * d) for f, a, d in
+                 [(523.3, 1, 2.2), (784, 0.7, 2.8), (1046.5, 0.5, 3.4), (1568, 0.3, 4.5), (2093, 0.2, 6)])
+        sh *= np.minimum(1, tt / 0.01)
+        place(sh / np.abs(sh).max(), t0 + rise + 0.01, g * 0.35, pan=0.15)
 
     # the hero's heart: starts when she gets worried, slow and soft
     hb = snd.get('worry_heartbeat_from')
