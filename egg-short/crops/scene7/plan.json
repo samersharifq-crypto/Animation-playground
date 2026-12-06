@@ -3,7 +3,12 @@
  "chains": {
   "K": {
    "egg": "the hero sitting at the rim, then the bird",
-   "target": [0.6, 0.5, 0.84, 0.66]
+   "target": [
+    0.6,
+    0.5,
+    0.84,
+    0.66
+   ]
   }
  },
  "moves": {},
@@ -14,16 +19,56 @@
  "oval_pad": 0,
  "_oval": "a locked Gemini close-up is laid in inside a soft oval over K's target (grown by oval_pad px), feathered by feather px",
  "K": {
-  "1": {"src": "K01"},
-  "2": {"src": "K02"},
-  "3": {"src": "K03"},
-  "4": {"src": "K04"},
-  "5": {"src": "K05"},
-  "6": {"src": "K06"},
-  "7": {"src": "K07"},
-  "8": {"src": "K08"},
-  "9": {"src": "K09"},
+  "1": {
+   "src": "K01"
+  },
+  "2": {
+   "src": "K02"
+  },
+  "3": {
+   "src": "K03"
+  },
+  "4": {
+   "src": "K04"
+  },
+  "5": {
+   "src": "K05"
+  },
+  "6": {
+   "src": "K06"
+  },
+  "7": {
+   "src": "K07",
+   "oval": [
+    0.0,
+    0.2,
+    1.0,
+    0.88
+   ],
+   "feather": 24
+  },
+  "8": {
+   "src": "K08",
+   "oval": [
+    0.0,
+    0.2,
+    1.0,
+    0.88
+   ],
+   "feather": 24
+  },
+  "9": {
+   "src": "K09",
+   "oval": [
+    0.0,
+    0.2,
+    1.0,
+    0.88
+   ],
+   "feather": 24
+  },
   "boxes": {},
-  "_": "per move: src (file stem in crops/scene7, any extension); mode auto (paste if it locks, else lay) | paste | lay; for lay: box [x0,y0,x1,y1] in source px round egg/bird and shell pieces (or boxes[src]), cx, by, scale, angle, shadow"
+  "_": "per move: src (file stem in crops/scene7, any extension); mode auto (paste if it locks, else lay) | paste | lay; for lay: box [x0,y0,x1,y1] in source px round egg/bird and shell pieces (or boxes[src]), cx, by, scale, angle, shadow",
+  "_7": "K07.jpg: bird up, eyes open, shell pieces round it (Gemini skipped closed eyes). K07_eyes_on_grass.jpg: the same with her two clay eyes lying on the grass, not used. K08 (eyes closed -> open) never came: 7 stands in"
  }
 }

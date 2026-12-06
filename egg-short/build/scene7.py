@@ -49,20 +49,25 @@ def ring_match(ed, orig, inner):
     """colour the Gemini close-up like ours, measured only outside the oval (`inner` < 0.05):
     the light inside it must stay warm, not be matched away."""
     sel = inner < 0.05
+    if sel.sum() < 2000: sel = inner < 0.6   # the oval covers almost all: measure on its soft edge
     a = cv2.cvtColor(ed, cv2.COLOR_BGR2LAB).astype(np.float32); b = cv2.cvtColor(orig, cv2.COLOR_BGR2LAB).astype(np.float32)
     a = (a - a[sel].mean(0)) * (b[sel].std(0) / (a[sel].std(0) + 1e-3)) + b[sel].mean(0)
     return cv2.cvtColor(np.clip(a, 0, 255).astype(np.uint8), cv2.COLOR_LAB2BGR)
 
 
-def paste_whole(pl, base, img):
+def paste_whole(pl, base, img, l=None):
     """Gemini's close-up locked onto ours and laid in inside the oval. None if it won't lock."""
     b = crops.boxes(SCENE, base)['K']; x0, y0, x1, y1 = b['crop']; w, h = x1 - x0, y1 - y0
     orig = base[y0:y1, x0:x1]
     ed, ok = crops.lock(crops.fit(img, w, h), orig)
     if not ok: return None
     tx0, ty0, tx1, ty1 = b['target']
-    pad = pl.get('oval_pad', 0)
-    m = oval(orig.shape, [tx0 - x0 - pad, ty0 - y0 - pad, tx1 - x0 + pad, ty1 - y0 + pad], pl.get('feather', 18))
+    l = l or {}
+    if 'oval' in l:   # this move's own oval, fractions of the close-up (shell pieces spread wide)
+        ox0, oy0, ox1, oy1 = l['oval']; ob = [ox0 * w, oy0 * h, ox1 * w, oy1 * h]
+    else:
+        pad = l.get('oval_pad', pl.get('oval_pad', 0)); ob = [tx0 - x0 - pad, ty0 - y0 - pad, tx1 - x0 + pad, ty1 - y0 + pad]
+    m = oval(orig.shape, ob, l.get('feather', pl.get('feather', 18)))
     ed = ring_match(ed, orig, m)
     out = base.copy()
     out[y0:y1, x0:x1] = (ed * m[..., None] + orig * (1 - m[..., None])).astype(np.uint8)
@@ -113,7 +118,7 @@ def frame(pl, base, plate, mv):
     img = cv2.imread(crops.find(C, src))
     mode = l.get('mode', 'auto'); out = None
     if mode in ('auto', 'paste'):
-        out = paste_whole(pl, base, img)
+        out = paste_whole(pl, base, img, l)
         if out is None and mode == 'paste': sys.exit(f'move {mv:02d}: {src} will not lock onto K_in.png; set mode "lay"')
     how = 'pasted whole'
     if out is None:
