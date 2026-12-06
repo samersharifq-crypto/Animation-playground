@@ -445,5 +445,15 @@
    }
   ]
  },
- "_scrub": "per Gemini picture: boxes (its own px) of things that must go (Z2: tiny people Gemini put on the heap and the rim). dx/dy: cover with the patch that far away; none: inpaint"
+ "_scrub": "per Gemini picture: boxes (its own px) of things that must go (Z2: tiny people Gemini put on the heap and the rim). dx/dy: cover with the patch that far away; none: inpaint",
+ "levels": {
+  "3": {
+   "s": 0.45,
+   "o": [
+    324,
+    451
+   ]
+  }
+ },
+ "_levels": "where the nearer view sits in a Gemini picture, set by hand when the lock is wrong (in cut mode it only sets where each shot eases back towards): s = fraction of the width, o = top-left in frame px (1438 x 2576). Z3: round the clifftop"
 }
