@@ -1,8 +1,10 @@
 {
  "name": "scene10",
- "_comment": "Scene 10, the logo (0:54-0:57, 3 s = 36 frames): the sea of shells goes out of focus and dark (0-3), the name lands in orange clay and settles (4-7), the line is pressed in (8-9), then holds with the clay boiling. Frames: python3 build/scene10.py",
+ "_comment": "Scene 10, the channel's logo (0:54-0:57, 3 s = 36 frames): the sea of shells fades to the logo's cream (0-2), the \u0628 lands (3-5), its eye opens (6-7), blinks (9-10), the name block lands (11-12), holds (13). Frames: python3 build/scene10.py",
  "hold": 2,
- "holds": {},
+ "holds": {
+  "13": 10
+ },
  "skip": [],
  "pick": {},
  "ref": 0,
@@ -25,19 +27,27 @@
   "whisper": [],
   "wind": {
    "0": 2.4,
-   "3": 0.8,
-   "9": 0.35
+   "2": 0.6,
+   "8": 0.3
   },
   "steps": [
-   5,
-   9
+   4,
+   11
   ],
   "steps_pan": 0.0,
+  "blink": [
+   7,
+   9,
+   10
+  ],
   "hum": {
    "0": 0.0,
-   "4": 0.0,
-   "6": 0.05,
-   "17": 0.04
-  }
- }
+   "3": 0.0,
+   "5": 0.04,
+   "13": 0.04
+  },
+  "blink_pan": 0.0
+ },
+ "grain": 0.012,
+ "flicker": 0.01
 }

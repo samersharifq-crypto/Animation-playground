@@ -106,6 +106,25 @@
    7
   ],
   "worry_heartbeat_from": 0,
-  "blink": []
+  "blink": [],
+  "talk": [
+   {
+    "move": 10,
+    "say": "ooh",
+    "voice": "egg_b",
+    "len": 0.6,
+    "gain": 0.2,
+    "pan": 0.55
+   },
+   {
+    "move": 11,
+    "say": "wee",
+    "voice": "egg_b",
+    "len": 0.55,
+    "gain": 0.22,
+    "pan": 0.6,
+    "echo": true
+   }
+  ]
  }
 }

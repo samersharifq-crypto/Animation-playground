@@ -7,6 +7,9 @@ gibberish egg voices (the pitched-up recordings in egg-voice-tests/) and the her
 import json, os, subprocess, sys, wave
 import numpy as np
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import gibberish
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 VOICES = os.path.join(os.path.dirname(ROOT), 'egg-voice-tests')
@@ -71,6 +74,7 @@ def main(cfg_path):
     if snd.get('music_cut') in at:   # the music stops dead on this move (scene 6: she closes her eyes)
         k = int((at[snd['music_cut']] + snd.get('music_cut_at', 0.0)) * SR); fk = int(0.03 * SR)
         mvol[k:k + fk] *= np.linspace(1, 0, len(mvol[k:k + fk])); mvol[k + fk:] = 0
+    if not snd.get('music_on', False): mvol[:] = 0   # the film has no music now (the owner's call): set music_on to bring it back
     L += mus * mvol * 0.75; R += mus * mvol * 1.1
 
     # whispering: two eggs lean together, short gibberish bursts, breathy and quiet
@@ -93,12 +97,15 @@ def main(cfg_path):
     for j, lg in enumerate(snd.get('laugh', [])):
         m = lg['move']
         if m not in at: continue
-        src = load_voice(lg.get('voice', 'egg_a'))
-        k0 = int(lg.get('from', 0.1) * SR); span = lg.get('len', end[m] - at[m] + 0.2)
-        clip = src[k0:k0 + int(span * SR)].copy()
-        if lg.get('ha', True):   # chop it into ha-ha-ha pulses
-            tt = np.arange(len(clip)) / SR
-            clip *= 0.35 + 0.65 * np.clip(np.sin(2 * np.pi * lg.get('rate', 6.5) * tt), 0, 1) ** 0.7
+        span = lg.get('len', end[m] - at[m] + 0.2)
+        if lg.get('recorded'):   # the old way: the owner's own voice, pitched up (egg-voice-tests/)
+            src = load_voice(lg.get('voice', 'egg_a'))
+            k0 = int(lg.get('from', 0.1) * SR); clip = src[k0:k0 + int(span * SR)].copy()
+            if lg.get('ha', True):   # chop it into ha-ha-ha pulses
+                tt = np.arange(len(clip)) / SR
+                clip *= 0.35 + 0.65 * np.clip(np.sin(2 * np.pi * lg.get('rate', 6.5) * tt), 0, 1) ** 0.7
+        else:   # made-up creature giggles (build/gibberish.py)
+            clip = gibberish.say('laugh', lg.get('voice', 'egg_a'), span, seed=100 + j)
         fl = min(len(clip) // 4, int(0.06 * SR)); clip[:fl] *= np.linspace(0, 1, fl); clip[-fl:] *= np.linspace(1, 0, fl)
         clip /= np.abs(clip).max() + 1e-6
         g, pan = lg.get('gain', 0.3), lg.get('pan', 0.0)
@@ -109,6 +116,20 @@ def main(cfg_path):
                 e = lp(e, ec.get('lp', 900) / (1 + 0.4 * i), 1)
                 place(e, at[m] + lg.get('at', 0.03) + ec.get('delay', 0.34) * (i + 1),
                       g * ec.get('decay', 0.42) ** (i + 1), ec.get('pan', 0.7))
+
+    # made-up egg talk (build/gibberish.py): {"move", "say": chat|ooh|wee|huh|laugh, "voice", "len",
+    # "gain", "pan", "at", "echo": true = comes back from below like the laughs}
+    for j, tk in enumerate(snd.get('talk', [])):
+        m = tk['move']
+        if m not in at: continue
+        clip = gibberish.say(tk['say'], tk.get('voice', 'egg_a'), tk.get('len', 0.5), seed=200 + j)
+        g, pan, w0 = tk.get('gain', 0.22), tk.get('pan', 0.0), at[m] + tk.get('at', 0.03)
+        place(clip, w0, g, pan)
+        if tk.get('echo'):
+            e = clip
+            for i in range(ec.get('taps', 3)):
+                e = lp(e, ec.get('lp', 900) / (1 + 0.4 * i), 1)
+                place(e, w0 + ec.get('delay', 0.34) * (i + 1), g * ec.get('decay', 0.42) ** (i + 1), ec.get('pan', 0.7))
 
     # clay: soft pat on each foot put down, small squelch on each lift
     def pat(pitch):
@@ -128,7 +149,7 @@ def main(cfg_path):
     for m in snd.get('blink', []):
         if m in at:
             Ln = int(0.03 * SR); tt = np.arange(Ln) / SR
-            place(np.sin(2 * np.pi * 900 * tt) * np.exp(-tt * 180), at[m], 0.08, pan=-0.6)
+            place(np.sin(2 * np.pi * 900 * tt) * np.exp(-tt * 180), at[m], 0.08, pan=snd.get('blink_pan', -0.6))
 
     # scene 7, the hatching. crack: dry eggshell ticks (a short burst of clicks) on these moves;
     # rattle: the shell trembles on the grass; hum: a warm low swell with the light (keys by move);

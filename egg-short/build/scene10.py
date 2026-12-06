@@ -1,97 +1,88 @@
-"""Scene 10, the logo (0:54-0:57, 3 s = 36 frames): «بصيرة..» and «نرى ما وراء الحكاية».
+"""Scene 10, the logo (0:54-0:57, 3 s = 36 frames): the channel's own logo, as it is.
 
-The last view of scene 9 (the sea of shells) goes out of focus and dark, then the name lands
-as orange clay letters (the bird's colour), squashes and settles; the line under it is pressed
-in after. The letters are modelled, not drawn flat: a height map from the blurred text, small
-bumps and finger marks, lit from the top left, with a soft shadow on the background. Each
-drawing gets new fine marks and a hair of shift (the "boil" of hand-moved clay).
+The sea of shells (scene 9's last frame) goes soft and fades to the logo's cream. The ب lands
+(a small squash), its eye opens, blinks once, then the name with «نرى ما وراء الحكاية» and
+«تاريخ • علوم • وثائقيات • تأملات» lands under it. Drawings on twos like the rest of the film.
 
   python3 build/scene10.py      # frames/scene10/00.png ...
 
-Fonts (assets/fonts, SIL Open Font License): Aref Ruqaa Bold (the name), Amiri Bold (the line).
+Logo files (from the channel owner): assets/logo/icon_source.png (the ب with the eye, 1600 px
+square) and assets/logo/banner_source.png (5120 x 2880; the name block is cut from it). Both sit
+on the same cream, so every piece is laid with "darken" (np.minimum) on a cream frame: no
+cutting out needed.
 """
 import os, sys
 import numpy as np
 import cv2
-from PIL import Image, ImageDraw, ImageFont
 
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 import crops
 
-F = crops.fdir('scene10'); FONTS = os.path.join(ROOT, 'assets', 'fonts')
-NAME, LINE = 'بصيرة..', 'نرى ما وراء الحكاية'
-ORANGE = (60, 150, 235)   # BGR, the bird
-CREAM = (185, 218, 240)
+F = crops.fdir('scene10'); LOGO = os.path.join(ROOT, 'assets', 'logo')
+ICON_BOX = (440, 650, 1160, 1280)        # icon_source.png: the ب and its eye
+EYE = (800, 1158, 120)                   # icon_source.png: eye centre and radius (with its ring)
+EYE_TOP = 1030                           # icon_source.png: everything below this row is the eye
+NAME_BOX = (1815, 1110, 2620, 1790)      # banner_source.png: name, line and the four subjects
 
-# drawings: background (blur, dark), name (scale, angle, alpha), line (scale, alpha)
+# per drawing: fade (0 = scene 9, 1 = cream), icon (scale) or None, eye (open 0..1) or None, name (scale) or None
 DRAW = [
-    dict(bg=(0.0, 1.0)), dict(bg=(0.35, 0.75)), dict(bg=(0.7, 0.5)), dict(bg=(1.0, 0.32)),
-    dict(bg=(1.0, 0.28), name=(0.88, -3.0)), dict(bg=(1.0, 0.28), name=(1.05, 1.0)),
-    dict(bg=(1.0, 0.28), name=(0.98, -0.4)), dict(bg=(1.0, 0.28), name=(1.0, 0.0)),
-    dict(bg=(1.0, 0.28), name=(1.0, 0.0), line=0.94), dict(bg=(1.0, 0.28), name=(1.0, 0.0), line=1.02),
-] + [dict(bg=(1.0, 0.28), name=(1.0, 0.0), line=1.0)] * 8
+    (0.35, None, None, None), (0.7, None, None, None), (1.0, None, None, None),
+    (1.0, 0.92, None, None), (1.0, 1.04, None, None), (1.0, 1.0, None, None),
+    (1.0, 1.0, 0.15, None), (1.0, 1.0, 1.0, None), (1.0, 1.0, 1.0, None),
+    (1.0, 1.0, 0.1, None), (1.0, 1.0, 1.0, None),
+    (1.0, 1.0, 1.0, 0.96), (1.0, 1.0, 1.0, 1.0), (1.0, 1.0, 1.0, 1.0),
+]
+HOLDS = [2] * 13 + [10]   # 36 frames
 
 
-def text_mask(txt, font, size, W, scale=4):
-    ft = ImageFont.truetype(os.path.join(FONTS, font), size * scale, layout_engine=ImageFont.Layout.RAQM)
-    im = Image.new('L', (W * scale, size * scale * 3), 0)
-    ImageDraw.Draw(im).text((W * scale // 2, size * scale * 3 // 2), txt, font=ft, fill=255, anchor='mm', direction='rtl')
-    m = np.asarray(im, np.float32) / 255
-    ys = np.nonzero(m.max(1) > 0)[0]; m = m[max(0, ys[0] - 40 * scale):ys[-1] + 40 * scale]
-    return cv2.resize(m, (m.shape[1] // scale, m.shape[0] // scale), interpolation=cv2.INTER_AREA)
+def pieces():
+    ic = cv2.imread(os.path.join(LOGO, 'icon_source.png')); bn = cv2.imread(os.path.join(LOGO, 'banner_source.png'))
+    bg = ic[5, 5].astype(np.uint8)
+    x0, y0, x1, y1 = ICON_BOX; icon = ic[y0:y1, x0:x1].copy()
+    ex, ey, er = EYE[0] - x0, EYE[1] - y0, EYE[2]
+    body = icon.copy(); body[EYE_TOP - y0:] = bg
+    x0, y0, x1, y1 = NAME_BOX; name = bn[y0:y1, x0:x1].copy()
+    return bg, icon, body, (ex, ey, er), name
 
 
-def clay(mask, colour, rng, round_px):
-    """shade a flat letter mask as soft clay: rounded edges, bumps, finger marks."""
-    h, w = mask.shape
-    height = cv2.GaussianBlur(mask, (0, 0), round_px)
-    height = np.minimum(height, 0.55) / 0.55   # flat-ish tops, rounded sides
-    bumps = cv2.GaussianBlur(rng.standard_normal((h, w)).astype(np.float32), (0, 0), round_px * 1.2)
-    marks = cv2.GaussianBlur(rng.standard_normal((h, w)).astype(np.float32), (0, 0), 1.6)
-    height = height * 6 + bumps * 1.6 + marks * 0.25
-    gx = cv2.Sobel(height, cv2.CV_32F, 1, 0, ksize=5) / 32; gy = cv2.Sobel(height, cv2.CV_32F, 0, 1, ksize=5) / 32
-    n = np.dstack([-gx, -gy, np.ones_like(gx)]); n /= np.linalg.norm(n, axis=2, keepdims=True)
-    L = np.array([-0.5, -0.6, 0.62]); L /= np.linalg.norm(L)
-    diff = np.clip((n * L).sum(2), 0, 1)
-    hv = L + np.array([0, 0, 1.0]); hv /= np.linalg.norm(hv)
-    spec = np.clip((n * hv).sum(2), 0, 1) ** 24 * 0.18
-    col = np.array(colour, np.float32)[None, None] / 255
-    out = col * (0.38 + 0.75 * diff[..., None]) + spec[..., None]
-    return np.clip(out, 0, 1), mask
+def eye_state(icon, body, eye, bg, k):
+    """the icon with its eye open k (1 = open, small = shut: squashed to a line); None = no eye."""
+    if k is None: return body
+    if k >= 1: return icon
+    ex, ey, er = eye; out = icon.copy()
+    p = icon[ey - er:ey + er, ex - er:ex + er]
+    h = max(2, int(2 * er * k)); sq = cv2.resize(p, (2 * er, h), interpolation=cv2.INTER_AREA)
+    out[ey - er:ey + er, ex - er:ex + er] = bg; out[ey - h // 2:ey - h // 2 + h, ex - er:ex + er] = sq
+    return out
 
 
-def place(bg, layer, m, cx, cy, s, ang, alpha=1.0, shadow=True):
-    H, W = bg.shape[:2]; h, w = m.shape
-    M = cv2.getRotationMatrix2D((w / 2, h / 2), ang, s); M[0, 2] += cx - w / 2; M[1, 2] += cy - h / 2
-    lw = cv2.warpAffine(layer, M, (W, H)); mw = cv2.warpAffine(m, M, (W, H)) * alpha
-    if shadow:
-        sh = cv2.GaussianBlur(np.roll(np.roll(mw, 14, 0), 10, 1), (0, 0), 12)
-        bg = bg * (1 - 0.6 * sh[..., None])
-    return lw * mw[..., None] + bg * (1 - mw[..., None])
+def lay(frame, img, cx, cy, width, s, bg):
+    """darken-lay img (on cream) centred at (cx, cy), width px wide, scaled by s (the squash)."""
+    k = width / img.shape[1] * s; h, w = img.shape[:2]
+    M = np.float32([[k, 0, cx - w * k / 2], [0, k * (1 / s if s > 1 else 1), cy - h * k / 2]])   # a landing squash: wider, not taller
+    lw = cv2.warpAffine(img, M, (frame.shape[1], frame.shape[0]), flags=cv2.INTER_AREA if k < 1 else cv2.INTER_CUBIC,
+                        borderMode=cv2.BORDER_CONSTANT, borderValue=[int(v) for v in bg])
+    return np.minimum(frame, lw)
 
 
 def build():
     os.makedirs(F, exist_ok=True)
-    last = cv2.imread(os.path.join(crops.fdir('scene9'), '35.png')).astype(np.float32) / 255
+    for f in os.listdir(F):
+        if f.endswith('.png'): os.remove(os.path.join(F, f))
+    last = cv2.imread(os.path.join(crops.fdir('scene9'), '35.png'))
     H, W = last.shape[:2]
-    name_m = text_mask(NAME, 'ArefRuqaa-Bold.ttf', 380, W)
-    line_m = text_mask(LINE, 'Amiri-Bold.ttf', 104, W)
-    warm = np.array([0.12, 0.14, 0.18], np.float32)   # BGR, a warm dark brown
-    for i, d in enumerate(DRAW):
-        rng = np.random.default_rng(100 + i)
-        b, k = d['bg']
-        fr = cv2.GaussianBlur(last, (0, 0), 0.1 + 28 * b) if b else last.copy()
-        fr = fr * k + warm * (1 - k) * b
-        jx, jy = rng.normal(0, 1.2, 2)
-        if 'name' in d:
-            s, ang = d['name']; lay, m = clay(name_m, ORANGE, rng, 9)
-            fr = place(fr, lay, m, W / 2 + jx, H * 0.44 + jy, s, ang + rng.normal(0, 0.15))
-        if 'line' in d:
-            lay, m = clay(line_m, CREAM, rng, 3.5)
-            fr = place(fr, lay, m, W / 2 + jx, H * 0.575 + jy, d['line'], rng.normal(0, 0.15))
-        cv2.imwrite(os.path.join(F, f'{i:02d}.png'), (np.clip(fr, 0, 1) * 255).astype(np.uint8))
-        print(f'move {i:02d}: ' + (', '.join(k for k in ('name', 'line') if k in d) or 'background'))
+    bg, icon, body, eye, name = pieces()
+    cream = np.empty_like(last); cream[:] = bg
+    for i, (fade, si, ek, sn) in enumerate(DRAW):
+        soft = cv2.GaussianBlur(last, (0, 0), 1 + 30 * fade)
+        fr = (soft * (1 - fade) + cream.astype(np.float32) * fade).astype(np.uint8)
+        if si is not None:
+            fr = lay(fr, eye_state(icon, body, eye, bg, ek), W / 2, H * 0.36, W * 0.40, si, bg)
+        if sn is not None:
+            fr = lay(fr, name, W / 2, H * 0.62, W * 0.62, sn, bg)
+        cv2.imwrite(os.path.join(F, f'{i:02d}.png'), fr)
+    print(f'{len(DRAW)} drawings in frames/scene10; holds {HOLDS} = {sum(HOLDS)} frames')
 
 
 if __name__ == '__main__':

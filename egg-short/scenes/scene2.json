@@ -58,6 +58,32 @@
    1
   ],
   "worry_heartbeat_from": 8,
-  "blink": []
+  "blink": [],
+  "talk": [
+   {
+    "move": 4,
+    "say": "ooh",
+    "voice": "egg_a",
+    "len": 0.8,
+    "gain": 0.2,
+    "pan": 0.5
+   },
+   {
+    "move": 7,
+    "say": "wee",
+    "voice": "egg_a",
+    "len": 0.7,
+    "gain": 0.22,
+    "pan": 0.6,
+    "echo": true
+   }
+  ],
+  "echo": {
+   "delay": 0.34,
+   "taps": 3,
+   "decay": 0.42,
+   "lp": 900,
+   "pan": 0.7
+  }
  }
 }

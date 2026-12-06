@@ -56,6 +56,42 @@
   "blink": [
    15,
    16
-  ]
+  ],
+  "talk": [
+   {
+    "move": 0,
+    "say": "chat",
+    "voice": "egg_b",
+    "len": 0.7,
+    "gain": 0.13,
+    "pan": 0.35,
+    "at": 0.35
+   },
+   {
+    "move": 0,
+    "say": "chat",
+    "voice": "egg_c",
+    "len": 0.5,
+    "gain": 0.12,
+    "pan": 0.05,
+    "at": 1.1
+   },
+   {
+    "move": 7,
+    "say": "chat",
+    "voice": "egg_a",
+    "len": 0.5,
+    "gain": 0.13,
+    "pan": 0.5,
+    "at": 0.1
+   }
+  ],
+  "echo": {
+   "delay": 0.34,
+   "taps": 3,
+   "decay": 0.42,
+   "lp": 900,
+   "pan": 0.7
+  }
  }
 }

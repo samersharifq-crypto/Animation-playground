@@ -111,6 +111,43 @@
    0.42,
    0.025
   ],
-  "blink": []
+  "blink": [],
+  "talk": [
+   {
+    "move": 2,
+    "say": "ooh",
+    "voice": "egg_a",
+    "len": 0.4,
+    "gain": 0.18,
+    "pan": 0.5
+   },
+   {
+    "move": 3,
+    "say": "wee",
+    "voice": "egg_a",
+    "len": 0.4,
+    "gain": 0.2,
+    "pan": 0.6,
+    "echo": true
+   },
+   {
+    "move": 6,
+    "say": "wee",
+    "voice": "egg_b",
+    "len": 0.4,
+    "gain": 0.2,
+    "pan": 0.6,
+    "echo": true
+   },
+   {
+    "move": 11,
+    "say": "wee",
+    "voice": "egg_c",
+    "len": 0.45,
+    "gain": 0.2,
+    "pan": 0.6,
+    "echo": true
+   }
+  ]
  }
 }

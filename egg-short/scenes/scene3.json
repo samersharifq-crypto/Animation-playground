@@ -50,6 +50,50 @@
    3
   ],
   "worry_heartbeat_from": 0,
-  "blink": []
+  "blink": [],
+  "talk": [
+   {
+    "move": 1,
+    "say": "huh",
+    "voice": "egg_c",
+    "len": 0.4,
+    "gain": 0.22,
+    "pan": 0.45,
+    "at": 0.15
+   },
+   {
+    "move": 2,
+    "say": "chat",
+    "voice": "egg_c",
+    "len": 0.45,
+    "gain": 0.17,
+    "pan": 0.45,
+    "at": 0.2
+   },
+   {
+    "move": 5,
+    "say": "ooh",
+    "voice": "egg_c",
+    "len": 0.75,
+    "gain": 0.2,
+    "pan": 0.55
+   },
+   {
+    "move": 6,
+    "say": "wee",
+    "voice": "egg_c",
+    "len": 0.6,
+    "gain": 0.22,
+    "pan": 0.6,
+    "echo": true
+   }
+  ],
+  "echo": {
+   "delay": 0.34,
+   "taps": 3,
+   "decay": 0.42,
+   "lp": 900,
+   "pan": 0.7
+  }
  }
 }
