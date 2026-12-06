@@ -6,7 +6,8 @@
   glow from below;
 - a few orange and cream feathers knocked loose at the lift-off, drifting down;
 - a slow push-in on the hero alone (scene 6);
-- «ما يُغريك اليوم… قد يكسرك غداً» over the far shot of the sea of shells (scene 9);
+- «ما يُغريك اليوم… قد يكسرك غداً» over the far shot of the sea of shells (scene 9), word by word
+  on torn paper strips in the channel's colours, then it crumbles and blows away on the wind;
 - a gentle vignette over the film, gone once the logo's cream takes over in scene 10.
 
     python3 build/finish.py renders/all.mp4 renders/qishra_final.mp4
@@ -147,38 +148,122 @@ class Word:
 
 
 # ---------- the line over the far shot of the shells (scene 9) ----------
-LINES = ['ما  يُغريك  اليوم…', 'قد  يكسرك  غداً']    # two spaces: Kufi words sit close
+# The channel's text look (the torn-paper shorts): each word on a torn strip of paper, ink
+# #1d1a17 on cream #fbf7ee, the key words on terracotta #c8553d with cream ink. Words slap in one
+# by one; once the line is whole it holds, then crumbles and blows away on the wind.
+LINES = [[('ما', 0), ('يُغريك', 1), ('اليوم…', 0)], [('قد', 0), ('يكسرك', 1), ('غداً', 0)]]   # (word, key word)
 LINE_FONT = os.path.join(ROOT, 'assets', 'fonts', 'ReemKufi-Bold.ttf')
-LINE_SIZE = 112
-LINE_Y = [1050, 1205]                                # over the sea of shells, clear of the phone's buttons
-LINE_GAP = 0.9                                       # the second line comes this long after the first
+LINE_SIZE = 58
+LINE_Y = [1000, 1095]                                # over the sea of shells, clear of the phone's buttons
+WORD_STEP = 0.16                                     # one word after another
+LINE_PAUSE = 0.2                                     # a breath before the second line
+HOLD = 0.8                                           # whole, before the wind takes it
+CRUMBLE = 0.9                                        # the wind eats it from right to left in this long
+INK, CREAM, TERRA = (np.array(c, np.float32) / 255 for c in [(23, 26, 29), (238, 247, 251), (61, 85, 200)])   # BGR
+
+
+def strip_sprite(word, key, font, seed):
+    """an RGBA (float) torn strip of paper with the word on it."""
+    r = np.random.default_rng(seed)
+    bb = font.getbbox(word, direction='rtl', language='ar')
+    tw, th = bb[2] - bb[0], bb[3] - bb[1]
+    px, py = int(LINE_SIZE * 0.3), int(LINE_SIZE * 0.16)
+    w, h = tw + 2 * px, th + 2 * py
+    im = Image.new('L', (w, h), 0)
+    ImageDraw.Draw(im).text((px - bb[0], py - bb[1]), word, font=font, fill=255, direction='rtl', language='ar')
+    ink = np.asarray(im).astype(np.float32) / 255
+    paper = np.zeros((h, w), np.uint8)                                   # torn edges: wobbly polygon
+    n = 18
+    top = [(x, r.uniform(0, 4)) for x in np.linspace(0, w - 1, n)]
+    right = [(w - 1 - r.uniform(0, 5), y) for y in np.linspace(0, h - 1, 5)]
+    bot = [(x, h - 1 - r.uniform(0, 4)) for x in np.linspace(w - 1, 0, n)]
+    left = [(r.uniform(0, 5), y) for y in np.linspace(h - 1, 0, 5)]
+    cv2.fillPoly(paper, [np.array(top + right + bot + left, np.int32)], 255, cv2.LINE_AA)
+    paper = paper.astype(np.float32) / 255
+    grain = 1 + 0.05 * cv2.GaussianBlur(r.standard_normal((h, w)).astype(np.float32), (0, 0), 0.8)
+    bg, fg = (TERRA, CREAM) if key else (CREAM, INK)
+    rgb = bg * grain[..., None]
+    rgb = rgb * (1 - ink[..., None]) + fg * ink[..., None]
+    return np.dstack([rgb, paper])
 
 
 class Sentence:
     def __init__(self):
         font = ImageFont.truetype(LINE_FONT, LINE_SIZE)
-        self.lines = []
-        for txt, cy in zip(LINES, LINE_Y):
-            im = Image.new('L', (W, 260), 0)
-            ImageDraw.Draw(im).text((W // 2, 130), txt, font=font, fill=255, anchor='mm', direction='rtl', language='ar')
-            m = np.asarray(im).astype(np.float32) / 255
-            self.lines.append((m, cy - 130))
-        self.col = np.array([220, 236, 246], np.float32) / 255           # BGR cream, the logo's paper
+        r = np.random.default_rng(21)
+        self.words = []                                                  # (sprite, cx, cy, angle, start)
+        t = 0.0; gap = LINE_SIZE * 0.14
+        for li, (line, cy) in enumerate(zip(LINES, LINE_Y)):
+            sp = [strip_sprite(wd, k, font, 50 + 10 * li + j) for j, (wd, k) in enumerate(line)]
+            total = sum(x.shape[1] for x in sp) + gap * (len(sp) - 1)
+            x = W / 2 + total / 2                                        # right to left
+            for x_sp in sp:
+                cx = x - x_sp.shape[1] / 2; x -= x_sp.shape[1] + gap
+                self.words.append((x_sp, cx, cy + r.uniform(-4, 4), r.uniform(-2.5, 2.5), t)); t += WORD_STEP
+            t += LINE_PAUSE
+        self.built = t - WORD_STEP + 0.25                                # the last word has landed
+        self.whole = self.layer(1e9)
+        # the crumble: the strips break into little flakes of paper (4 px), right side first
+        a = self.whole[..., 3]
+        ys, xs = np.nonzero(cv2.resize(a, (W // 4, H // 4), interpolation=cv2.INTER_AREA) > 0.25)
+        x0, x1 = xs.min(), xs.max()
+        self.fy, self.fx = ys * 4, xs * 4
+        self.fc = cv2.resize(self.whole[..., :3], (W // 4, H // 4), interpolation=cv2.INTER_AREA)[ys, xs]
+        nz = r.uniform(0, 1, len(xs))
+        self.fd = (1 - (xs - x0) / max(1, x1 - x0)) * 0.75 + nz * 0.25   # when each flake leaves (0..1)
+        self.fv = np.stack([r.uniform(-560, -220, len(xs)), r.uniform(-260, -20, len(xs))], 1)   # wind: left and up
+        self.fp = r.uniform(0, 6.3, len(xs))
+        self.cell_t = np.full((H // 4, W // 4), 9.0, np.float32)
+        self.cell_t[ys, xs] = self.fd
 
-    def draw(self, fr, t, t_in, t_out):
-        for i, (m, y0) in enumerate(self.lines):
-            u = (t - t_in - i * LINE_GAP) / 0.55
+    def layer(self, t):
+        out = np.zeros((H, W, 4), np.float32)
+        for sp, cx, cy, ang, st in self.words:
+            u = (t - st) / 0.22
             if u <= 0: continue
-            a = smooth(u) * (1 - smooth((t - t_out) / 0.35))
-            if a <= 0: continue
-            dy = int(round((1 - smooth(u)) * 28))                        # rises a little into place
-            full = np.zeros((H, W), np.float32)
-            y = y0 + dy; full[max(0, y):y + m.shape[0]] = m[max(0, -y):H - y]
-            back = cv2.GaussianBlur(full, (0, 0), 38)                    # a soft dark bed under the words
-            fr = fr * (1 - 0.65 * a * np.clip(back * 2.2, 0, 1)[..., None])
-            sh = cv2.GaussianBlur(np.roll(full, 5, 0), (0, 0), 4)
-            fr = fr * (1 - 0.6 * a * sh[..., None])
-            fr = fr * (1 - a * full[..., None]) + self.col * (a * full)[..., None]
+            sc = 1 + 0.25 * (1 - smooth(u))                              # slaps down onto the shot
+            a = smooth(u * 1.5)
+            M = cv2.getRotationMatrix2D((sp.shape[1] / 2, sp.shape[0] / 2), ang, sc)
+            M[0, 2] += cx - sp.shape[1] / 2; M[1, 2] += cy - sp.shape[0] / 2
+            wsp = cv2.warpAffine(sp, M, (W, H), flags=cv2.INTER_LINEAR)
+            al = wsp[..., 3:4] * a
+            out[..., :3] = out[..., :3] * (1 - al) + wsp[..., :3] * al
+            out[..., 3:4] = out[..., 3:4] * (1 - al) + al
+        return out
+
+    def draw(self, fr, t, t_in):
+        lt = t - t_in
+        c0 = self.built + HOLD                                           # the wind starts here
+        if lt < c0:
+            L = self.layer(lt)
+        else:
+            k = (lt - c0) / CRUMBLE
+            gone = cv2.resize((self.cell_t < k).astype(np.float32), (W, H), interpolation=cv2.INTER_NEAREST)
+            L = self.whole.copy(); L[..., 3] *= 1 - gone
+        if L[..., 3].max() > 0:
+            al = L[..., 3:4]
+            sh = cv2.GaussianBlur(np.roll(np.roll(L[..., 3], 7, 0), 3, 1), (0, 0), 5)[..., None]
+            fr = fr * (1 - 0.35 * sh)
+            fr = fr * (1 - al) + L[..., :3] * al
+        if lt >= c0:                                                     # the flakes on the wind
+            dt = (lt - c0) - self.fd * CRUMBLE
+            on = (dt > 0) & (dt < 0.9)
+            if on.any():
+                d = dt[on]; v = self.fv[on]; ph = self.fp[on]
+                x = self.fx[on] + v[:, 0] * d - 260 * d * d + 22 * np.sin(7 * d + ph)
+                y = self.fy[on] + v[:, 1] * d - 60 * d * d + 18 * np.cos(6 * d + ph)
+                a = (1 - smooth(d / 0.9)) * 0.95
+                size = np.where(d < 0.3, 4, np.where(d < 0.6, 3, 2))
+                col = self.fc[on]
+                for s_ in (4, 3, 2):
+                    m = size == s_
+                    if not m.any(): continue
+                    for oy in range(s_):
+                        for ox in range(s_):
+                            xi = (x[m] + ox).astype(int); yi = (y[m] + oy).astype(int)
+                            ok = (xi >= 0) & (xi < W) & (yi >= 0) & (yi < H)
+                            aa = a[m][ok][:, None]
+                            fr[yi[ok], xi[ok]] = fr[yi[ok], xi[ok]] * (1 - aa) + col[m][ok] * aa
         return fr
 
 
@@ -209,6 +294,32 @@ class Feathers:
         return fr * (1 - al) + img * al
 
 
+def sentence_sound(sentence, l_in, dur, path, sr=44100):
+    """a dry paper slap as each word lands, and a papery gust as the wind takes the line (no echo)."""
+    import wave
+    rng = np.random.default_rng(9); n = int(dur * sr); out = np.zeros((n, 2))
+    def lp(x, k): return np.convolve(x, np.ones(k) / k, 'same')
+    def put(sig, t, g, pan):
+        k = int(t * sr); e = min(n, k + len(sig))
+        if k >= n: return
+        out[k:e, 0] += sig[:e - k] * g * np.sqrt(0.5 * (1 - pan)); out[k:e, 1] += sig[:e - k] * g * np.sqrt(0.5 * (1 + pan))
+    for i, (sp, cx, cy, ang, st) in enumerate(sentence.words):
+        L = int(0.07 * sr); tt = np.arange(L) / sr
+        nz = rng.standard_normal(L); sl = (nz - lp(nz, 6)) * np.exp(-tt * 70) + 0.6 * np.sin(2 * np.pi * 170 * tt) * np.exp(-tt * 60)
+        put(sl / np.abs(sl).max(), l_in + st + 0.08, 0.16, (cx - W / 2) / W)
+    c0 = l_in + sentence.built + HOLD; L = int((CRUMBLE + 0.9) * sr); tt = np.arange(L) / sr
+    nz = rng.standard_normal(L)
+    gust = (lp(nz, 3) - lp(nz, 40)) * np.sin(np.pi * np.clip(tt / (CRUMBLE + 0.9), 0, 1)) ** 1.5
+    gust *= 1 + 0.5 * (rng.random(L) < 0.002).astype(float).cumsum() % 2           # crackles of paper
+    put(gust / np.abs(gust).max(), c0, 0.13, 0.0)
+    for i in range(14):                                                             # bits tearing off
+        L2 = int(0.02 * sr); t2 = np.arange(L2) / sr; c = rng.standard_normal(L2) * np.exp(-t2 * 250)
+        put(c - lp(c, 5), c0 + rng.uniform(0, CRUMBLE), 0.06, rng.uniform(-0.6, 0.2))
+    with wave.open(path, 'wb') as wf:
+        wf.setnchannels(2); wf.setsampwidth(2); wf.setframerate(sr)
+        wf.writeframes((np.clip(out, -1, 1) * 32767).astype(np.int16).tobytes())
+
+
 def main(src, dst):
     T = timings()
     s8, s9 = T[8], T[9]
@@ -216,8 +327,8 @@ def main(src, dst):
     t_out = s9['start'] - 0.3                        # the word blows away before scene 9 cuts to the heap
     word = Word() if WORD_ON else None
     sentence = Sentence()
-    l_in = s9['moves'][21][0]                        # the far shot of the heap, once it has settled
-    l_out = T[10]['start']                           # fades as the shells go soft into the logo
+    l_in = s9['moves'][20][0] + 0.1                  # the far shot of the heap
+    l_end = l_in + sentence.built + HOLD + CRUMBLE + 1.0
     feathers = Feathers(t_in + 0.05, 935, 1060)
 
     yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
@@ -234,11 +345,15 @@ def main(src, dst):
     vig_off = s10['start'] + 0.4
 
     n = int(round(T['end'] * FPS))
+    extra = os.path.join(ROOT, 'build', 'out', 'finish_sound.wav')
+    sentence_sound(sentence, l_in, T['end'] + 0.5, extra)
     dec = subprocess.Popen(['ffmpeg', '-v', 'error', '-i', src, '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-'],
                            stdout=subprocess.PIPE)
     enc = subprocess.Popen(['ffmpeg', '-y', '-v', 'error', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{W}x{H}',
-                            '-r', str(FPS), '-i', '-', '-i', src, '-map', '0:v', '-map', '1:a', '-c:v', 'libx264',
-                            '-preset', 'slow', '-crf', '19', '-pix_fmt', 'yuv420p', '-c:a', 'copy',
+                            '-r', str(FPS), '-i', '-', '-i', src, '-i', extra,
+                            '-filter_complex', '[1:a][2:a]amix=inputs=2:duration=first:normalize=0[a]',
+                            '-map', '0:v', '-map', '[a]', '-c:v', 'libx264',
+                            '-preset', 'slow', '-crf', '19', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k',
                             '-movflags', '+faststart', '-shortest', dst], stdin=subprocess.PIPE)
     fi = 0
     while True:
@@ -262,8 +377,8 @@ def main(src, dst):
         if word and t_in <= t <= t_out + 0.8:
             fr = word.draw(fr, t, t_in, t_out, af)
 
-        if l_in <= t <= l_out + 0.4:
-            fr = sentence.draw(fr, t, l_in, l_out)
+        if l_in <= t <= l_end:
+            fr = sentence.draw(fr, t, l_in)
 
         v = 1 - smooth((t - vig_off) / 0.5)
         if v > 0: fr = fr * (1 - v + v * VIG)
