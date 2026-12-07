@@ -37,7 +37,8 @@ The collage/sticker look is replaced by the cinematic poster look (`work/cine.py
 - Channel is for adults, goal = awareness: **keep every scientific fact** (e.g. the full dopamine table, sex 100%).
 - Audio: clean lightly but properly, **remove breath sounds without eating letters**, **no music**, sound effects
   balanced with the voice (≈ −10…−16 dB RMS under the voice per scene) and **varied per scene**, each with a reason.
-- Ending of every Short: books fall onto the ب of the logo, then the eye, then the wordmark (see `outro()` in `work/full2.py`).
+- Ending: Short 3 = books fall onto the ب, then the eye, then the wordmark (`outro()` in `work/full2.py`). Short 1 (user, 12-07):
+  the mouse sits on the ب instead of books, then jumps at the camera with its mouth open (`outro()` in `work/s1cine.py`).
 
 ## Look
 
@@ -111,6 +112,10 @@ Status (2026-12-07): the user APPROVED the cinematic look («هذا الي اب�
 - Demo cut (silent, placeholder timing): `work/s1cine.py` → `short1/cine_demo_v1.mp4`
   (hook dive-into-letter → patent sheet type-on + selection → scientist poster → occluder → word/picture swaps with
   swinging key → rack focus → truck past 5 strikers 55→1000% → «له ثمن»).
+- Demo v5 (`short1/cine_demo_v5.mp4`, 41 s): a different muted background colour per scene (see STYLE.md), and a NEW
+  ending asked by the user: no books — the mouse drops onto the ب, the eye and wordmark appear, the mouse jumps off the
+  letter, grows, turns to camera (`S1mhead_3` → `S1mhead_2`, mouth open) and lunges into the lens; the shot ends inside
+  its mouth (`outro()` in `s1cine.py`). `cut_s1b.py solid` makes rembg's semi-transparent fur/eyes opaque.
 - Demo v4 (`short1/cine_demo_v4.mp4`, 41 s, silent, placeholder timing): the full script with the 2nd Gemini batch.
   Cut by `work/cut_s1b.py` (rembg isnet matte + sheet split) → `cut/S1sci_0..3` (walk+clipboard, bend+spoon, point up,
   arms crossed), `S1shead_0..5` (amazed, laughing, curious, worried, calm, shouting), `S1mouse_0..5` (slumped, sniffing,

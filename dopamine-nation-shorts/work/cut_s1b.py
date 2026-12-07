@@ -18,7 +18,7 @@ def save(rgb,al,box,path):
     y0,y1,x0,x1=box; out=np.dstack([rgb,al.astype(np.uint8)])[y0:y1,x0:x1]
     Image.fromarray(out,"RGBA").save(path)
 for name,(i,n,rowh) in SHEETS.items():
-    if len(sys.argv)>1 and name not in sys.argv[1:]: continue
+    if len(sys.argv)>1 and name not in sys.argv[1:]: continue   # "python3 cut_s1b.py solid" only re-solidifies
     rgb,a=matte(i); m=ndimage.binary_closing(a>60,iterations=6)
     if n==1:
         lab,k=ndimage.label(m); s=ndimage.sum(m,lab,range(1,k+1)); keep=np.isin(lab,np.where(s>0.02*s.max())[0]+1)
@@ -31,3 +31,12 @@ for name,(i,n,rowh) in SHEETS.items():
         ys,xs=np.where(lab==b); info.append((round(ys.mean()/rowh) if rowh else 0,xs.mean(),b,(ys.min(),ys.max()+1,xs.min(),xs.max()+1)))
     for j,(r,x,b,box) in enumerate(sorted(info)):
         al=a*(lab==b); save(rgb,al,box,f"cut/{name}_{j}.png"); print(f"{name}_{j}",box[3]-box[2],box[1]-box[0])
+
+def solidify(path, er=4):
+    """rembg leaves fur / eyes semi-transparent: make the inside fully opaque, keep only the soft outer edge"""
+    im=Image.open(path).convert("RGBA"); a=np.array(im); al=a[...,3]
+    core=ndimage.binary_erosion(ndimage.binary_fill_holes(al>110),iterations=er)
+    a[...,3]=np.maximum(al,(core*255).astype(np.uint8)); Image.fromarray(a).save(path)
+if __name__=="__main__" and "solid" in sys.argv:
+    import glob
+    for p in glob.glob("cut/S1*_[0-9].png")+["cut/S1key.png","cut/S1food.png","cut/S1spoon.png","cut/S1bell.png"]: solidify(p)

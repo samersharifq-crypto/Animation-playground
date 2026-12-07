@@ -39,7 +39,7 @@ def shadow_floor(c,cx,cy,rx,a=0.55): glow(c,cx,cy,rx,rx*0.16,(0,0,0),a,blur=18)
 
 # ---------- 1. hook: «فأرٌ… يموتُ جوعًا» — type dives into the camera ----------
 def hook_world(t):
-    c=gradient((112,110,106),(70,68,65),spot=(540,1180),spot_col=(150,147,141),spot_r=850).copy()
+    c=gradient((98,110,124),(56,64,76),spot=(540,1180),spot_col=(140,150,162),spot_r=850).copy()
     r=340*(0.9+0.1*eo(t/1.0)); d=ImageDraw.Draw(c); d.ellipse((540-r,1130-r,540+r,1130+r),fill=ACC+(255,))
     glow(c,540,1130,r*1.05,r*1.05,ACC,0.35,blur=70)
     shadow_floor(c,520,1455,300)
@@ -88,7 +88,7 @@ def lab(t,f,T0):
 
 # ---------- 1b. «والطعامُ أمامَ فمه» — the yellow mountain, the limp mouse below it ----------
 def food(t,f,T0):
-    tt=t-T0; c=gradient((226,223,217),(158,155,149),spot=(540,1100),spot_col=(250,248,244),spot_r=1000).copy()
+    tt=t-T0; c=gradient((238,226,204),(180,162,134),spot=(540,1100),spot_col=(252,246,232),spot_r=1000).copy()
     rise=eo((tt-0.0)/0.6)
     shadow_floor(c,540,1420,430,0.45); shadow_floor(c,560,1650,190,0.5)
     put(c,sized("S1food",440,"key"),540,lerp(1500,1180,rise),scale=0.94+0.06*rise,shadow=20)
@@ -106,7 +106,7 @@ def food(t,f,T0):
 # ---------- 3. poster: the scientist rises into a yellow sun — «فتوقّفت… لم تمشِ نحو الطعام خطوةً واحدة» ----------
 SCI_HEAD=2.4
 def sci(t,f,T0):
-    tt=t-T0; c=gradient((222,219,213),(150,147,141),spot=(540,760),spot_col=(250,248,244),spot_r=1100).copy()
+    tt=t-T0; c=gradient((212,222,210),(136,150,138),spot=(540,760),spot_col=(244,248,242),spot_r=1100).copy()
     s=eo((tt-0.1)/0.5); r=430*(0.6+0.4*s)
     if s>0: ImageDraw.Draw(c).ellipse((540-r,1020-r,540+r,1020+r),fill=ACC+(int(255*s),))
     if tt<SCI_HEAD:
@@ -126,7 +126,7 @@ SP_ATE,SP_JOY=2.5,3.2
 HEAD_C=(540,1130); HEAD_H=640
 def spoon(t,f,T0):
     tt=t-T0; joy=eo((tt-SP_JOY)/0.4)
-    c=gradient((120,118,114),(68,66,63),spot=(540,1150),spot_col=lerp_col((158,152,140),(214,188,110),joy),spot_r=820).copy()
+    c=gradient((130,108,120),(72,58,68),spot=(540,1150),spot_col=lerp_col((172,146,160),(214,188,110),joy),spot_r=820).copy()
     if joy>0: glow(c,540,1150,420*joy,380*joy,ACC,0.55*joy,blur=90)
     hx,hy=HEAD_C
     if tt<SP_ATE: put(c,sized("S1mhead_0",HEAD_H,"bw"),hx,hy,shadow=20)                 # blank, tired eyes
@@ -160,7 +160,7 @@ SW=[("الدوبامين",0.1),("ليس",0.75),("اللذّة",1.25),("بل",1.8
 def swap(t,f,T0):
     tt=t-T0; k=max([i for i,(w,t0) in enumerate(SW) if tt>=t0] or [0]); t0=SW[k][1]
     warm=[(200,176,104),(168,160,146),(176,166,148),(168,160,146),(200,176,104)][k]
-    c=gradient((118,116,112),(66,64,61),spot=(540,1240),spot_col=warm,spot_r=760).copy()
+    c=gradient((128,112,96),(70,58,48),spot=(540,1240),spot_col=warm,spot_r=760).copy()
     if k!=3: shadow_floor(c,540,1440,320,0.6)
     if k==0:          # the key itself: dopamine
         glow(c,540,1200,340,200,ACC,0.4,blur=80); key(c,540,1220,tt*2.2,rot=-8,L=700)
@@ -191,7 +191,7 @@ def swap(t,f,T0):
 
 # ---------- 4b. «هو المفتاحُ الذي يدفعُك نحو الشيء» — the key as a poster hero ----------
 def keyshot(t,f,T0):
-    tt=t-T0; c=gradient((222,219,213),(150,147,141),spot=(540,860),spot_col=(250,248,244),spot_r=1100).copy()
+    tt=t-T0; c=gradient((206,218,230),(128,144,162),spot=(540,860),spot_col=(240,244,250),spot_r=1100).copy()
     s=eo((tt-0.05)/0.5); r=420*(0.6+0.4*s)
     if s>0: ImageDraw.Draw(c).ellipse((540-r,1000-r,540+r,1000+r),fill=ACC+(int(255*s),))
     push=eo((tt-1.3)/0.6)                       # «يدفعُك»: the key thrusts forward
@@ -252,7 +252,7 @@ def truck(t,f,T0):
     tt=t-T0; cam=stop_pos(tt)*D; shake=(0,0)
     i4=tt-ARR[4]-0.22
     if 0<i4<0.6: r=np.random.default_rng(f); a=26*(1-i4/0.6); shake=(r.normal(0,a),r.normal(0,a))
-    c=gradient((96,100,110),(58,61,68),spot=(540,1300),spot_col=(124,122,118),spot_r=900).copy()
+    c=gradient((62,94,98),(32,50,54),spot=(540,1300),spot_col=(96,122,122),spot_r=900).copy()
     b=bokeh(); C._safe(c,b,int(-W*1.2+cam*0.25+shake[0]*0.3),0)
     d=ImageDraw.Draw(c)
     for row,(y0,amp) in enumerate([(240,70),(380,55)]):
@@ -312,7 +312,7 @@ def end_focus():
     a=np.asarray(L).copy(); y=(a[...,2]<120)&(a[...,0]>180); a[~y,3]=0
     return C.stroke_focus(Image.fromarray(a),(0,1200,W,1700))
 def end(t,f,T0):
-    tt=t-T0; c=gradient((104,102,98),(72,70,67),spot=(540,1000),spot_col=(128,125,120),spot_r=900).copy()
+    tt=t-T0; c=gradient((104,86,102),(62,50,62),spot=(540,1000),spot_col=(134,114,130),spot_r=900).copy()
     if tt>1.9:   # a thin crack grows across the dark
         u=eo((tt-1.9)/0.5); r=np.random.default_rng(3); pts=[(0,1180)]
         for x in range(60,W+60,60): pts.append((x,1180+r.normal(0,26)))
@@ -347,36 +347,64 @@ def grow(tt,t0,d=0.35):
     """overshoot scale-in"""
     if tt<t0: return 0
     u=cl((tt-t0)/d); return 1+1.7*(u-1)**3+0.7*(u-1)**2 if u<1 else 1
+@functools.lru_cache(None)
+def mouth_pt():
+    """centre of the open mouth on S1mhead_2, as fractions of the cut (darkest blob, lower middle)"""
+    a=np.asarray(C.load("S1mhead_2").convert("L")).astype(float); h,w=a.shape
+    sub=a[int(h*0.68):int(h*0.95),int(w*0.38):int(w*0.62)]; m=sub<np.percentile(sub,3)
+    ys,xs=np.where(m); return (xs.mean()+w*0.38)/w,(ys.mean()+h*0.68)/h
+O_LAND,O_EYE,O_WORD,O_CROUCH,O_JUMP,O_FACE,O_OPEN,O_END=0.75,0.9,1.2,2.2,2.35,2.8,3.0,3.65
+MOUSE_X=470
 def outro(t,f,T0):
     tt=t-T0
-    c=gradient((232,229,223),(168,165,159),spot=(540,900),spot_col=(252,250,246),spot_r=1100).copy()
+    c=gradient((240,232,216),(190,178,156),spot=(540,900),spot_col=(254,250,240),spot_r=1100).copy()
     s=eo((tt-0.05)/0.5); r=470*(0.7+0.3*s)                  # the accent sun behind the hero, as in every poster
     if s>0: ImageDraw.Draw(c).ellipse((540-r,880-r,540+r,880+r),fill=ACC+(int(255*s),))
     sb=grow(tt,0.0,0.4)
-    if sb:
-        body=MK.crop((0,0,MK.width,300)); put(c,body,540,MY0+150*MS,scale=MS*sb,shadow=18)
-    for k,(i,x,t0,rot,l) in enumerate(BOOKS):
-        if tt<t0: continue
-        u=(tt-t0)/FALL; y1=book_y(l)
-        if u<1: y=lerp(-160,y1,u*u); ro=rot*4*(1-u)
-        else:  b=tt-t0-FALL; y=y1-16*math.exp(-b*9)*abs(math.sin(b*22)); ro=rot
-        put(c,book(i),x,y,rot=ro,shadow=14)
-        if 0<=tt-t0-FALL<0.25:                          # dust puff on landing
-            g=1-(tt-t0-FALL)/0.25; glow(c,x,y1+BH/2,90+80*(1-g),18,(255,255,255),0.55*g,blur=12)
-    se=grow(tt,2.0,0.35)
-    if se:
-        eye=MK.crop((0,380,MK.width,MK.height)); put(c,eye,540,MY0+(380+MK.height)/2*MS,scale=MS*se)
-    sw=eo((tt-2.4)/0.45)
+    if sb: put(c,MK.crop((0,0,MK.width,300)),540,MY0+150*MS,scale=MS*sb,shadow=18)
+    se=grow(tt,O_EYE,0.35)
+    if se: put(c,MK.crop((0,380,MK.width,MK.height)),540,MY0+(380+MK.height)/2*MS,scale=MS*se)
+    sw=eo((tt-O_WORD)/0.45)
     if sw>0:
         w=WM.resize((540,int(WM.height*540/WM.width)),Image.LANCZOS); put(c,w,540,1560+30*(1-sw),alpha=sw)
     C.poster_marks(c,eo((tt-0.3)/0.4),lines=("DOPAMINE NATION","CH. 03"),tag="أمّة الدوبامين / ١")
-    out=C.view(c,1.04-0.04*eo(tt/3.5),540,1000,540,1000)
-    if tt<0.3: out=C.flash(out,1-tt/0.3,ACC)          # comes out of the yellow of «ثمن»
+    # the mouse: drops onto the flat top of the ب, sits, crouches, jumps at the lens
+    if 0.35<=tt<O_JUMP:
+        m=sized("S1mouse_1",250,"bw"); sq=1.0
+        if tt<O_LAND: u=(tt-0.35)/(O_LAND-0.35); y1=STROKE_Y-m.height/2+6; y=lerp(-200,y1,u*u)
+        else:
+            y1=STROKE_Y-m.height/2+6; b=tt-O_LAND; sq=1-0.12*math.exp(-b*10)*abs(math.cos(b*20))
+            if tt>=O_CROUCH: sq=1-0.14*eo((tt-O_CROUCH)/0.15)
+            y=y1+m.height*(1-sq)/2
+        im=m.resize((int(m.width*(2-sq)),max(1,int(m.height*sq))))
+        if tt>=O_LAND and 0<=tt-O_LAND<0.25: g=1-(tt-O_LAND)/0.25; glow(c,MOUSE_X,STROKE_Y,120+60*(1-g),16,(255,255,255),0.6*g,blur=12)
+        put(c,im,MOUSE_X,y,shadow=12)
+    elif O_JUMP<=tt<O_FACE:                                  # mid-air, growing toward us
+        u=eo((tt-O_JUMP)/(O_FACE-O_JUMP)); m=sized("S1mouse_4",330,"bw")
+        put(c,m,lerp(MOUSE_X,540,u),lerp(STROKE_Y-120,900,u)-160*math.sin(u*math.pi),scale=1+1.8*u,rot=-10*u,shadow=20)
+    zoom=1.04-0.04*eo(tt/3.5)+0.05*eo((tt-O_JUMP)/0.45)
+    out=C.view(c,zoom,540,1000,540,1000)
+    if tt<0.3: out=C.flash(out,1-tt/0.3,ACC)               # comes out of the yellow of «ثمن»
+    if tt>=O_FACE:                                           # face to camera, then the mouth opens and it lunges
+        out=out.filter(ImageFilter.GaussianBlur(min(22,(tt-O_FACE)*60)))
+        L=Image.new("RGBA",(W,H),(0,0,0,0))
+        n="S1mhead_3" if tt<O_OPEN else "S1mhead_2"
+        hd=sized(n,760,"bw"); put(L,hd,540,980,shadow=30)
+        if tt<O_OPEN: z=1+0.3*eo((tt-O_FACE)/(O_OPEN-O_FACE)); fx,fy=540,980
+        else:
+            u=cl((tt-O_OPEN)/(O_END-O_OPEN-0.05)); z=1.3*math.exp(math.log(40/1.3)*ein(u,2.2))
+            mx,my=mouth_pt(); e=eio(cl((tt-O_OPEN)/0.3))        # slide the focus onto the mouth, then dive in
+            fx,fy=lerp(540,540-hd.width/2+mx*hd.width,e),lerp(980,980-hd.height/2+my*hd.height,e)
+        sx,sy=(540,lerp(980,960,cl((tt-O_OPEN)/0.3))) if tt>=O_OPEN else (540,980)
+        if tt>=O_OPEN:       # camera shake on the roar
+            r=np.random.default_rng(f); a=14*(1-cl((tt-O_OPEN)/0.6)); sx+=r.normal(0,a); sy+=r.normal(0,a)
+        out.alpha_composite(C.view(L,z,fx,fy,sx,sy))
+        if 0<=tt-O_FACE<0.12: out=C.flash(out,0.6*(1-(tt-O_FACE)/0.12))
     return out
 
 # placeholder timing until the voice is in (then every T comes from word times)
 T_FOOD=3.1; T_LAB=T_FOOD+2.4; T_SCI=T_LAB+3.9; T_SPOON=T_SCI+3.6; T_SWAP=T_SPOON+4.3; T_KEY=T_SWAP+3.9
-T_LINE=T_KEY+3.0; T_TRK=T_LINE+3.0; T_END=T_TRK+6.4; T_OUT=T_END+END_DIVE+DIVE_LEN; DUR=T_OUT+3.6
+T_LINE=T_KEY+3.0; T_TRK=T_LINE+3.0; T_END=T_TRK+6.4; T_OUT=T_END+END_DIVE+DIVE_LEN; DUR=T_OUT+O_END
 def frame(f,out):
     t=f/FPS
     if t<T_FOOD: im=hook(t,f)
