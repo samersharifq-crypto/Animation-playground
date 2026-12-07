@@ -37,28 +37,45 @@ def key_on_string(L=1000,kl=420):
     ImageDraw.Draw(im).line([(k.width/2,0),(k.width/2,L+30)],fill=(214,204,184,255),width=3); im.alpha_composite(k,(0,L)); return im
 def shadow_floor(c,cx,cy,rx,a=0.55): glow(c,cx,cy,rx,rx*0.16,(0,0,0),a,blur=18)
 
-# ---------- 1. hook: «فأرٌ… يموتُ جوعًا» — type dives into the camera ----------
+# ---------- 1. hook: «فأرٌ… يموتُ جوعًا» — a tiny mouse on a tall plinth, the camera pulls back ----------
+PL_TOP=1150; PL_W=360
+@functools.lru_cache(None)
+def plinth_room():
+    c=gradient((214,220,228),(150,160,172),spot=(540,900),spot_col=(246,248,250),spot_r=900).copy()
+    d=ImageDraw.Draw(c)
+    d.line([(0,1520),(W,1520)],fill=(120,130,142,255),width=2)                       # wall meets floor
+    L=Image.new("RGBA",(W,H),(0,0,0,0)); ImageDraw.Draw(L).polygon([(540-140,0),(540+140,0),(540+420,PL_TOP),(540-420,PL_TOP)],fill=(255,255,255,70))
+    c.alpha_composite(L.filter(ImageFilter.GaussianBlur(40)))                          # the spotlight cone
+    glow(c,540+40,1600,420,60,(30,36,44),0.45,blur=30)                                  # floor shadow
+    x0,x1=540-PL_W/2,540+PL_W/2; top=26
+    d=ImageDraw.Draw(c)
+    d.polygon([(x0,PL_TOP),(x1,PL_TOP),(x1+30,PL_TOP-top),(x0+30,PL_TOP-top)],fill=(176,184,194,255))    # lit top face
+    side=Image.new("RGBA",(W,H),(0,0,0,0)); sd=ImageDraw.Draw(side)
+    for y in range(PL_TOP,H,4):                                                          # front face, darker toward the floor
+        k=(y-PL_TOP)/(H-PL_TOP); col=tuple(int(lerp(a_,b_,k)) for a_,b_ in zip((72,80,92),(46,52,62)))
+        sd.rectangle((x0,y,x1,y+4),fill=col+(255,))
+    sd.polygon([(x1,PL_TOP),(x1+30,PL_TOP-top),(x1+30,H),(x1,H)],fill=(40,46,56,255))
+    c.alpha_composite(side); return c
 def hook_world(t):
-    c=gradient((98,110,124),(56,64,76),spot=(540,1180),spot_col=(140,150,162),spot_r=850).copy()
-    r=340*(0.9+0.1*eo(t/1.0)); d=ImageDraw.Draw(c); d.ellipse((540-r,1130-r,540+r,1130+r),fill=ACC+(255,))
-    glow(c,540,1130,r*1.05,r*1.05,ACC,0.35,blur=70)
-    shadow_floor(c,520,1455,300)
-    breath=1+0.006*math.sin(t*3)
-    put(c,sized("S1mouse_0",330,"bw"),540,1300,scale=breath,bright=0.95)      # slumped, limp
-    C.poster_marks(c,eo((t-0.9)/0.5)*0.85,dark=True,lines=("EXP. 03 — 1995","DOPAMINE: 0"),tag="أمّة الدوبامين / ١")
+    c=plinth_room().copy()
+    shadow_floor(c,560,PL_TOP-8,120,0.5)
+    C.poster_marks(c,eo((t-0.9)/0.5)*0.85,lines=("EXP. 03 — 1995","DOPAMINE: 0"),tag="أمّة الدوبامين / ١")
     return c
-HOOK_TXT=lambda t:[(560,[("فأرٌ…","sans",76,250,WHITE,0.2),("يموتُ","sans",76,250,WHITE,0.65)]),
-                   (790,[("جوعًا","kufi",210,900,WHITE,1.1)])]
+HOOK_TXT=lambda t:[(470,[("فأرٌ…","sans",76,250,INK,0.2),("يموتُ","sans",76,250,INK,0.65)]),
+                   (700,[("جوعًا","kufi",210,900,ACC,1.1)])]
 @functools.lru_cache(None)
 def hook_focus():
-    L=Image.new("RGBA",(W,H),(0,0,0,0)); kinetic(L,HOOK_TXT(9),9); return C.stroke_focus(L,(0,600,W,900))
+    L=Image.new("RGBA",(W,H),(0,0,0,0)); kinetic(L,HOOK_TXT(9),9); return C.stroke_focus(L,(0,500,W,800))
 def hook(t,f):
-    z=1+0.05*eo(t/3.1); world=C.view(hook_world(t),z,540,1180,540,1180)
+    pull=eio(t/1.6); z=lerp(3.4,1.0,pull)                                                # from the mouse's face out to the room
+    fx,fy,sx,sy=lerp(555,540,pull),lerp(PL_TOP-60,960,pull),540,lerp(1100,960,pull)
+    world=C.view(hook_world(t),z,fx,fy,sx,sy)
+    mx,my=555,PL_TOP-60+1.5*math.sin(t*3)                                               # the mouse drawn at screen scale (sharp)
+    put(world,sized("S1mouse_0",max(8,int(120*z)),"bw"),(mx-fx)*z+sx,(my-fy)*z+sy,shadow=int(6*z))
     L=Image.new("RGBA",(W,H),(0,0,0,0)); kinetic(L,HOOK_TXT(t),t)
     if t>=2.25:
         u=(t-2.25)/0.85; s=1+ein(u,5)*130; fx,fy=hook_focus(); e=eo(u*1.3)
         L=C.view(L,s,fx,fy,lerp(fx,540,e),lerp(fy,960,e))
-        world=ImageEnhance.Brightness(world).enhance(1-0.25*ein(u,2))
     world.alpha_composite(L); return world
 
 # ---------- 2. patent sheet: «في تجربةٍ شهيرة، حرمَ العلماءُ فئرانًا من الدوبامين» ----------
@@ -145,6 +162,10 @@ def spoon(t,f,T0):
             if u>life: continue
             x=hx+math.cos(ang)*(250+sp_*eo(u/life)); y=hy+math.sin(ang)*(230+sp_*eo(u/life))*0.9; s0=r.uniform(5,12)*(1-u/life)
             d.ellipse((x-s0,y-s0,x+s0,y+s0),fill=ACC+(255,))
+    if tt>=SP_JOY-0.1:   # award-show glints around the happy face
+        for k,(x,y,s0,ph) in enumerate([(250,860,46,0.0),(840,900,58,0.25),(300,1420,36,0.5),(860,1380,44,0.15),(540,700,34,0.4),(150,1150,30,0.6)]):
+            u=tt-SP_JOY-ph*0.3
+            if u>0: C.twinkle(c,x,y,s0*eo(u/0.25)*(0.75+0.25*math.sin(u*9+k)),min(1,u/0.15))
     kinetic(c,[(300,[("لكنْ…","sans",68,250,WHITE,0.1),("حين","sans",68,250,WHITE,0.6),("وضعوا","sans",68,250,WHITE,0.85),("الطعامَ","sans",68,250,WHITE,1.15)]),
                (420,[("في","sans",68,250,WHITE,1.45),("أفواهها،","sans",68,250,WHITE,1.65)]),
                (1620,[("أكلت…","sans",86,250,WHITE,SP_ATE)]),
@@ -189,23 +210,58 @@ def swap(t,f,T0):
     im,bo,p=word_img(SW[k][0],"sans",96,800,WHITE,8); sc=1+0.08*(1-eo((tt-t0)/0.15))
     put(out,im,540,1620,scale=sc); return out
 
-# ---------- 4b. «هو المفتاحُ الذي يدفعُك نحو الشيء» — the key as a poster hero ----------
+# ---------- 4b. «هو المفتاحُ الذي يدفعُك نحو الشيء» ----------
+# A: the key framed on a panelled wall under a picture lamp, the frame swings in and settles, the word is carved in the wall
+# B: the mouse runs in place, the wall slides past behind it, and «الشيء» (the food) arrives
+WALL=(196,208,222); KEY_B=1.35
+def panelled(c,off,col=WALL,top=1240,bot=1700):
+    d=ImageDraw.Draw(c); dk=tuple(int(v*0.78) for v in col); lt=tuple(min(255,int(v*1.08)) for v in col)
+    d.rectangle((0,top-14,W,top),fill=lt+(255,)); d.line([(0,top),(W,top)],fill=dk+(255,),width=3)
+    pw=330; x=-(off%pw)-pw
+    while x<W+pw:
+        d.rectangle((x+30,top+40,x+pw-30,bot-40),outline=dk+(255,),width=3); d.line([(x+33,bot-42),(x+pw-32,bot-42)],fill=lt+(255,),width=3)
+        x+=pw
+    d.rectangle((0,bot,W,H),fill=tuple(int(v*0.62) for v in col)+(255,)); d.line([(0,bot),(W,bot)],fill=lt+(255,),width=2)
+    for k in range(12):                                                    # floor boards
+        xx=((k*170-off*1.6)%(W+340))-170; d.line([(xx,bot),(xx-260,H)],fill=tuple(int(v*0.5) for v in col)+(255,),width=2)
+@functools.lru_cache(None)
+def framed_key(w=780,h=460):
+    fr=Image.new("RGBA",(w,h),(0,0,0,0)); d=ImageDraw.Draw(fr)
+    for i in range(26):                                                    # gold moulding, light → dark toward the inside
+        k=i/25; col=tuple(int(lerp(a_,b_,abs(math.sin(k*math.pi*1.5)))) for a_,b_ in zip((120,84,22),(236,190,80)))
+        d.rectangle((i,i,w-1-i,h-1-i),outline=col+(255,),width=1)
+    d.rectangle((26,26,w-27,h-27),fill=(232,226,212,255))
+    d.rectangle((44,44,w-45,h-45),outline=(200,192,176,255),width=2)
+    fr.alpha_composite(key_img(int(w*0.72)),(int(w*0.14),int(h/2-key_img(int(w*0.72)).height/2)))
+    return fr
 def keyshot(t,f,T0):
-    tt=t-T0; c=gradient((206,218,230),(128,144,162),spot=(540,860),spot_col=(240,244,250),spot_r=1100).copy()
-    s=eo((tt-0.05)/0.5); r=420*(0.6+0.4*s)
-    if s>0: ImageDraw.Draw(c).ellipse((540-r,1000-r,540+r,1000+r),fill=ACC+(int(255*s),))
-    push=eo((tt-1.3)/0.6)                       # «يدفعُك»: the key thrusts forward
-    shadow_floor(c,540,1330,380,0.4)
-    key(c,560-120*push,1000,0.35*math.sin(tt*1.3),rot=-6,L=900)
-    if push>0:
-        d=ImageDraw.Draw(c)
-        for j in range(4):
-            y=940+j*40; x0=1000-80*push+j*14; d.line([(x0,y),(x0+120*push,y)],fill=INK+(int(200*push),),width=4)
-    kinetic(c,[(380,[("هو","sans",80,250,INK,0.1),("المفتاحُ","kufi",130,900,INK,0.4)]),
-               (1620,[("الذي","sans",72,250,INK,1.0),("يدفعُك","sans",72,250,INK,1.3)]),
-               (1740,[("نحو","sans",72,250,INK,1.75),("الشيء","kufi",96,900,INK,2.0)])],tt)
-    C.poster_marks(c,eo((tt-0.4)/0.4),lines=())
-    return C.view(c,1+0.035*eo(tt/3),540,1000,540,1000)
+    tt=t-T0
+    if tt<KEY_B:
+        c=gradient(tuple(int(v*1.04) for v in WALL),tuple(int(v*0.82) for v in WALL)).copy(); panelled(c,0)
+        L=Image.new("RGBA",(W,H),(0,0,0,0)); ImageDraw.Draw(L).polygon([(470,330),(610,330),(860,1000),(220,1000)],fill=(255,250,235,90))
+        c.alpha_composite(L.filter(ImageFilter.GaussianBlur(50)))       # picture-lamp light
+        d=ImageDraw.Draw(c); d.rounded_rectangle((440,300,640,330),radius=12,fill=(150,112,40,255)); d.line([(540,260),(540,300)],fill=(110,80,30,255),width=8)
+        fr=framed_key(); hook_y=390; ang=C.pendulum(tt,0.0,amp=-16,w=7.5,k=2.2); drop=eo(tt/0.3)
+        pad=Image.new("RGBA",(fr.width,fr.height+30),(0,0,0,0)); pad.alpha_composite(fr,(0,30))
+        sh=Image.new("RGBA",pad.size,(0,0,0,0)); sh.putalpha(pad.getchannel("A").point(lambda v:int(v*0.35)))
+        C.swing_put(c,sh.filter(ImageFilter.GaussianBlur(14)),556,lerp(-300,hook_y,drop)+22,(pad.width/2,0),ang)
+        C.swing_put(c,pad,540,lerp(-300,hook_y,drop),(pad.width/2,0),ang)
+        e=C.engraved("هو المفتاحُ","kufi",150,900,tuple(int(v*0.72) for v in WALL),dark=(40,50,64)); put(c,e,540,1080,alpha=C.reveal_alpha(tt,0.2))
+        return C.view(c,1.0+0.04*eo(tt/KEY_B),540,800,540,800)
+    u=tt-KEY_B; off=u*900                                                     # B: treadmill
+    c=gradient(tuple(int(v*1.04) for v in WALL),tuple(int(v*0.82) for v in WALL)).copy(); panelled(c,-off)
+    shadow_floor(c,680,1720,300,0.5)
+    MXR=680; m=sized("S1mouse_3",200,"bw"); y=1620-14*abs(math.sin(u*22)); put(c,m,MXR,y)
+    key_in(c,MXR+0.08*m.width,y-0.28*m.height,u*22,L=210)
+    d=ImageDraw.Draw(c)
+    for j in range(5):
+        yy=1570+j*24; x0=MXR+m.width/2+20+(j*37%60); d.line([(x0,yy),(x0+180,yy)],fill=INK+(150,),width=5)
+    fa=eo((u-0.85)/0.6)                                                        # «الشيء» slides in ahead of it
+    if fa>0: put(c,sized("S1food",260,"key"),lerp(-500,100,fa),1590,shadow=14)
+    kinetic(c,[(330,[("الذي","sans",72,250,INK,KEY_B-0.3),("يدفعُك","kufi",110,900,INK,KEY_B)]),
+               (500,[("نحو","sans",72,250,INK,KEY_B+0.45),("الشيء","kufi",110,900,ACC,KEY_B+0.75)])],tt)
+    return C.view(c,1.04,540,1200,540,1200)
+KEY_LEN=3.5
 
 # ---------- 4c. «والآنَ… انظر كم ترفعُه الأشياءُ من حولنا» — the line-up on the patent sheet ----------
 RACE=[("S1race_0",300,910),("S1race_1",250,690),("S1race_2",330,505),("S1race_3",190,360),("S1race_4",150,205)]
@@ -300,31 +356,49 @@ def truck(t,f,T0):
     if 0<i4<0.35: out=C.flash(out,0.85*(1-i4/0.35))
     return out
 
-# ---------- 6. «لكنْ في الدماغ… كلُّ ارتفاع… له ثمن» — then dive into the yellow «ثمن» ----------
-END_TXT=[(700,[("لكنْ…","sans",70,250,WHITE,0.15),("في","sans",70,250,WHITE,0.55),("الدماغ…","sans",70,250,WHITE,0.8)]),
-         (880,[("كلُّ","sans",84,250,WHITE,1.25),("ارتفاع…","sans",84,250,WHITE,1.5)]),
-         (1480,[("له","kufi",130,900,WHITE,2.05),("ثمن","kufi",200,900,ACC,2.35)])]
-END_DIVE=3.0; DIVE_LEN=0.8
+# ---------- 6. «لكنْ في الدماغ… كلُّ ارتفاع… له ثمن» — italic lines on crumpled paper, the paper tears, dive into «ثمن» ----------
+END_TXT=[(1520,[("له","kufi",130,900,INK,2.05),("ثمن","kufi",200,900,ACC,2.35)])]
+PHR=[("لكنْ في الدماغ…",0.15,1.2),("كلُّ ارتفاع…",1.25,9)]
+END_DIVE=3.0; DIVE_LEN=0.8; TEAR=1.85; TEAR_Y=1200
 @functools.lru_cache(None)
 def end_focus():
-    """thickest point of the yellow «ثمن» only (the white «له» sits on the same line)"""
+    """thickest point of the yellow «ثمن» only («له» sits on the same line)"""
     L=Image.new("RGBA",(W,H),(0,0,0,0)); kinetic(L,END_TXT,9)
     a=np.asarray(L).copy(); y=(a[...,2]<120)&(a[...,0]>180); a[~y,3]=0
-    return C.stroke_focus(Image.fromarray(a),(0,1200,W,1700))
+    return C.stroke_focus(Image.fromarray(a),(0,1250,W,1750))
+@functools.lru_cache(None)
+def tear_masks():
+    r=np.random.default_rng(3); pts=[(-20,TEAR_Y)]
+    for x in range(0,W+60,36): pts.append((x,TEAR_Y+r.normal(0,22)+40*math.sin(x/260)))
+    pts.append((W+40,TEAR_Y))
+    top=Image.new("L",(W,H),0); ImageDraw.Draw(top).polygon([(-20,-10),(W+40,-10)]+pts[::-1],fill=255)
+    bot=Image.new("L",(W,H),0); ImageDraw.Draw(bot).polygon(pts+[(W+40,H+10),(-20,H+10)],fill=255)
+    return top,bot,pts
 def end(t,f,T0):
-    tt=t-T0; c=gradient((104,86,102),(62,50,62),spot=(540,1000),spot_col=(134,114,130),spot_r=900).copy()
-    if tt>1.9:   # a thin crack grows across the dark
-        u=eo((tt-1.9)/0.5); r=np.random.default_rng(3); pts=[(0,1180)]
-        for x in range(60,W+60,60): pts.append((x,1180+r.normal(0,26)))
-        n=max(2,int(len(pts)*u)); ImageDraw.Draw(c).line(pts[:n],fill=ACC+(255,),width=3)
+    tt=t-T0
+    page=C.crumpled().copy()
+    for txt,t0,t1 in PHR:                                       # one italic phrase at a time, centred
+        a=cl((tt-t0)/0.25)*(1-cl((tt-t1)/0.2))
+        if a>0:
+            im,bo,p=word_img(txt,"serif",86,400,INK); put(page,im,540,880+10*(1-eo((tt-t0)/0.3)),alpha=a)
+    out=gradient((92,72,90),(50,38,50)).copy()
+    if tt<TEAR: out.alpha_composite(page)
+    else:                                                        # the sheet rips along a jagged line
+        u=eo((tt-TEAR)/0.45); gap=70*u; top,bot,pts=tear_masks()
+        for m,dy,rot in ((top,-gap*0.6,-1.2*u),(bot,gap*0.4,0.8*u)):
+            piece=page.copy(); piece.putalpha(m); ImageDraw.Draw(piece).line(pts,fill=(246,240,246,255),width=5)
+            piece.putalpha(m); sh=Image.new("RGBA",(W,H),(0,0,0,0)); sh.putalpha(m.point(lambda v:int(v*0.45)))
+            out.alpha_composite(sh.filter(ImageFilter.GaussianBlur(14)).rotate(rot,center=(540,TEAR_Y)),(0,int(dy+8)))
+            out.alpha_composite(piece.rotate(rot,center=(540,TEAR_Y)),(0,int(dy)))
     L=Image.new("RGBA",(W,H),(0,0,0,0)); kinetic(L,END_TXT,tt)
     z=1+0.04*eo(tt/3)
-    if tt>=END_DIVE:   # dive into the widest stroke of «ثمن» until its yellow fills the frame
+    if tt>=END_DIVE:
         u=(tt-END_DIVE)/DIVE_LEN; fx,fy=end_focus(); e=eo(u*1.3)
         L=C.view(L,1+ein(u,5)*140,fx,fy,lerp(fx,540,e),lerp(fy,960,e))
-        c=ImageEnhance.Brightness(c).enhance(1-0.25*ein(u,2))
     else: L=C.view(L,z,540,1000,540,1000)
-    c=C.view(c,z,540,1000,540,1000); c.alpha_composite(L); return c
+    out=C.view(out,z,540,1000,540,1000); out.alpha_composite(L)
+    if 0<=tt-TEAR<0.12: out=C.flash(out,0.35)
+    return out
 
 # ---------- 7. outro: books fall onto the ب, then the eye, then the wordmark ----------
 MK=C.load("logo_mark"); WM=C.load("logo_word")
@@ -404,7 +478,7 @@ def outro(t,f,T0):
 
 # placeholder timing until the voice is in (then every T comes from word times)
 T_FOOD=3.1; T_LAB=T_FOOD+2.4; T_SCI=T_LAB+3.9; T_SPOON=T_SCI+3.6; T_SWAP=T_SPOON+4.3; T_KEY=T_SWAP+3.9
-T_LINE=T_KEY+3.0; T_TRK=T_LINE+3.0; T_END=T_TRK+6.4; T_OUT=T_END+END_DIVE+DIVE_LEN; DUR=T_OUT+O_END
+T_LINE=T_KEY+KEY_LEN; T_TRK=T_LINE+3.0; T_END=T_TRK+6.4; T_OUT=T_END+END_DIVE+DIVE_LEN; DUR=T_OUT+O_END
 def frame(f,out):
     t=f/FPS
     if t<T_FOOD: im=hook(t,f)
@@ -412,9 +486,11 @@ def frame(f,out):
     elif t<T_SCI: im=lab(t,f,T_LAB)
     elif t<T_SPOON-0.35: im=sci(t,f,T_SCI)
     elif t<T_SPOON+0.35: im=C.occlude(sci(t,f,T_SCI),spoon(t,f,T_SPOON),(t-(T_SPOON-0.35))/0.7)
-    elif t<T_SWAP: im=spoon(t,f,T_SPOON)
+    elif t<T_SWAP-0.2: im=spoon(t,f,T_SPOON)
+    elif t<T_SWAP+0.2: im=C.whip(spoon(t,f,T_SPOON),swap(t,f,T_SWAP),(t-(T_SWAP-0.2))/0.4)
     elif t<T_KEY-0.5: im=swap(t,f,T_SWAP)
     elif t<T_KEY: im=C.rack(swap(t,f,T_SWAP),keyshot(t,f,T_KEY),(t-(T_KEY-0.5))/0.5)
+    elif T_KEY+KEY_B-0.18<=t<T_KEY+KEY_B+0.18: im=C.whip(keyshot(t,f,T_KEY),keyshot(t,f,T_KEY),(t-(T_KEY+KEY_B-0.18))/0.36)
     elif t<T_LINE: im=keyshot(t,f,T_KEY)
     elif t<T_TRK-0.5: im=lineup(t,f,T_LINE)
     elif t<T_TRK: im=C.rack(lineup(t,f,T_LINE),truck(t,f,T_TRK),(t-(T_TRK-0.5))/0.5)
