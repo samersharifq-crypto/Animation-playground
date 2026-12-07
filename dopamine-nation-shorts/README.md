@@ -111,6 +111,8 @@ Status (2026-12-07): the user APPROVED the cinematic look («هذا الي اب�
 - Demo cut (silent, placeholder timing): `work/s1cine.py` → `short1/cine_demo_v1.mp4`
   (hook dive-into-letter → patent sheet type-on + selection → scientist poster → occluder → word/picture swaps with
   swinging key → rack focus → truck past 5 strikers 55→1000% → «له ثمن»).
+- Demo v2 (`short1/cine_demo_v2.mp4`, 27.7 s): adds the end dive into the yellow «ثمن» and the cinematic logo outro
+  (`outro()` in `s1cine.py`, 24 fps: yellow sun on a light poster, borderless B&W books fall onto the ب, eye, wordmark).
 - Placeholders still in code: key drawn in code (`key_img`), «اللذّة» uses Short 3's candy/gift, bell does not break yet.
 - Waiting from the user: 10 images (prompts given with the new endings in STYLE.md: scientist poses + heads, mouse poses +
   heads, hands, key, food pile, spoon, racers, broken bell) and the voice recording. Offer the fully vocalised script.
@@ -118,5 +120,5 @@ Status (2026-12-07): the user APPROVED the cinematic look («هذا الي اب�
 
 Steps: cut each new image (borderless, see `cut1.py` / the `debord` logic used for S1A_c), swap placeholders in
 `s1cine.py`, then the voice (clean → breaths → `voice3`-style timing → re-time scenes on word times → sfx → mix, no music),
-then the logo outro (port `outro()` from `full2.py` to 24 fps). Render: 4 processes × frame ranges, encode with
+then re-time the outro to «بصيرة..» in the voice. Render: 4 processes × frame ranges, encode with
 `-vf hqdn3d=0:0:3:3 -crf 25 -preset slow` (grain makes crf 20 files ~185 MB).

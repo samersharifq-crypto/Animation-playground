@@ -193,19 +193,82 @@ def truck(t,f,T0):
     if 0<i4<0.35: out=C.flash(out,0.85*(1-i4/0.35))
     return out
 
-# ---------- 6. «لكنْ في الدماغ… كلُّ ارتفاع… له ثمن» ----------
+# ---------- 6. «لكنْ في الدماغ… كلُّ ارتفاع… له ثمن» — then dive into the yellow «ثمن» ----------
+END_TXT=[(700,[("لكنْ…","sans",70,250,WHITE,0.15),("في","sans",70,250,WHITE,0.55),("الدماغ…","sans",70,250,WHITE,0.8)]),
+         (880,[("كلُّ","sans",84,250,WHITE,1.25),("ارتفاع…","sans",84,250,WHITE,1.5)]),
+         (1480,[("له","kufi",130,900,WHITE,2.05),("ثمن","kufi",200,900,ACC,2.35)])]
+END_DIVE=3.0; DIVE_LEN=0.8
+@functools.lru_cache(None)
+def end_focus():
+    """thickest point of the yellow «ثمن» only (the white «له» sits on the same line)"""
+    L=Image.new("RGBA",(W,H),(0,0,0,0)); kinetic(L,END_TXT,9)
+    a=np.asarray(L).copy(); y=(a[...,2]<120)&(a[...,0]>180); a[~y,3]=0
+    return C.stroke_focus(Image.fromarray(a),(0,1200,W,1700))
 def end(t,f,T0):
     tt=t-T0; c=gradient((6,6,7),(12,12,13)).copy()
     if tt>1.9:   # a thin crack grows across the dark
         u=eo((tt-1.9)/0.5); r=np.random.default_rng(3); pts=[(0,1180)]
         for x in range(60,W+60,60): pts.append((x,1180+r.normal(0,26)))
         n=max(2,int(len(pts)*u)); ImageDraw.Draw(c).line(pts[:n],fill=ACC+(255,),width=3)
-    kinetic(c,[(700,[("لكنْ…","sans",70,250,WHITE,0.15),("في","sans",70,250,WHITE,0.55),("الدماغ…","sans",70,250,WHITE,0.8)]),
-               (880,[("كلُّ","sans",84,250,WHITE,1.25),("ارتفاع…","sans",84,250,WHITE,1.5)]),
-               (1480,[("له","kufi",130,900,WHITE,2.05),("ثمن","kufi",200,900,ACC,2.35)])],tt)
-    return C.view(c,1+0.04*eo(tt/3),540,1000,540,1000)
+    L=Image.new("RGBA",(W,H),(0,0,0,0)); kinetic(L,END_TXT,tt)
+    z=1+0.04*eo(tt/3)
+    if tt>=END_DIVE:   # dive into the widest stroke of «ثمن» until its yellow fills the frame
+        u=(tt-END_DIVE)/DIVE_LEN; fx,fy=end_focus(); e=eo(u*1.3)
+        L=C.view(L,1+ein(u,5)*140,fx,fy,lerp(fx,540,e),lerp(fy,960,e))
+        c=ImageEnhance.Brightness(c).enhance(1-0.7*ein(u,2))
+    else: L=C.view(L,z,540,1000,540,1000)
+    c=C.view(c,z,540,1000,540,1000); c.alpha_composite(L); return c
 
-T_LAB,T_SCI,T_SWAP,T_TRK,T_END,DUR=3.1,7.0,10.55,13.9,20.3,23.6
+# ---------- 7. outro: books fall onto the ب, then the eye, then the wordmark ----------
+MK=C.load("logo_mark"); WM=C.load("logo_word")
+MS=1.0; MY0=600; STROKE_Y=MY0+176*MS          # the flat top of the ب, where the books land
+BH=150; FALL=0.42
+BOOKS=[(0,372,0.30,3,0),(1,540,0.55,-2,0),(2,708,0.80,2,0),(3,456,1.05,-3,1),(4,624,1.30,3,1),(5,540,1.55,-1,2)]
+def book_y(l): return STROKE_Y-BH/2+8-l*(BH-16)
+@functools.lru_cache(None)
+def book(i):
+    """book i from Short 3's sheet: sticker border cut off, black & white"""
+    a=np.array(C.load("books")); al=a[...,3]>40
+    lab,n=ndimage.label(al); s=ndimage.sum(al,lab,range(1,n+1)); idx=[k+1 for k in range(n) if s[k]>6000]
+    cen=sorted(idx,key=lambda k:(round(np.mean(np.where(lab==k)[0])/250),np.mean(np.where(lab==k)[1])))
+    m=(lab==cen[i])&(a[...,:3].min(2)<236); m=ndimage.binary_opening(m,iterations=3)
+    l2,n2=ndimage.label(m); s2=ndimage.sum(m,l2,range(1,n2+1)); m=ndimage.binary_fill_holes(l2==(np.argmax(s2)+1))
+    m=ndimage.binary_erosion(m,iterations=2); b=a.copy(); b[...,3]=(m*255).astype(np.uint8); ys,xs=np.where(m)
+    im=Image.fromarray(b[ys.min():ys.max()+1,xs.min():xs.max()+1]).filter(ImageFilter.SMOOTH)
+    im=C.bw(im,1.3); al=im.getchannel("A"); im=ImageEnhance.Brightness(im.convert("RGB")).enhance(0.78).convert("RGBA"); im.putalpha(al); sc=BH/im.height; return im.resize((int(im.width*sc),BH),Image.LANCZOS)
+def grow(tt,t0,d=0.35):
+    """overshoot scale-in"""
+    if tt<t0: return 0
+    u=cl((tt-t0)/d); return 1+1.7*(u-1)**3+0.7*(u-1)**2 if u<1 else 1
+def outro(t,f,T0):
+    tt=t-T0
+    c=gradient((232,229,223),(168,165,159),spot=(540,900),spot_col=(252,250,246),spot_r=1100).copy()
+    s=eo((tt-0.05)/0.5); r=470*(0.7+0.3*s)                  # the accent sun behind the hero, as in every poster
+    if s>0: ImageDraw.Draw(c).ellipse((540-r,880-r,540+r,880+r),fill=ACC+(int(255*s),))
+    sb=grow(tt,0.0,0.4)
+    if sb:
+        body=MK.crop((0,0,MK.width,300)); put(c,body,540,MY0+150*MS,scale=MS*sb,shadow=18)
+    for k,(i,x,t0,rot,l) in enumerate(BOOKS):
+        if tt<t0: continue
+        u=(tt-t0)/FALL; y1=book_y(l)
+        if u<1: y=lerp(-160,y1,u*u); ro=rot*4*(1-u)
+        else:  b=tt-t0-FALL; y=y1-16*math.exp(-b*9)*abs(math.sin(b*22)); ro=rot
+        put(c,book(i),x,y,rot=ro,shadow=14)
+        if 0<=tt-t0-FALL<0.25:                          # dust puff on landing
+            g=1-(tt-t0-FALL)/0.25; glow(c,x,y1+BH/2,90+80*(1-g),18,(255,255,255),0.55*g,blur=12)
+    se=grow(tt,2.0,0.35)
+    if se:
+        eye=MK.crop((0,380,MK.width,MK.height)); put(c,eye,540,MY0+(380+MK.height)/2*MS,scale=MS*se)
+    sw=eo((tt-2.4)/0.45)
+    if sw>0:
+        w=WM.resize((540,int(WM.height*540/WM.width)),Image.LANCZOS); put(c,w,540,1560+30*(1-sw),alpha=sw)
+    C.poster_marks(c,eo((tt-0.3)/0.4),lines=("DOPAMINE NATION","CH. 03"),tag="أمّة الدوبامين / ١")
+    out=C.view(c,1.04-0.04*eo(tt/3.5),540,1000,540,1000)
+    if tt<0.3: out=C.flash(out,1-tt/0.3,ACC)          # comes out of the yellow of «ثمن»
+    return out
+
+T_LAB,T_SCI,T_SWAP,T_TRK,T_END=3.1,7.0,10.55,13.9,20.3
+T_OUT=T_END+END_DIVE+DIVE_LEN; DUR=T_OUT+3.6
 def frame(f,out):
     t=f/FPS
     if t<T_LAB: im=hook(t,f)
@@ -215,7 +278,8 @@ def frame(f,out):
     elif t<T_TRK-0.5: im=swap(t,f,T_SWAP)
     elif t<T_TRK: im=C.rack(swap(t,f,T_SWAP),truck(t,f,T_TRK),(t-(T_TRK-0.5))/0.5)
     elif t<T_END: im=truck(t,f,T_TRK)
-    else: im=end(t,f,T_END)
+    elif t<T_OUT: im=end(t,f,T_END)
+    else: im=outro(t,f,T_OUT)
     C.finish(im,f).save(f"{out}/{f:05d}.png")
 NF=int(DUR*FPS)
 if __name__=="__main__":
