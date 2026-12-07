@@ -111,11 +111,20 @@ Status (2026-12-07): the user APPROVED the cinematic look («هذا الي اب�
 - Demo cut (silent, placeholder timing): `work/s1cine.py` → `short1/cine_demo_v1.mp4`
   (hook dive-into-letter → patent sheet type-on + selection → scientist poster → occluder → word/picture swaps with
   swinging key → rack focus → truck past 5 strikers 55→1000% → «له ثمن»).
+- Demo v4 (`short1/cine_demo_v4.mp4`, 41 s, silent, placeholder timing): the full script with the 2nd Gemini batch.
+  Cut by `work/cut_s1b.py` (rembg isnet matte + sheet split) → `cut/S1sci_0..3` (walk+clipboard, bend+spoon, point up,
+  arms crossed), `S1shead_0..5` (amazed, laughing, curious, worried, calm, shouting), `S1mouse_0..5` (slumped, sniffing,
+  eating, running, jumping, sleeping), `S1mhead_0..3` (tired, blissful, surprised, excited), `S1key`, `S1food`,
+  `S1spoon`, `S1bell` (broken), `S1race_0..4` (chocolate, heart, cigarette, vial, pills). Upload ids: sci 284156d7,
+  mhead 4e53e825, mouse add036c6, shead 9c6c8c01, hands 966d4199 (unused: framed photos with backgrounds), key a3be9881,
+  food fdbfd7fc, race 0bc16d75, bell 6579c6cf, spoon 4d5a112c.
+  Scenes: hook → food («أمام فمه») → patent sheet → scientist + curious head → spoon (head swap tired→blissful) →
+  word/picture (key, slumped, eating, swinging key, key in the back + run) → key poster («يدفعك») → line-up on the
+  patent sheet → strikers with each substance on the platform, bell taken out and the broken bell flies → «ثمن» → outro.
 - Demo v3 (`short1/cine_demo_v3.mp4`): every dark background turned grey (user: «ما ابيها سودا»).
 - Demo v2 (`short1/cine_demo_v2.mp4`, 27.7 s): adds the end dive into the yellow «ثمن» and the cinematic logo outro
   (`outro()` in `s1cine.py`, 24 fps: yellow sun on a light poster, borderless B&W books fall onto the ب, eye, wordmark).
-- Placeholders still in code: key drawn in code (`key_img`), «اللذّة» uses Short 3's candy/gift, bell does not break yet.
-- Waiting from the user: 10 images (prompts given with the new endings in STYLE.md: scientist poses + heads, mouse poses +
+- Received (v4): 10 images (prompts given with the new endings in STYLE.md: scientist poses + heads, mouse poses +
   heads, hands, key, food pile, spoon, racers, broken bell) and the voice recording. Offer the fully vocalised script.
 - Open question to the user: redo Short 3 in the new look so the series matches?
 
