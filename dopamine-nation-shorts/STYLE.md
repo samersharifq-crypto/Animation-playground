@@ -44,3 +44,8 @@
 `... vintage black and white photograph, cinematic soft top light, isolated on plain white background, no sticker border, no outline, high resolution.`
 للأغراض اللي باللون: `... realistic product photo, isolated on plain white background, no border, no text, high resolution.`
 الخلفيات نسويها بالكود، فما نحتاج 1D1 إلى 1D4، ولا الحشوات 1E (النجوم والقصاصات).
+
+## ما نسويه (12-07)
+
+جرّبنا ديمو ٦ (موجود في تاريخ git، commit 8bcfe47) وفيه: المنصة، والبرواز اللي يتأرجح على جدار خشب، والركض في المكان، والورق المكرمش اللي يتشقق، والسحبات الضبابية.
+**المستخدم رفضه:** «الي قبل احسن منه، مرتب اكثر». النسخة المعتمدة هي ديمو ٥: بطل واحد، فراغ نظيف، وكل مشهد بلون واحد هادي. لا نكدّس أفكار إخراج كثيرة في شورت واحد.
