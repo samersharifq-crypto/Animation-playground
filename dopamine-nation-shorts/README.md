@@ -1,0 +1,107 @@
+# بصيرة × «أمة الدوبامين» — Shorts series (handoff)
+
+Vertical 1080×1920 Shorts for the **بصيرة** channel (slogan «بصيرة.. نرى ما وراء الحكاية»), built from
+chapter 3 of «أمة الدوبامين» (Dopamine Nation, Dr. Anna Lembke). This folder holds everything needed to
+continue in a new conversation: the engine, every source image, the cut-outs, the voice, and the plan.
+
+Project doc (script, scenes, all image prompts, sources):
+https://claude.ai/artifact/85KB9xycN9cc3natz8RpPr
+
+## Where we are
+
+| # | Short | Merges | Accent | Status |
+|---|---|---|---|---|
+| 1 | الدوبامين: رغبة لا لذة («مفتاح الرغبة») | old 1 rat + old 9 race | yellow | **NEXT**: plan + prompts ready (`short1/PLAN.md`), waiting for images + voice |
+| 2 | الأرجوحة التي في رأسك | old 2 seesaw + old 8 afterimage | green / pink | not started |
+| 3 | قرأتها أربع مرات | — | pink | **DONE** → `short3/basira_short3_final.mp4` |
+| 4 | دماغك يفرح قبل الجائزة | old 4 bell + old 5 gambler | orange | not started |
+| 5 | الألم | old 6 soldier/worker + old 7 cactus | red | not started |
+| 6 | الثمن… والخبر الجيد | old 11 + old 10 rat after a year | blue → gold | not started (series finale) |
+
+Every Short teases the next one in its last line.
+
+## The user (read this first)
+
+- Talk in casual Gulf/Saudi Arabic. Narration is simple فصحى; give it **fully vocalised** (تشكيل) when asked.
+- The user generates images in **Gemini** (was ChatGPT). Give complete standalone English prompts; tell them to
+  attach the reference image for every pose; Gemini adds a ✦ watermark bottom-right (crop it on backgrounds).
+- **Fictional people only** — no real/famous people, no logos or brands.
+- **Never an image on top of an image.** Swap a face by cutting the body at the neck and placing the new head
+  (`A_body` + `head{i}_fit`); replace an object instead of pasting a second one on it; nothing covers a face/body.
+- **Saturated scenes**: many pieces, three layers, a new pose/expression per beat, every key word triggers something.
+- Channel is for adults, goal = awareness: **keep every scientific fact** (e.g. the full dopamine table, sex 100%).
+- Audio: clean lightly but properly, **remove breath sounds without eating letters**, **no music**, sound effects
+  balanced with the voice (≈ −10…−16 dB RMS under the voice per scene) and **varied per scene**, each with a reason.
+- Ending of every Short: books fall onto the ب of the logo, then the eye, then the wordmark (see `outro()` in `work/full2.py`).
+
+## Look
+
+Collage motion graphic: vintage B&W photo cut-outs with a white sticker border + colour props, one accent colour per
+Short, marker doodles (circles, arrows, stars), torn-paper wipes (right→left, cream edge), cream torn-strip labels with
+words popping in one by one and the key word on an accent ransom patch. 12 fps stop-motion "boil", encoded at 24 fps.
+Font: Reem Kufi Bold (`font/`). Logo: `src/bddf2fd8-image.png` (mark) and `src/73222697-image.png` (wordmark banner),
+cut to `work/cut/logo_mark.png` and `work/cut/logo_word.png`.
+
+## Layout
+
+```
+src/     every image the user sent (by upload id) — see the id map in work/cutter.py (SRC) and below
+font/    ReemKufi-Bold.ttf
+work/    engine + cut-outs; run everything from here
+  anim.py        primitives: load/pieces/sized/paste (boil+shadow), pop, ease, doodles, strip/label, wipe, backgrounds, scene1
+  cutter.py      cut(name,thr,...) / cut2(name,d,...) -> cut/<name>.png (white sticker border regenerated)
+  heads.py       doctor head-swap assets: cut/A_body.png, cut/head{i}_fit.png, cut/heads.json
+  full.py        Short 3 scene functions (count, empty, seesaw, room, burn, brain, stairs, ending)
+  full2.py       Short 3 voice-timed edit: hook, warp() time-mapping, labels list L, outro with logo, frame()
+  asr.py         word timings with faster-whisper -> asr/words2.json
+  voice3.py      cleaned voice -> breath removal + pause shortening -> voice/voice_timed.wav + timing.json
+  basira_sound.py  clean(raw, out, preset) — preset "clear" is defined in the pipeline below
+  sfx_v4.py      sound design (synthesised foley) + voice mix -> mix_v6_raw.wav
+  breath2.py     older gating version (do NOT use: it ate soft letters)
+short3/  final video, final mix (flac), cleaned voice (flac)
+short1/  PLAN.md — script, scenes and all image prompts for the next Short
+```
+
+## Pipeline (Short 3, reproducible)
+
+```bash
+cd work
+pip install scipy faster-whisper            # PIL+raqm, numpy, ffmpeg are already there
+python3 -c "import basira_sound as S
+S.PRESETS['clear']=('pan=mono|c0=0.5*c0+0.5*c1,highpass=f=90:p=2,afftdn=nf=-50:nr=14:tn=1,'
+ 'equalizer=f=200:t=q:w=1.2:g=-2,equalizer=f=3200:t=q:w=1.5:g=1.5,'
+ 'acompressor=threshold=-22dB:ratio=2:attack=12:release=180:makeup=1.5,deesser=i=0.25')
+S.clean('voice/raw2.m4a','voice/clean3.wav','clear')"
+python3 asr.py voice/clean3.wav asr/words2.json       # check the word list matches the script (index map in voice3.py)
+python3 voice3.py                                       # -> voice/voice_timed.wav, timing.json
+for a in 0 1 2 3; do python3 full2.py $((a*175)) $((a*175+175)) frames & done; wait
+python3 sfx_v4.py
+ffmpeg -y -i mix_v6_raw.wav -af loudnorm=I=-16:TP=-1.5:LRA=11 -ar 48000 mix.wav
+ffmpeg -y -framerate 12 -i frames/%05d.png -i mix.wav -r 24 -c:v libx264 -profile:v main -level 4.0 \
+  -preset veryfast -crf 26 -pix_fmt yuv420p -c:a aac -b:a 160k -ac 2 -ar 44100 -shortest -movflags +faststart out.mp4
+```
+
+Breath removal that works (`voice3.py`): breath = unvoiced (autocorrelation < 0.45), broadband (centroid 0.7–6 kHz),
+≥ 0.2 s after a quiet moment or ≥ 0.4 s anywhere; keep 40 ms after and 60 ms before voiced speech; 25 ms fades; never
+gate by level. Pauses are shortened from the **middle** of quiet stretches only (targets per word in `RULE`).
+
+Timing: scenes and labels use word times `T[i]` (index = word in the script, `timing.json`). `warp(t, keys)` maps
+video time to a scene's own choreography time so a fixed animation lands on spoken words.
+
+## Source image id map (src/<id>-image.jpg)
+
+Doctor A 5d6a0d04 · A2 06069c0e · A3 b2b615cb · heads sheet e56df5b6 · A5 sitting 1c7416dd · A6 sleeping 7b27f5ec ·
+eyes c9421f1b · eyes4 590451ba · birds 213febd2 · book 3e966ea7 · ferris 48495b9c · seesaw 776ef297 · gremlins 3ff898b1 ·
+fireworks 9a10d569 · carnival b28badfe · moth 55ebb47c · dust 68c223c9 · camping 67217e55 · hole 17e91e65 · smoke 12a6e077 ·
+candy 135e8846 · bg pink 845f9ee1 · bg navy e662263d · room 735ad93c · anatomy 5e108ead · island 25fb9490 · calendar 32760336 ·
+books 63e0e9d0 · chair 283ecbe1 · sun/moon 7c291153 · burn 076c60f6 · lamps 853e519c · doors fddc16e4 · cell c5d7459d ·
+brain 226e90ad · spheres 666a2c48 · stairs 8c22cf25 · stars 14f25359 · grey objects cc7a228e · scraps fa54a6cd ·
+confetti 0c39626b · tags 3c4cc507. Reusable in every Short: gremlins (the little creatures), seesaw, fireworks, carnival, books, stars.
+
+## Next conversation: start Short 1
+
+1. Read `short1/PLAN.md` (and the doc). Ask the user for the first three images: **1A** scientist, **1A4** mouse,
+   **1C1** high-striker — cut them, build a 10-second style test, get approval.
+2. Then the remaining images, the full video on placeholder timing, then the voice (clean → breaths → `voice3`-style
+   timing → re-time → sfx → mix), exactly like Short 3.
+3. Copy `full2.py` as `short1.py` for the structure (hook → scenes → labels `L` → `outro()` with the falling books).

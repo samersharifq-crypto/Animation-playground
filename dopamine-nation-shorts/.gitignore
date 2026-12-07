@@ -1,0 +1,9 @@
+work/frames*/
+work/**/*.npy
+work/*_raw.wav
+work/mix_*.wav
+work/voice/voice_timed.wav
+work/voice/voice_clean_out.wav
+work/sheet*.png
+work/chk*.png
+__pycache__/

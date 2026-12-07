@@ -164,3 +164,9 @@ At the end it is calm: the city slides away, one lit window is left, and he is s
 - `torn-paper-lucid.mp4` is the 1080×1920 video. `torn-paper-lucid-16x9.mp4` and `torn-paper-lucid-1x1.mp4` show the same film mounted on kraft paper for landscape and square feeds.
 - **Voice-over**: `narration-timing.srt` has each Arabic line with its exact on-screen timing. Record it, save it as `narration.mp3` next to `index.html`, and the player plays it in sync. Running `node torn-paper-lucid/tools/record.js` then mixes it into all three videos (needs Playwright, ffmpeg, python3 + numpy).
 - `img/` holds the photo cut-outs from an earlier version; the current film doesn't use them.
+
+## dopamine-nation-shorts/ — بصيرة × «أمة الدوبامين»
+
+A series of vertical collage Shorts for the بصيرة channel from chapter 3 of *Dopamine Nation*. They use vintage B&W cut-outs, a different accent colour for each Short, torn-paper wipes, Arabic word-by-word labels synced to the narration, and synthesised foley with no music.
+Short 3 («قرأتها أربع مرات») is finished: `dopamine-nation-shorts/short3/basira_short3_final.mp4`. Short 1 is next, and its plan is in `dopamine-nation-shorts/short1/PLAN.md`.
+For the full handoff (state, rules, pipeline and asset map), see `dopamine-nation-shorts/README.md`.
