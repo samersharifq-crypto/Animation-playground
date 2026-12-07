@@ -20,6 +20,11 @@ https://claude.ai/artifact/85KB9xycN9cc3natz8RpPr
 
 Every Short teases the next one in its last line.
 
+## NEW LOOK (from Short 1 on): read `STYLE.md`
+
+The collage/sticker look is replaced by the cinematic poster look (`work/cine.py`, demo `work/s1cine.py` →
+`short1/cine_demo_v1.mp4`). Cut-outs without sticker borders: `cut/*_c.png`. Extra fonts in `font/` (Cairo VF, Noto Kufi VF, Amiri).
+
 ## The user (read this first)
 
 - Talk in casual Gulf/Saudi Arabic. Narration is simple فصحى; give it **fully vocalised** (تشكيل) when asked.
