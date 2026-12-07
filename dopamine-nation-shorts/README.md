@@ -111,6 +111,7 @@ Status (2026-12-07): the user APPROVED the cinematic look («هذا الي اب�
 - Demo cut (silent, placeholder timing): `work/s1cine.py` → `short1/cine_demo_v1.mp4`
   (hook dive-into-letter → patent sheet type-on + selection → scientist poster → occluder → word/picture swaps with
   swinging key → rack focus → truck past 5 strikers 55→1000% → «له ثمن»).
+- Demo v3 (`short1/cine_demo_v3.mp4`): every dark background turned grey (user: «ما ابيها سودا»).
 - Demo v2 (`short1/cine_demo_v2.mp4`, 27.7 s): adds the end dive into the yellow «ثمن» and the cinematic logo outro
   (`outro()` in `s1cine.py`, 24 fps: yellow sun on a light poster, borderless B&W books fall onto the ب, eye, wordmark).
 - Placeholders still in code: key drawn in code (`key_img`), «اللذّة» uses Short 3's candy/gift, bell does not break yet.

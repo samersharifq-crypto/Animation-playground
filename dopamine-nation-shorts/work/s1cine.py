@@ -41,7 +41,7 @@ def shadow_floor(c,cx,cy,rx,a=0.55): glow(c,cx,cy,rx,rx*0.16,(0,0,0),a,blur=18)
 
 # ---------- 1. hook: «فأرٌ… يموتُ جوعًا» — type dives into the camera ----------
 def hook_world(t):
-    c=gradient((6,6,7),(16,16,18),spot=(540,1180),spot_col=(52,50,46),spot_r=850).copy()
+    c=gradient((112,110,106),(70,68,65),spot=(540,1180),spot_col=(150,147,141),spot_r=850).copy()
     r=340*(0.9+0.1*eo(t/1.0)); d=ImageDraw.Draw(c); d.ellipse((540-r,1130-r,540+r,1130+r),fill=ACC+(255,))
     glow(c,540,1130,r*1.05,r*1.05,ACC,0.35,blur=70)
     shadow_floor(c,520,1455,300)
@@ -60,7 +60,7 @@ def hook(t,f):
     if t>=2.25:
         u=(t-2.25)/0.85; s=1+ein(u,5)*130; fx,fy=hook_focus(); e=eo(u*1.3)
         L=C.view(L,s,fx,fy,lerp(fx,540,e),lerp(fy,960,e))
-        world=ImageEnhance.Brightness(world).enhance(1-0.6*ein(u,2))
+        world=ImageEnhance.Brightness(world).enhance(1-0.25*ein(u,2))
     world.alpha_composite(L); return world
 
 # ---------- 2. patent sheet: «في تجربةٍ شهيرة، حرمَ العلماءُ فئرانًا من الدوبامين» ----------
@@ -83,9 +83,9 @@ def lab(t,f,T0):
     z=1.0+0.035*eo(tt/3.3); bl=0; dark=0
     if tt>=3.35:      # snap back + defocus, then black
         u=(tt-3.35)/0.55; z*=1-0.22*eio(u); bl=26*ein(u,1.5); dark=ein(u,2)
-    out=Image.new("RGBA",(W,H),INK+(255,)); out.alpha_composite(C.view(c,z,620,860,540,860))
+    out=Image.new("RGBA",(W,H),C.GREY+(255,)); out.alpha_composite(C.view(c,z,620,860,540,860))
     if bl: out=out.filter(ImageFilter.GaussianBlur(bl))
-    if dark: out=ImageEnhance.Brightness(out).enhance(1-dark)
+    if dark: out=Image.blend(out,Image.new("RGBA",(W,H),C.GREY+(255,)),dark)   # fades to grey, not black
     return out
 
 # ---------- 3. poster: the scientist rises into a yellow sun — «توقّفت… لم تمشِ خطوةً واحدة» ----------
@@ -104,8 +104,8 @@ def sci(t,f,T0):
 SW=[("ليس",0.12),("اللذّة",0.62),("بل",1.15),("الرغبة",1.68)]
 def swap(t,f,T0):
     tt=t-T0; k=max([i for i,(w,t0) in enumerate(SW) if tt>=t0] or [0]); t0=SW[k][1]
-    warm=(150,138,118) if k<3 else (190,160,70)
-    c=gradient((44,42,40),(10,10,10),spot=(540,1240),spot_col=warm,spot_r=760).copy()
+    warm=(168,160,146) if k<3 else (200,176,104)
+    c=gradient((118,116,112),(66,64,61),spot=(540,1240),spot_col=warm,spot_r=760).copy()
     shadow_floor(c,540,1440,320,0.6)
     if k==0: put(c,sized("S1A4_c",420,"bw"),540,1270,bright=0.72)
     elif k==1:
@@ -152,12 +152,12 @@ def truck(t,f,T0):
     tt=t-T0; cam=stop_pos(tt)*D; shake=(0,0)
     i4=tt-ARR[4]-0.22
     if 0<i4<0.6: r=np.random.default_rng(f); a=26*(1-i4/0.6); shake=(r.normal(0,a),r.normal(0,a))
-    c=gradient((12,13,20),(3,3,4),spot=(540,1300),spot_col=(34,32,30),spot_r=900).copy()
+    c=gradient((96,100,110),(58,61,68),spot=(540,1300),spot_col=(124,122,118),spot_r=900).copy()
     b=bokeh(); C._safe(c,b,int(-W*1.2+cam*0.25+shake[0]*0.3),0)
     d=ImageDraw.Draw(c)
     for row,(y0,amp) in enumerate([(240,70),(380,55)]):
         off=cam*0.6; pts=[(x,y0+amp*math.sin((x-off)/W*math.pi*1.4)) for x in range(-40,W+80,70)]
-        d.line(pts,fill=(70,62,50,255),width=3)
+        d.line(pts,fill=(52,48,42,255),width=3)
         for j,(x,y) in enumerate(pts):
             on=(j+row+int(tt*5))%4!=0
             d.ellipse((x-11,y+6,x+11,y+28),fill=(ACC if on else (90,76,40))+(255,))
@@ -181,7 +181,7 @@ def truck(t,f,T0):
                 if s>0.5: d.ellipse((px-s,py-s,px+s,py+s),fill=(255,226,120,255))
     for j in range(6):               # near posts, blurred, faster (parallax 1.7)
         x=540+(-j*D*1.0+D*0.5+cam)*1.7
-        if -200<x<W+200: glow(c,x,1250,46,900,(0,0,0),0.95,blur=22)
+        if -200<x<W+200: glow(c,x,1250,46,900,(40,42,46),0.8,blur=22)
     # header: substance + rising counter
     k=min(4,max(0,int(round(stop_pos(tt))))); a=ARR[k]
     al=eo((tt-a+0.1)/0.22)*(1-eo((tt-(a+0.66))/0.14) if k<4 else 1)
@@ -205,7 +205,7 @@ def end_focus():
     a=np.asarray(L).copy(); y=(a[...,2]<120)&(a[...,0]>180); a[~y,3]=0
     return C.stroke_focus(Image.fromarray(a),(0,1200,W,1700))
 def end(t,f,T0):
-    tt=t-T0; c=gradient((6,6,7),(12,12,13)).copy()
+    tt=t-T0; c=gradient((104,102,98),(72,70,67),spot=(540,1000),spot_col=(128,125,120),spot_r=900).copy()
     if tt>1.9:   # a thin crack grows across the dark
         u=eo((tt-1.9)/0.5); r=np.random.default_rng(3); pts=[(0,1180)]
         for x in range(60,W+60,60): pts.append((x,1180+r.normal(0,26)))
@@ -215,7 +215,7 @@ def end(t,f,T0):
     if tt>=END_DIVE:   # dive into the widest stroke of «ثمن» until its yellow fills the frame
         u=(tt-END_DIVE)/DIVE_LEN; fx,fy=end_focus(); e=eo(u*1.3)
         L=C.view(L,1+ein(u,5)*140,fx,fy,lerp(fx,540,e),lerp(fy,960,e))
-        c=ImageEnhance.Brightness(c).enhance(1-0.7*ein(u,2))
+        c=ImageEnhance.Brightness(c).enhance(1-0.25*ein(u,2))
     else: L=C.view(L,z,540,1000,540,1000)
     c=C.view(c,z,540,1000,540,1000); c.alpha_composite(L); return c
 

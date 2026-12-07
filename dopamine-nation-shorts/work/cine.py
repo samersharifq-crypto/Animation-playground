@@ -6,7 +6,7 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageEnhance
 from scipy import ndimage
 W,H,FPS=1080,1920,24
 HERE=os.path.dirname(os.path.abspath(__file__)); FD=os.path.join(HERE,"..","font")
-INK=(14,14,16); PAPER=(236,232,224); WHITE=(246,244,238)
+INK=(14,14,16); GREY=(96,94,90); PAPER=(236,232,224); WHITE=(246,244,238)
 
 # ---------- easing ----------
 def cl(u): return min(max(u,0.0),1.0)
@@ -187,8 +187,8 @@ def occlude(prev,nxt,u,n="S1A4_c",h=2300):
     _safe(out,oc,int(x-oc.width/2),int(H*0.62-oc.height/2)); return out
 def rack(prev,nxt,u):
     """rack focus + lateral slide: the old shot blurs and drifts away, the new one slides in sharp"""
-    e=eio(u); out=Image.new("RGBA",(W,H),INK+(255,))
-    p=prev.filter(ImageFilter.GaussianBlur(4+30*e)); p=ImageEnhance.Brightness(p).enhance(1-0.5*e)
+    e=eio(u); out=Image.new("RGBA",(W,H),GREY+(255,))
+    p=prev.filter(ImageFilter.GaussianBlur(4+30*e)); p=ImageEnhance.Brightness(p).enhance(1-0.15*e)
     out.alpha_composite(p,(int(-W*0.55*e),0))
     n=nxt.filter(ImageFilter.GaussianBlur(26*(1-e))) if e<0.98 else nxt
     _safe(out,n,int(W*(1-e)),0); return out
@@ -200,7 +200,7 @@ def flash(im,a,col=(255,250,235)):
 @functools.lru_cache(None)
 def vignette(strength=0.42):
     yy,xx=np.mgrid[0:H,0:W]; d=np.hypot((xx-W/2)/(W*0.62),(yy-H/2)/(H*0.6)); return 1-strength*np.clip(d-0.35,0,1)**1.5
-def finish(im,f,grain=6.5,vig=0.42,weave=True):
+def finish(im,f,grain=6.5,vig=0.28,weave=True):
     a=np.asarray(im.convert("RGB")).astype(np.float32)
     if weave:
         r=np.random.default_rng(f//2); dx,dy=int(r.integers(-1,2)),int(r.integers(-1,2)); a=np.roll(a,(dy,dx),(0,1))
