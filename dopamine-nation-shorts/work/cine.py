@@ -17,13 +17,13 @@ def lerp(a,b,u): return a+(b-a)*u
 
 # ---------- fonts ----------
 @functools.lru_cache(None)
+@functools.lru_cache(None)
 def font(kind,size,w=400):
-    if kind=="sans": f=ImageFont.truetype(FD+"/Cairo-VF.ttf",size); f.set_variation_by_axes([w,0])
-    elif kind=="kufi": f=ImageFont.truetype(FD+"/NotoKufiArabic-VF.ttf",size); f.set_variation_by_axes([w])
-    elif kind=="serif": f=ImageFont.truetype(FD+"/Amiri-Italic.ttf",size)
-    elif kind=="serifb": f=ImageFont.truetype(FD+"/Amiri-Bold.ttf",size)
-    else: f=ImageFont.truetype(FD+"/ReemKufi-Bold.ttf",size)
-    return f
+    """every word in Reem Kufi (user, 12-07). Quiet lines = Regular, key words = Bold; the old kinds map onto its weights."""
+    f=ImageFont.truetype(FD+"/ReemKufi-VF.ttf",size)
+    wt=400 if w<=300 else 700 if w>=800 else min(700,max(400,w))
+    if kind in ("serifb","reem"): wt=700
+    f.set_variation_by_axes([wt]); return f
 AR="٠١٢٣٤٥٦٧٨٩"
 def ar(n): return "".join(AR[int(c)] if c.isdigit() else c for c in str(n))
 

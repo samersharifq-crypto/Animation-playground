@@ -353,6 +353,7 @@ def mouth_pt():
     a=np.asarray(C.load("S1mhead_2").convert("L")).astype(float); h,w=a.shape
     sub=a[int(h*0.68):int(h*0.95),int(w*0.38):int(w*0.62)]; m=sub<np.percentile(sub,3)
     ys,xs=np.where(m); return (xs.mean()+w*0.38)/w,(ys.mean()+h*0.68)/h
+ROAR_MOUTH=(0.479,0.698)      # open mouth on cut/S1mroar.png (upload d27a2598)
 O_LAND,O_EYE,O_WORD,O_CROUCH,O_JUMP,O_FACE,O_OPEN,O_END=0.75,0.9,1.2,2.2,2.35,2.8,3.0,3.65
 MOUSE_X=470
 def outro(t,f,T0):
@@ -388,13 +389,14 @@ def outro(t,f,T0):
     if tt>=O_FACE:                                           # face to camera, then the mouth opens and it lunges
         out=out.filter(ImageFilter.GaussianBlur(min(22,(tt-O_FACE)*60)))
         L=Image.new("RGBA",(W,H),(0,0,0,0))
-        n="S1mhead_3" if tt<O_OPEN else "S1mhead_2"
-        hd=sized(n,760,"bw"); put(L,hd,540,980,shadow=30)
-        if tt<O_OPEN: z=1+0.3*eo((tt-O_FACE)/(O_OPEN-O_FACE)); fx,fy=540,980
-        else:
+        if tt<O_OPEN:        # excited face, mouth shut
+            hd=sized("S1mhead_3",760,"bw"); put(L,hd,540,980,shadow=30)
+            z=1+0.3*eo((tt-O_FACE)/(O_OPEN-O_FACE)); fx,fy=540,980
+        else:                # replaced, same head size and place, by the roaring mouse (teeth out); it lunges into the lens
+            hd=sized("S1mroar",1231,"bw"); put(L,hd,540,1090,shadow=30)
             u=cl((tt-O_OPEN)/(O_END-O_OPEN-0.05)); z=1.3*math.exp(math.log(40/1.3)*ein(u,2.2))
-            mx,my=mouth_pt(); e=eio(cl((tt-O_OPEN)/0.3))        # slide the focus onto the mouth, then dive in
-            fx,fy=lerp(540,540-hd.width/2+mx*hd.width,e),lerp(980,980-hd.height/2+my*hd.height,e)
+            mx,my=ROAR_MOUTH; e=eio(cl((tt-O_OPEN)/0.3))        # slide the focus onto the mouth, then dive in
+            fx,fy=lerp(540,540-hd.width/2+mx*hd.width,e),lerp(980,1090-hd.height/2+my*hd.height,e)
         sx,sy=(540,lerp(980,960,cl((tt-O_OPEN)/0.3))) if tt>=O_OPEN else (540,980)
         if tt>=O_OPEN:       # camera shake on the roar
             r=np.random.default_rng(f); a=14*(1-cl((tt-O_OPEN)/0.6)); sx+=r.normal(0,a); sy+=r.normal(0,a)

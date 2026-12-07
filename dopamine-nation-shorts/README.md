@@ -112,6 +112,8 @@ Status (2026-12-07): the user APPROVED the cinematic look («هذا الي اب�
 - Demo cut (silent, placeholder timing): `work/s1cine.py` → `short1/cine_demo_v1.mp4`
   (hook dive-into-letter → patent sheet type-on + selection → scientist poster → occluder → word/picture swaps with
   swinging key → rack focus → truck past 5 strikers 55→1000% → «له ثمن»).
+- Demo v7 (`short1/cine_demo_v7.mp4`) = v5 + all text in Reem Kufi (`font/ReemKufi-VF.ttf`, 400–700) + the new roaring
+  mouse (`cut/S1mroar.png`, upload d27a2598) replacing the small open-mouth head at the end of the outro. CURRENT.
 - Demo v5 (`short1/cine_demo_v5.mp4`, 41 s): a different muted background colour per scene (see STYLE.md), and a NEW
   ending asked by the user: no books — the mouse drops onto the ب, the eye and wordmark appear, the mouse jumps off the
   letter, grows, turns to camera (`S1mhead_3` → `S1mhead_2`, mouth open) and lunges into the lens; the shot ends inside
