@@ -112,9 +112,6 @@ Status (2026-12-07): the user APPROVED the cinematic look («هذا الي اب�
 - Demo cut (silent, placeholder timing): `work/s1cine.py` → `short1/cine_demo_v1.mp4`
   (hook dive-into-letter → patent sheet type-on + selection → scientist poster → occluder → word/picture swaps with
   swinging key → rack focus → truck past 5 strikers 55→1000% → «له ثمن»).
-- Demo v6 (`short1/cine_demo_v6.mp4`, 41.5 s): ideas from the user's 2nd batch of reference clips (see the end of STYLE.md):
-  plinth hook with pull-back, framed key swinging under a picture lamp + carved words, treadmill run with the panelled wall
-  sliding and the food arriving, crumpled-paper italic lines that tear before «ثمن», twinkles on «واستمتعت», whip-pans.
 - Demo v5 (`short1/cine_demo_v5.mp4`, 41 s): a different muted background colour per scene (see STYLE.md), and a NEW
   ending asked by the user: no books — the mouse drops onto the ب, the eye and wordmark appear, the mouse jumps off the
   letter, grows, turns to camera (`S1mhead_3` → `S1mhead_2`, mouth open) and lunges into the lens; the shot ends inside
