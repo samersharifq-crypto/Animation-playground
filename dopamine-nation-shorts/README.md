@@ -9,9 +9,16 @@ https://claude.ai/artifact/85KB9xycN9cc3natz8RpPr
 
 ## Where we are
 
+**Start here (2026-12-08):** Short 1 is finished with the user's voice (`short1/short1_v14.mp4`, 56 s). The user may
+still send notes on it after listening (missing letter, an effect too loud, a scene early/late): fix in `work/` and
+re-run the v14 pipeline below («Short 1 with the voice»). Otherwise the next Short is chosen by the user
+(2, 4, 5 or 6 below) — same cinematic look (`STYLE.md`), same workflow: plan + image prompts → user generates
+images and backgrounds (never generate them yourself: «لا تولد من عندك») → cut-outs → silent demo → sound effects →
+voice → timing → mix.
+
 | # | Short | Merges | Accent | Status |
 |---|---|---|---|---|
-| 1 | الدوبامين: رغبة لا لذة («مفتاح الرغبة») | old 1 rat + old 9 race | yellow | **NEXT**: plan + prompts ready (`short1/PLAN.md`), waiting for images + voice |
+| 1 | الدوبامين: رغبة لا لذة («مفتاح الرغبة») | old 1 rat + old 9 race | yellow | **DONE** → `short1/short1_v14.mp4` (voice, effects, final mix); title + description in `short1/PUBLISH.md` |
 | 2 | الأرجوحة التي في رأسك | old 2 seesaw + old 8 afterimage | green / pink | not started |
 | 3 | قرأتها أربع مرات | — | pink | **DONE** → `short3/basira_short3_final.mp4` |
 | 4 | دماغك يفرح قبل الجائزة | old 4 bell + old 5 gambler | orange | not started |
@@ -116,7 +123,7 @@ Status (2026-12-07): the user APPROVED the cinematic look («هذا الي اب�
 - Demo v10 (`short1/cine_demo_v10.mp4`, 44.4 s): one background idea per scene — hook keeps the only yellow circle; food sunburst, cage lab tiles, «فتوقّفت» frozen clock dial, key giant keyhole, line-up running track with chequered start line, outro yellow band (user: «مابي تشابه في الخلفيات»).
 - Demo v11 (`short1/cine_demo_v11.mp4`, 44.4 s): the user's own generated background plates in `work/bg/*.jpg` (slate, rays, tiles, grid, clock, mauve, lamps, keyhole, track, carnival, neural, cream; field.jpg not used yet), loaded with `photo()`/`pan()` in s1cine.py.
 - Demo v12 (`short1/cine_demo_v12.mp4`): v11 picture + synthesized sound effects, a different sound family per scene, no music (`work/sfx_s1.py`, -18 LUFS). When the voice arrives: re-time T_* in s1cine.py, re-run sfx_s1.py, mix the voice on top at -16 LUFS with the effects ducked under it.
-- Demo v13 (`short1/cine_demo_v13.mp4`): the hook now uses `bg/field.jpg` — the yellow sun rises out of the mist behind the treeline (`field_land()` mask), dark text at the top, the starving mouse on the dirt path; light wind added to the hook sound. Effects track: `short1/sfx_s1_v13.wav`.
+- Demo v13 (`short1/cine_demo_v13.mp4`, silent-voice demo; superseded by v14 with the voice): the hook now uses `bg/field.jpg` — the yellow sun rises out of the mist behind the treeline (`field_land()` mask), dark text at the top, the starving mouse on the dirt path; light wind added to the hook sound. Effects track: `short1/sfx_s1_v13.wav`.
   New images: brain e3ee3296 → `cut/S1brain.png` (replaces brain_c), crowd f28f8493 → `S1crowd`, cage f05beaf1 → `S1cage`,
   pocket watch 38a85cfd → `S1watch`. New beats: cage («في تجربةٍ شهيرة»), watch → curled mouse → walking scientist →
   curious face («فتوقّفت… خطوةً واحدة»), wide shot of the scientist bending with the spoon, amazed scientist after the run,
