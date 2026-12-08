@@ -51,7 +51,11 @@ G3 aeebf949 → `S2G3_0..5` (pushing a box, laughing + pointing, green-foil cape
 two edge eyes put back as measured ellipses) · props 52f0e642 → `S2C2_0..5` (TV, spirit level, typed paper, sand pile, suitcases,
 brain chart on easel) · frames 2aca0320 → `S2C3_0..1` (canvas transparent: paint circles behind) ·
 friends 23fe31fe → `S2C4` (three people only, Gemini's doorway left out: the door plate has its own).
-All images for Short 2 are in. Next: the full 42-shot render (extend `s2demo.py`), placeholder timing until the voice.
+All images for Short 2 are in.
+Full cut v1 (`work/s2full.py` → `short2/short2_v1.mp4`, 83 s, silent, placeholder timing): every shot is a function with its
+length in `SHOTS`; the stare (shots 1–2) is drawn with no grain/weave/vignette so the colours stay exact and nothing moves;
+cuts are a 3-frame defocus, never a flash. The door shot is the friends seen from Sami's side (she waves back at him);
+the optician shot is framed left so the clinic's own chair stays out. Next: the user's voice → re-time `SHOTS` from word times, SFX.
 Demo v1 (`work/s2demo.py` → `short2/demo_v1.mp4`, 10.4 s, silent): seesaw drops into the dusk park → candy on the pleasure end →
 a creature climbs out of the sand → two land on the pain end → night: the pile slams it down, the candy flies off →
 warm stage, Sami lifts the green candy, blurred clapping hands → cold stage, face in hand, the hands sink.
