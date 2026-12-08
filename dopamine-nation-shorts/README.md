@@ -11,7 +11,11 @@ https://claude.ai/artifact/85KB9xycN9cc3natz8RpPr
 
 **Latest (2026-12-08, branch `claude/festive-darwin-gonsld`):** Short 2 «الأرجوحة التي في رأسك» full cut v1 is done
 (`short2/short2_v1.mp4`, 83 s, silent, placeholder timing, built by `work/s2full.py`; all images cut, see the Short 2 section).
-Waiting for the user's notes on v1 and their recorded voice → re-time `SHOTS` from word times, clean the voice, add SFX (no music).
+**v2** (`short2/short2_v2.mp4`, 84.6 s, silent): every caption in Reem Kufi (Regular / Bold for the key word) instead of Amiri
+(user 12-08: «ابيك تخلي الخط ريم كوفي»); new outro: three creatures (S2G2_0, arms up) drop in and hang from the ب's stroke, tipping it
+like a seesaw on a small fulcrum (damped spring, 7° per creature, `_sim()`), let go one by one, the ب swings back and settles level,
+then the eye and the wordmark (the old jump-at-the-lens ending is gone).
+Waiting for the user's notes on v2 and their recorded voice → re-time `SHOTS` from word times, clean the voice, add SFX (no music).
 Render: `cd work; python3 s2full.py <a> <b> frames_s2` in 4 parallel ranges (≈1997 frames), encode with crf 26 (crf 23 is >100 MB).
 
 **Start here (2026-12-08):** Short 1 is finished with the user's voice (`short1/short1_v14.mp4`, 56 s). The user may

@@ -1,5 +1,5 @@
 # Short 2 demo (silent, placeholder timing): the «reference 2» look — living photo scenes, three layers with a
-# blurred foreground, sparkles, Amiri italic captions. Playground seesaw + felt creatures, then the warm/cold stage.
+# blurred foreground, sparkles, Reem Kufi captions. Playground seesaw + felt creatures, then the warm/cold stage.
 # python3 s2demo.py <first> <last> <outdir>
 import sys, os, math, functools
 import numpy as np
@@ -85,10 +85,10 @@ def sparkles(c,t,pts,col=CREAM,amp=1.0):
         if v<0.05: continue
         put(c,star(int(r),col),x,y,scale=0.55+0.45*v,alpha=cl(v))
 
-# ---------- caption (Amiri italic, thin white with a soft shadow, as in the reference) ----------
+# ---------- caption (Reem Kufi, thin white with a soft shadow, as in the reference) ----------
 @functools.lru_cache(None)
 def cap_img(text,size,col=WHITE if False else (250,248,242),bold=False):
-    f=ImageFont.truetype(FD+("/Amiri-Bold.ttf" if bold else "/Amiri-Italic.ttf"),size)
+    f=ImageFont.truetype(FD+"/ReemKufi-VF.ttf",size); f.set_variation_by_axes([700 if bold else 400])   # Reem Kufi (user, 12-08)
     x0,y0,x1,y1=f.getbbox(text,direction="rtl",language="ar"); p=30
     im=Image.new("RGBA",(x1-x0+2*p,y1-y0+2*p),(0,0,0,0))
     sh=Image.new("RGBA",im.size,(0,0,0,0)); ImageDraw.Draw(sh).text((p-x0,p-y0),text,font=f,fill=(0,0,0,200),direction="rtl",language="ar")

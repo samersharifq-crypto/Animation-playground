@@ -370,10 +370,10 @@ PHRASE="العمليّةُ المضادّة"
 def sh_typed(c,u,d):
     c.alpha_composite(pan("s2_paper",1.1+0.03*u/d))
     put(c,cut("S2C2_2",1400,tint=(0.85,0.8,0.72)),900,1650,rot=-8,blur=14)
-    f=ImageFont.truetype(FD+"/Amiri-Bold.ttf",150); L=f.getlength(PHRASE,direction="rtl",language="ar")
+    f=C.font("reem",128); L=f.getlength(PHRASE,direction="rtl",language="ar")
     n=int(len(PHRASE)*cl((u-0.15)/1.0)); sel=(0,len(PHRASE),eo((u-1.35)/0.4)) if u>=1.35 else None
     C.typeline(c,PHRASE,n,W/2+L/2,1000,f,col=(40,36,32),cursor_t=u,sel=sel,acc=GREEN)
-    g=ImageFont.truetype(FD+"/Amiri-Italic.ttf",48); ImageDraw.Draw(c).text((W/2,760),"Solomon & Corbett, 1974",font=g,fill=(110,104,96,int(255*eo((u-0.2)/0.3))),anchor="ms")
+    g=C.font("sans",48); ImageDraw.Draw(c).text((W/2,760),"Solomon & Corbett, 1974",font=g,fill=(110,104,96,int(255*eo((u-0.2)/0.3))),anchor="ms")
 
 def sh_stage(c,u,d): D.shot_stage(c,u+6.4)
 def sh_cold(c,u,d): D.shot_cold(c,u+8.4)
@@ -414,10 +414,36 @@ def sh_reading(c,u,d):
         if u>=t0: im=cap_img("مرّةً",96+i*14,(250,248,242),True); put(c,im,W/2+(-1)**i*180,300+i*120 if False else 360+i*110,alpha=eo((u-t0)/0.2))
 
 # =====================================================================================
-# 42  outro: green band, a creature sits on the ب, the eye, the wordmark, it jumps at the lens
+# 42  outro (user, 12-08): the little black creatures hang from the ب and tip it like a seesaw; they let go one by one,
+#     the ب swings back and settles level; then the eye and the wordmark.
 # =====================================================================================
-MK=C.load("logo_mark"); WM=C.load("logo_word"); MY0=600; STROKE_Y=MY0+176
-O_LAND,O_EYE,O_WORD,O_JUMP,O_END=0.75,0.9,1.2,2.4,3.8
+MK=C.load("logo_mark"); WM=C.load("logo_word"); MY0=600
+BX0,BY0=540-MK.width/2,MY0                  # top-left of the ب crop on screen (as the old outro placed it)
+PVX,PVY=380,240                              # pivot in the crop: the middle of the horizontal stroke
+def _pad_center(im,px,py):
+    """pad im so (px,py) becomes its centre: put(rot=..) then turns it about that point"""
+    hw=int(max(px,im.width-px))+2; hh=int(max(py,im.height-py))+2
+    o=Image.new("RGBA",(2*hw,2*hh),(0,0,0,0)); o.alpha_composite(im,(int(hw-px),int(hh-py))); return o
+BEH=_pad_center(MK.crop((0,0,MK.width,300)),PVX,PVY)
+HANG=((60,0.50,1.70),(185,0.80,2.05),(310,1.10,2.40))   # (x along the stroke underside in the crop, catch time, let-go time)
+HY=286                                                   # underside of the stroke, where the hands grab
+CR_H=250; _cr=cut("S2G2_0",CR_H); CR_HAND=(0.47*_cr.width,0.04*_cr.height)   # arms-up pose: the hands are at its top
+CREATURE=_pad_center(_cr,*CR_HAND)
+O_EYE,O_WORD,O_END=3.35,3.65,5.2
+TILT_EACH=7.0                                            # degrees each hanging creature tips the ب
+def _sim():
+    """the ب is a damped spring around its target tilt (7° per creature hanging), so it swings like a seesaw and settles"""
+    dt=1/480; th=v=0.0; out=[]
+    for i in range(int(O_END/dt)+2):
+        t=i*dt; n=sum(1 for _,t0,t1 in HANG if t0<=t<t1)
+        acc=-60*(th-TILT_EACH*n)-2.6*v; v+=acc*dt; th+=v*dt; out.append((th,v))
+    return out
+SIM=_sim()
+def tilt(t): return SIM[min(len(SIM)-1,int(max(0,t)*480))]
+def on_beam(px,py,th):
+    """crop point -> screen point with the ب turned by th degrees (counter-clockwise: the left end goes down)"""
+    r=math.radians(th); dx,dy=px-PVX,py-PVY
+    return BX0+PVX+dx*math.cos(r)+dy*math.sin(r), BY0+PVY-dx*math.sin(r)+dy*math.cos(r)
 def grow(tt,t0,dd=0.35):
     if tt<t0: return 0
     u=cl((tt-t0)/dd); return 1+1.7*(u-1)**3+0.7*(u-1)**2 if u<1 else 1
@@ -425,27 +451,31 @@ def outro(u):
     c=Image.new("RGBA",(W,H),(236,232,224,255))
     s=eo((u-0.05)/0.5)
     if s>0: ImageDraw.Draw(c).rectangle((540-560*s,560,540+560*s,1290),fill=GREEN+(255,))
-    sb=grow(u,0.0,0.4)
-    if sb: put(c,MK.crop((0,0,MK.width,300)),540,MY0+150,scale=sb,shadow=18)
+    th,om=tilt(u)
     se=grow(u,O_EYE,0.35)
+    # the fulcrum under the stroke, so it reads as a seesaw; it gives its place to the eye
+    fa=cl(eo((u-0.15)/0.3))*(1-eo((u-O_EYE)/0.25))
+    if fa>0:
+        tri=Image.new("RGBA",(W,H),(0,0,0,0)); px,py=BX0+PVX,BY0+300
+        ImageDraw.Draw(tri).polygon([(px,py-4),(px-52,py+78),(px+52,py+78)],fill=(28,32,46,int(255*fa))); c.alpha_composite(tri)
+    sb=grow(u,0.0,0.4)
+    if sb: put(c,BEH,BX0+PVX,BY0+PVY,rot=th,scale=sb,shadow=18)
     if se: put(c,MK.crop((0,380,MK.width,MK.height)),540,MY0+(380+MK.height)/2,scale=se)
     sw=eo((u-O_WORD)/0.45)
     if sw>0: w=WM.resize((540,int(WM.height*540/WM.width)),Image.LANCZOS); put(c,w,540,1560+30*(1-sw),alpha=sw)
-    X=430
-    if 0.3<=u<O_JUMP:
-        m=cut("S2G3_3",230); y1=STROKE_Y-m.height/2+40
-        if u<O_LAND: v=(u-0.3)/(O_LAND-0.3); y=lerp(-200,y1,v*v); sq=1
-        else: b=u-O_LAND; sq=1-0.12*math.exp(-b*10)*abs(math.cos(b*20)); y=y1+m.height*(1-sq)/2
-        if u>=O_JUMP-0.2: sq=1-0.14*eo((u-(O_JUMP-0.2))/0.15); y=y1+m.height*(1-sq)/2
-        put(c,m.resize((int(m.width*(2-sq)),max(1,int(m.height*sq)))),X,y,shadow=12)
-    zoom=1.04-0.04*eo(u/3.5)
-    out=C.view(c,zoom,540,1000,540,1000)
-    if u>=O_JUMP:   # it jumps at the lens; we fall into its black felt
-        v=(u-O_JUMP)/(O_END-O_JUMP); m=cut("S2G2_0",400)
-        out=out.filter(ImageFilter.GaussianBlur(min(18,(u-O_JUMP)*40)))
-        sc=math.exp(math.log(12)*ein(v,1.8)); put(out,m,lerp(X,540,eo(v*2)),lerp(STROKE_Y-100,900,eo(v*2)),scale=sc,shadow=20)
-        if v>0.85: out=C.flash(out,(v-0.85)/0.15,(8,8,8))
-    return out
+    for k,(hx,t0,t1) in enumerate(HANG):
+        hx0,hy0=on_beam(hx,HY,th)
+        if u<t0:                                   # falls in from above the frame and catches the stroke
+            d0=0.32
+            if u<t0-d0: continue
+            v=(u-(t0-d0))/d0; put(c,CREATURE,hx0,lerp(-260,hy0,v*v),rot=-6+4*k,shadow=10); continue
+        if u<t1:                                   # hanging: it swings under its hands, kicked by the catch and by the ب
+            b=u-t0; phi=14*math.exp(-b*3.2)*math.sin(b*11+k)+0.6*om*0.18+2.5*math.sin(u*5+k*1.7)
+            put(c,CREATURE,hx0,hy0,rot=phi,shadow=10); continue
+        b=u-t1                                     # lets go and drops out of the frame
+        if b<0.6: put(c,CREATURE,hx0,hy0+0.5*5200*b*b,rot=(18+10*k)*b*(-1)**k,alpha=1-cl((b-0.45)/0.15),shadow=10)
+    zoom=1.04-0.04*eo(u/O_END)
+    return C.view(c,zoom,540,1000,540,1000)
 
 # =====================================================================================
 SHOTS=[("hook",HOOK,None),("blank",BLANK,None),("paper",2.2,sh_paper),("eye",1.4,sh_eye),("chair",1.4,sh_chair),
