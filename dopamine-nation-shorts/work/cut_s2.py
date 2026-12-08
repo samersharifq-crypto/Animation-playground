@@ -87,3 +87,10 @@ if __name__=="__main__" and "batch2" in sys.argv:
             al=keep_big(m) if f"{name}_{j}" in ("S2F_3",) else solid(keep_big(m))   # leaves: keep the gaps between them
             save(rgb,al,f"cut/{name}_{j}.png")
     debord("cut/seesaw_plank.png","cut/S2plank.png"); debord("cut/seesaw_base.png","cut/S2base.png")
+
+BG3={"0789b1f6":"s2_paper","95b32f74":"s2_optician","fc001b9b":"s2_woodwall","a039bec9":"s2_haze","e81f7298":"s2_street",
+     "8063dbe3":"s2_lecture","f0c8e469":"s2_workbench","900a1045":"s2_sweetshop","458bb59e":"s2_bedroom"}
+if __name__=="__main__" and "batch3" in sys.argv:
+    for i,n in BG3.items():
+        im=Image.open(U+i+"-image.jpg").convert("RGB"); w,h=im.size; h2=int(h*0.96); w2=int(h2*9/16)
+        im.crop(((w-w2)//2,0,(w-w2)//2+w2,h2)).resize((1080,1920),Image.LANCZOS).save(f"bg/{n}.jpg",quality=93); print("bg",n)

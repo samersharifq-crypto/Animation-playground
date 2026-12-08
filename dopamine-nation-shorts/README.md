@@ -41,6 +41,9 @@ Batch 2 (`python3 cut_s2.py batch2`): plates → `bg/s2_park.jpg` 196455a1, `s2_
 `s2_stagecold` 63b30c5f, `s2_hole` e8cfa338 (bottom 4 % cropped for the ✦) · candy c1c72179 → `S2C1_0..2` (whole, open, wrapper) ·
 foreground sheet 8276e0c7 → `S2F_0..7` (passer-by, students' heads, clapping hands, branch, jars, balloons, birds, books) ·
 Short 3's seesaw without its sticker border → `S2plank`, `S2base` (the plank photo is tilted 8.5°: `plank_level()` levels it).
+Batch 3 (`python3 cut_s2.py batch3`): plates `bg/s2_paper` 0789b1f6, `s2_optician` 95b32f74, `s2_woodwall` fc001b9b, `s2_haze` a039bec9,
+`s2_street` e81f7298, `s2_lecture` 8063dbe3, `s2_workbench` f0c8e469, `s2_sweetshop` 900a1045, `s2_bedroom` 458bb59e (the user re-sent batch 2 with it).
+Still to come: B14 B15 B16 B17 B18 B22 B23 B24 B25, eye 2A4, researcher P5, creatures G3, objects C2, frames C3, friends C4.
 Demo v1 (`work/s2demo.py` → `short2/demo_v1.mp4`, 10.4 s, silent): seesaw drops into the dusk park → candy on the pleasure end →
 a creature climbs out of the sand → two land on the pain end → night: the pile slams it down, the candy flies off →
 warm stage, Sami lifts the green candy, blurred clapping hands → cold stage, face in hand, the hands sink.
