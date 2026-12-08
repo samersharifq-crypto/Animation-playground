@@ -176,6 +176,13 @@ def roar(dur=0.75, db=-9):                    # big mouse roar into the lens
     x = bp(src, 300, 900) + 0.8 * bp(src, 1200, 2800) + 0.6 * lp(noise(n), 250)
     return norm(np.tanh(3 * x) * np.minimum(1, t / 0.04), db)
 
+def wind(dur, db=-30):                        # hook: open misty field, light wind
+    n = t2i(dur); t = ts(n); x = np.zeros(n); nz = noise(n)
+    for s0 in range(0, n, 960):
+        fc = 500 + 350 * math.sin(2 * math.pi * 0.35 * s0 / SR) + 150 * math.sin(2 * math.pi * 1.1 * s0 / SR)
+        x[s0:s0 + 960] = bp(nz[s0:s0 + 960], fc * 0.5, fc * 1.6)
+    return norm(lp(x, 2500) * (0.7 + 0.3 * np.sin(2 * np.pi * 0.4 * t)) * fadeio(n, 0.3, 0.4), db)
+
 # ---------- the cue sheet ----------
 L = np.zeros((t2i(S.DUR) + SR, 2))
 def add(t, x, pan=0.0):
@@ -184,9 +191,10 @@ def add(t, x, pan=0.0):
     x = x[:len(L) - i]; l, r = math.cos((pan + 1) * math.pi / 4), math.sin((pan + 1) * math.pi / 4)
     L[i:i + len(x), 0] += x * l * 1.41; L[i:i + len(x), 1] += x * r * 1.41
 
-# 1 hook — hunger: weak slow heart, a stomach growl, then the type sucks into the lens
+# 1 hook — misty field wind; hunger: weak slow heart, a stomach growl, then the type sucks into the lens
 for k in range(4): add(0.25 + k * 0.75, heartbeat(-17 - k, weak=True))
 add(0.9, growl(1.3))
+add(0.0, wind(S.T_FOOD + 0.2))
 add(2.25, dive(0.85))
 # 1b food — golden glitter, the pile settles
 add(S.T_FOOD, plate_down()); add(S.T_FOOD + 0.05, sparkle(1.3))

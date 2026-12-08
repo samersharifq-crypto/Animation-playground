@@ -98,22 +98,31 @@ def pan(name,scale,fx,fy,wash=0.0):
 def shadow_floor(c,cx,cy,rx,a=0.55): glow(c,cx,cy,rx,rx*0.16,(0,0,0),a,blur=18)
 
 # ---------- 1. hook: «فأرٌ… يموتُ جوعًا» — type dives into the camera ----------
+@functools.lru_cache(None)
+def field_land():
+    """the misty field plate and a soft mask of everything below the horizon (the sun rises behind it)"""
+    im=photo("field"); m=np.clip((np.arange(H)-655)/60.0,0,1)[:,None]*np.ones((1,W))
+    a=np.array(im); a[...,3]=(m*255).astype(np.uint8); return Image.fromarray(a)
+SUN_X=560
 def hook_world(t):
-    c=photo("slate").copy()
-    r=340*(0.9+0.1*eo(t/1.0)); d=ImageDraw.Draw(c); d.ellipse((540-r,1130-r,540+r,1130+r),fill=ACC+(255,))
-    glow(c,540,1130,r*1.05,r*1.05,ACC,0.35,blur=70)
+    c=photo("field").copy()
+    rise=eo(t/2.6); r=250*(0.92+0.08*eo(t/1.0)); sy=lerp(820,700,rise)      # the yellow sun climbs out of the mist
+    glow(c,SUN_X,sy,r*1.6,r*1.3,ACC,0.35,blur=90)
+    d=ImageDraw.Draw(c); d.ellipse((SUN_X-r,sy-r,SUN_X+r,sy+r),fill=ACC+(255,))
+    haze=photo("field").copy(); haze.putalpha(70); c.alpha_composite(haze)                  # mist over the sun
+    c.alpha_composite(field_land())                                                         # land and trees in front of it
     shadow_floor(c,520,1455,300)
     breath=1+0.006*math.sin(t*3)
-    put(c,sized("S1mouse_0",330,"bw"),540,1300,scale=breath,bright=0.95)      # slumped, limp
-    C.poster_marks(c,eo((t-0.9)/0.5)*0.85,dark=True,lines=("EXP. 03 — 1995","DOPAMINE: 0"),tag="أمّة الدوبامين / ١")
+    put(c,sized("S1mouse_0",330,"bw"),540,1300,scale=breath,bright=0.95)      # slumped, limp, on the dirt path
+    C.poster_marks(c,eo((t-0.9)/0.5)*0.85,lines=("EXP. 03 — 1995","DOPAMINE: 0"),tag="أمّة الدوبامين / ١")
     return c
-HOOK_TXT=lambda t:[(560,[("فأرٌ…","sans",76,250,WHITE,0.2),("يموتُ","sans",76,250,WHITE,0.65)]),
-                   (790,[("جوعًا","kufi",210,900,WHITE,1.1)])]
+HOOK_TXT=lambda t:[(200,[("فأرٌ…","sans",76,250,INK,0.2),("يموتُ","sans",76,250,INK,0.65)]),
+                   (330,[("جوعًا","kufi",190,900,INK,1.1)])]
 @functools.lru_cache(None)
 def hook_focus():
-    L=Image.new("RGBA",(W,H),(0,0,0,0)); kinetic(L,HOOK_TXT(9),9); return C.stroke_focus(L,(0,600,W,900))
+    L=Image.new("RGBA",(W,H),(0,0,0,0)); kinetic(L,HOOK_TXT(9),9); return C.stroke_focus(L,(0,300,W,560))
 def hook(t,f):
-    z=1+0.05*eo(t/3.1); world=C.view(hook_world(t),z,540,1180,540,1180)
+    z=1+0.05*eo(t/3.1); world=C.view(hook_world(t),z,540,1100,540,1100)
     L=Image.new("RGBA",(W,H),(0,0,0,0)); kinetic(L,HOOK_TXT(t),t)
     if t>=2.25:
         u=(t-2.25)/0.85; s=1+ein(u,5)*130; fx,fy=hook_focus(); e=eo(u*1.3)
