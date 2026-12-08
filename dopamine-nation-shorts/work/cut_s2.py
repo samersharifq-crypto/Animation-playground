@@ -43,7 +43,7 @@ def save(rgb,al,path,floor_shadow=False):
         sh=ndimage.binary_dilation(sh,iterations=2)&(lum>120); out[...,3]=np.where(sh,0,out[...,3]).astype(np.uint8)   # the engine draws its own soft shadow
     Image.fromarray(out,"RGBA").save(path); print(path,x1-x0,y1-y0)
 for name,(i,n) in SHEETS.items():
-    if len(sys.argv)>1 and name not in sys.argv[1:]: continue
+    if (len(sys.argv)>1 and name not in sys.argv[1:]) or __name__!="__main__": continue
     im=Image.open(U+i+"-image.jpg").convert("RGB"); W,H=im.size; rgb=np.asarray(im)
     a=np.array(remove(im,session=S,only_mask=True)).astype(np.float32)
     a[int(H*0.93):,int(W*0.93):]=0                       # Gemini ✦ watermark
@@ -58,3 +58,32 @@ for name,(i,n) in SHEETS.items():
         al=solid(keep_big(m))
         if name in FUZZ: al=fuzz_clean(rgb,al)
         save(rgb,al,f"cut/{nm}.png",floor_shadow=nm in WKEY)
+
+# ---- batch 2: backgrounds, candy, foreground sheet; the old seesaw without its sticker border ----
+def debord(path,out):
+    """remove a white sticker border: near-white pixels connected to the transparent outside"""
+    a=np.array(Image.open(path).convert("RGBA")).astype(np.float32); f=a[...,:3]; al=a[...,3]
+    white=((f.min(2)>200)&(f.max(2)-f.min(2)<25))|(al<40)
+    lab,k=ndimage.label(white); edge=set(np.unique(np.concatenate([lab[0],lab[-1],lab[:,0],lab[:,-1]])))-{0}
+    border=np.isin(lab,list(edge)); border=ndimage.binary_dilation(border,iterations=3)&(f.min(2)>150)|border
+    al=al*~border
+    lab,k=ndimage.label(white&~border)   # white paper seen through the frame (inside the triangle): big enclosed white areas
+    for c in range(1,k+1):
+        if (lab==c).sum()>2000: al[lab==c]=0
+    al=ndimage.gaussian_filter(al,0.8)
+    ys,xs=np.where(al>8); a[...,3]=al
+    Image.fromarray(a.astype(np.uint8)[ys.min():ys.max()+1,xs.min():xs.max()+1],"RGBA").save(out); print(out)
+BG={"196455a1":"s2_park","45b89e8a":"s2_parknight","0912aa3e":"s2_stage","63b30c5f":"s2_stagecold","e8cfa338":"s2_hole"}
+GRID={"S2C1":("c1c72179",1,3),"S2F":("8276e0c7",4,2)}   # name: (upload, rows, cols)
+if __name__=="__main__" and "batch2" in sys.argv:
+    for i,n in BG.items():   # crop the Gemini ✦ off the bottom-right: drop the bottom 4 % and re-fit 9:16
+        im=Image.open(U+i+"-image.jpg").convert("RGB"); w,h=im.size; h2=int(h*0.96); w2=int(h2*9/16)
+        im.crop(((w-w2)//2,0,(w-w2)//2+w2,h2)).resize((1080,1920),Image.LANCZOS).save(f"bg/{n}.jpg",quality=93); print("bg",n)
+    for name,(i,R,C) in GRID.items():
+        im=Image.open(U+i+"-image.jpg").convert("RGB"); W_,H_=im.size; rgb=np.asarray(im)
+        for j in range(R*C):
+            r,c=divmod(j,C); x0,x1,y0,y1=c*W_//C,(c+1)*W_//C,r*H_//R,(r+1)*H_//R
+            m=np.zeros(rgb.shape[:2],np.float32); m[y0:y1,x0:x1]=np.array(remove(im.crop((x0,y0,x1,y1)),session=S,only_mask=True))
+            al=keep_big(m) if f"{name}_{j}" in ("S2F_3",) else solid(keep_big(m))   # leaves: keep the gaps between them
+            save(rgb,al,f"cut/{name}_{j}.png")
+    debord("cut/seesaw_plank.png","cut/S2plank.png"); debord("cut/seesaw_base.png","cut/S2base.png")

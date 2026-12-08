@@ -36,7 +36,14 @@ Batch 1 received and cut by `work/cut_s2.py` (rembg isnet per grid cell; furnitu
 P2 b13bd122 → `S2P2_0..5` (candy up, hand on head, optometrist chair, face in hand, reach up (shelf removed), wave) ·
 H 2f7876e7 → `S2H_0..5` (profile, bliss, blank, sad, craving, surprised) ·
 G2 85c55287 → `S2G2_0..5` (jump, squashed, behind box, out of hole, eyes over edge, stack of five).
-The candy in P1_2 / P2_0 is not green: recolour it in code. Next: backgrounds.
+The candy in P1_2 / P2_0 is not green: recoloured in code (`sami_candy()` in s2demo.py).
+Batch 2 (`python3 cut_s2.py batch2`): plates → `bg/s2_park.jpg` 196455a1, `s2_parknight` 45b89e8a, `s2_stage` 0912aa3e,
+`s2_stagecold` 63b30c5f, `s2_hole` e8cfa338 (bottom 4 % cropped for the ✦) · candy c1c72179 → `S2C1_0..2` (whole, open, wrapper) ·
+foreground sheet 8276e0c7 → `S2F_0..7` (passer-by, students' heads, clapping hands, branch, jars, balloons, birds, books) ·
+Short 3's seesaw without its sticker border → `S2plank`, `S2base` (the plank photo is tilted 8.5°: `plank_level()` levels it).
+Demo v1 (`work/s2demo.py` → `short2/demo_v1.mp4`, 10.4 s, silent): seesaw drops into the dusk park → candy on the pleasure end →
+a creature climbs out of the sand → two land on the pain end → night: the pile slams it down, the candy flies off →
+warm stage, Sami lifts the green candy, blurred clapping hands → cold stage, face in hand, the hands sink.
 
 ## NEW LOOK (from Short 1 on): read `STYLE.md`
 
