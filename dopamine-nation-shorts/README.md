@@ -19,7 +19,7 @@ voice → timing → mix.
 | # | Short | Merges | Accent | Status |
 |---|---|---|---|---|
 | 1 | الدوبامين: رغبة لا لذة («مفتاح الرغبة») | old 1 rat + old 9 race | yellow | **DONE** → `short1/short1_v14.mp4` (voice, effects, final mix); title + description in `short1/PUBLISH.md` |
-| 2 | الأرجوحة التي في رأسك | old 2 seesaw + old 8 afterimage | green / pink | not started |
+| 2 | الأرجوحة التي في رأسك | old 2 seesaw + old 8 afterimage | green / pink | **IN PROGRESS** → plan + prompts in `short2/PLAN.md`, waiting for images, backgrounds and voice |
 | 3 | قرأتها أربع مرات | — | pink | **DONE** → `short3/basira_short3_final.mp4` |
 | 4 | دماغك يفرح قبل الجائزة | old 4 bell + old 5 gambler | orange | not started |
 | 5 | الألم | old 6 soldier/worker + old 7 cactus | red | not started |
