@@ -43,7 +43,15 @@ foreground sheet 8276e0c7 → `S2F_0..7` (passer-by, students' heads, clapping h
 Short 3's seesaw without its sticker border → `S2plank`, `S2base` (the plank photo is tilted 8.5°: `plank_level()` levels it).
 Batch 3 (`python3 cut_s2.py batch3`): plates `bg/s2_paper` 0789b1f6, `s2_optician` 95b32f74, `s2_woodwall` fc001b9b, `s2_haze` a039bec9,
 `s2_street` e81f7298, `s2_lecture` 8063dbe3, `s2_workbench` f0c8e469, `s2_sweetshop` 900a1045, `s2_bedroom` 458bb59e (the user re-sent batch 2 with it).
-Still to come: B14 B15 B16 B17 B18 B22 B23 B24 B25, eye 2A4, researcher P5, creatures G3, objects C2, frames C3, friends C4.
+Batch 4 (`python3 cut_s2.py batch4 [bg eye p5 g3 c2 c3 c4]`, contact sheet `short2/cuts_batch4.jpg`): plates `bg/s2_door` 758effc4,
+`s2_party` b2aaada2, `s2_tvroom` f2e0e2dd, `s2_counter` a45c91ce, `s2_office` 269c5be3, `s2_sunrise` 01b486bb, `s2_station` 01418bfc,
+`s2_library` 6fe66f13, `s2_reading` ed21b2ed · eye d1184177 → `S2eye_0` open, `S2eye_1` closed (opaque photo panels) ·
+researcher 7c0e1b4c → `S2P5_0..2` (typing at desk, pointing with a stick, thinking) ·
+G3 aeebf949 → `S2G3_0..5` (pushing a box, laughing + pointing, green-foil cape, sitting (ledge removed), suitcase, waving;
+two edge eyes put back as measured ellipses) · props 52f0e642 → `S2C2_0..5` (TV, spirit level, typed paper, sand pile, suitcases,
+brain chart on easel) · frames 2aca0320 → `S2C3_0..1` (canvas transparent: paint circles behind) ·
+friends 23fe31fe → `S2C4` (three people only, Gemini's doorway left out: the door plate has its own).
+All images for Short 2 are in. Next: the full 42-shot render (extend `s2demo.py`), placeholder timing until the voice.
 Demo v1 (`work/s2demo.py` → `short2/demo_v1.mp4`, 10.4 s, silent): seesaw drops into the dusk park → candy on the pleasure end →
 a creature climbs out of the sand → two land on the pain end → night: the pile slams it down, the candy flies off →
 warm stage, Sami lifts the green candy, blurred clapping hands → cold stage, face in hand, the hands sink.
