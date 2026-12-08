@@ -35,6 +35,54 @@ def key_on_string(L=1000,kl=420):
     k=key_img(kl).rotate(90,expand=True)          # bow on top, bit hanging down
     im=Image.new("RGBA",(k.width,L+k.height),(0,0,0,0))
     ImageDraw.Draw(im).line([(k.width/2,0),(k.width/2,L+30)],fill=(214,204,184,255),width=3); im.alpha_composite(k,(0,L)); return im
+@functools.lru_cache(None)
+def bg_rays():
+    """food: pale sunburst behind the pile"""
+    c=gradient((240,228,204),(182,164,136),spot=(540,1150),spot_col=(252,246,232),spot_r=1000).copy()
+    L=Image.new("RGBA",(W,H),(0,0,0,0)); d=ImageDraw.Draw(L); cx,cy,R=540,1180,2600
+    for k in range(0,32,2):
+        a0,a1=math.radians(k*360/32),math.radians((k+1)*360/32)
+        d.polygon([(cx,cy),(cx+R*math.cos(a0),cy+R*math.sin(a0)),(cx+R*math.cos(a1),cy+R*math.sin(a1))],fill=(255,236,170,70))
+    c.alpha_composite(L.filter(ImageFilter.GaussianBlur(3))); return c
+@functools.lru_cache(None)
+def bg_tiles():
+    """cage: white lab tiles, a steel floor"""
+    c=gradient((214,224,222),(176,190,188)).copy(); d=ImageDraw.Draw(c)
+    for x in range(0,W+1,135): d.line([(x,0),(x,1470)],fill=(186,198,196,255),width=3)
+    for y in range(0,1471,90): d.line([(0,y),(W,y)],fill=(186,198,196,255),width=3)
+    d.rectangle((0,1470,W,H),fill=(132,146,146,255)); d.line([(0,1470),(W,1470)],fill=(236,242,240,255),width=4)
+    glow(c,540,900,700,600,(255,255,255),0.35,blur=120); return c
+@functools.lru_cache(None)
+def bg_dial():
+    """«فتوقّفت»: a huge faint clock face whose hands do not move"""
+    c=gradient((212,222,210),(136,150,138),spot=(540,760),spot_col=(244,248,242),spot_r=1100).copy()
+    L=Image.new("RGBA",(W,H),(0,0,0,0)); d=ImageDraw.Draw(L); cx,cy,R=540,1080,620
+    d.ellipse((cx-R,cy-R,cx+R,cy+R),outline=INK+(60,),width=4); d.ellipse((cx-R+40,cy-R+40,cx+R-40,cy+R-40),outline=INK+(30,),width=2)
+    for k in range(60):
+        a=math.radians(k*6); l=60 if k%5==0 else 24; w=6 if k%5==0 else 3
+        d.line([(cx+(R-50)*math.sin(a),cy-(R-50)*math.cos(a)),(cx+(R-50-l)*math.sin(a),cy-(R-50-l)*math.cos(a))],fill=INK+(70,),width=w)
+    d.line([(cx,cy),(cx+300*math.sin(math.radians(300)),cy-300*math.cos(math.radians(300)))],fill=INK+(45,),width=14)
+    d.line([(cx,cy),(cx+440*math.sin(math.radians(60)),cy-440*math.cos(math.radians(60)))],fill=INK+(45,),width=8)
+    c.alpha_composite(L); return c
+@functools.lru_cache(None)
+def bg_keyhole():
+    """«هو المفتاح»: a giant keyhole behind the key"""
+    c=gradient((206,218,230),(128,144,162),spot=(540,860),spot_col=(240,244,250),spot_r=1100).copy()
+    L=Image.new("RGBA",(W,H),(0,0,0,0)); d=ImageDraw.Draw(L); col=(92,108,128,150)
+    d.ellipse((540-250,640,540+250,1140),fill=col); d.polygon([(540-120,1040),(540+120,1040),(540+210,1560),(540-210,1560)],fill=col)
+    c.alpha_composite(L.filter(ImageFilter.GaussianBlur(2))); return c
+@functools.lru_cache(None)
+def bg_track(base=1330):
+    """the line-up: a running track, lanes converging, a chequered start line"""
+    c=gradient((228,200,176),(186,140,112)).copy(); d=ImageDraw.Draw(c)
+    vx,vy=540,560
+    for k in range(-6,7): d.line([(vx,vy),(540+k*260,H+200)],fill=(250,240,228,255),width=4)
+    d.rectangle((0,0,W,vy),fill=(232,220,206,255))
+    glow(c,540,vy,900,120,(255,248,236),0.6,blur=60)
+    sq=30
+    for i in range(0,W//sq+1):
+        for j in range(2): d.rectangle((i*sq,base+12+j*sq,i*sq+sq,base+12+j*sq+sq),fill=((40,40,40,255) if (i+j)%2 else (246,244,238,255)))
+    return c
 def shadow_floor(c,cx,cy,rx,a=0.55): glow(c,cx,cy,rx,rx*0.16,(0,0,0),a,blur=18)
 
 # ---------- 1. hook: «فأرٌ… يموتُ جوعًا» — type dives into the camera ----------
@@ -89,7 +137,7 @@ LAB_LEN=2.85
 # ---------- 2a. «في تجربةٍ شهيرة،» — the empty lab cage ----------
 CAGE_LEN=1.5
 def cage(t,f,T0):
-    tt=t-T0; c=gradient((204,216,214),(128,146,144),spot=(540,1000),spot_col=(240,246,244),spot_r=1000).copy()
+    tt=t-T0; c=bg_tiles().copy()
     shadow_floor(c,540,1470,470,0.45)
     put(c,sized("S1cage",520,"bw"),540,1210-14*(1-eo(tt/0.4)),shadow=16)
     kinetic(c,[(560,[("في","sans",76,250,INK,0.05),("تجربةٍ","sans",76,250,INK,0.3),("شهيرة،","kufi",110,900,INK,0.65)])],tt)
@@ -100,7 +148,7 @@ def cage(t,f,T0):
 
 # ---------- 1b. «والطعامُ أمامَ فمه» — the yellow mountain, the limp mouse below it ----------
 def food(t,f,T0):
-    tt=t-T0; c=gradient((238,226,204),(180,162,134),spot=(540,1100),spot_col=(252,246,232),spot_r=1000).copy()
+    tt=t-T0; c=bg_rays().copy()
     rise=eo((tt-0.0)/0.6)
     shadow_floor(c,540,1420,430,0.45); shadow_floor(c,560,1650,190,0.5)
     put(c,sized("S1food",440,"key"),540,lerp(1500,1180,rise),scale=0.94+0.06*rise,shadow=20)
@@ -118,9 +166,7 @@ def food(t,f,T0):
 # ---------- 3. poster: the scientist rises into a yellow sun — «فتوقّفت… لم تمشِ نحو الطعام خطوةً واحدة» ----------
 SCI_B=(0.0,1.0,1.6,2.8); SCI_LEN=4.4
 def sci(t,f,T0):
-    tt=t-T0; c=gradient((212,222,210),(136,150,138),spot=(540,760),spot_col=(244,248,242),spot_r=1100).copy()
-    s_=eo((tt-0.05)/0.4); r=430*(0.6+0.4*s_)
-    if s_>0: ImageDraw.Draw(c).ellipse((540-r,1020-r,540+r,1020+r),fill=ACC+(int(255*s_),))
+    tt=t-T0; c=bg_dial().copy()
     k=max(i for i,b0 in enumerate(SCI_B) if tt>=b0); u=tt-SCI_B[k]
     if k==0:          # «فتوقّفت…»: the pocket watch, ticking
         tick=-1.6*(int(tt*2)%2*2-1); put(c,sized("S1watch",980,"key"),560,1120,rot=tick,shadow=22)
@@ -217,9 +263,7 @@ def swap(t,f,T0):
 
 # ---------- 4b. «هو المفتاحُ الذي يدفعُك نحو الشيء» — the key as a poster hero ----------
 def keyshot(t,f,T0):
-    tt=t-T0; c=gradient((206,218,230),(128,144,162),spot=(540,860),spot_col=(240,244,250),spot_r=1100).copy()
-    s=eo((tt-0.05)/0.5); r=420*(0.6+0.4*s)
-    if s>0: ImageDraw.Draw(c).ellipse((540-r,1000-r,540+r,1000+r),fill=ACC+(int(255*s),))
+    tt=t-T0; c=bg_keyhole().copy()
     push=eo((tt-1.3)/0.6)                       # «يدفعُك»: the key thrusts forward
     shadow_floor(c,540,1330,380,0.4)
     key(c,560-120*push,1000,0.35*math.sin(tt*1.3),rot=-6,L=900)
@@ -237,9 +281,8 @@ def keyshot(t,f,T0):
 RACE=[("S1race_0",300,910),("S1race_1",250,690),("S1race_2",330,505),("S1race_3",190,360),("S1race_4",150,205)]
 LN_RACE=1.1; LINE_LEN=3.4
 def lineup(t,f,T0):
-    tt=t-T0; g=C.grid_paper(); ox,oy=int(80+tt*12),100; c=g.crop((ox,oy,ox+W,oy+H)).copy()
-    d=ImageDraw.Draw(c); brown=(96,78,52); base=1330
-    d.line([(110,base+8),(970,base+8)],fill=brown+(255,),width=2)
+    tt=t-T0; c=bg_track().copy()
+    d=ImageDraw.Draw(c); brown=(70,40,28); base=1330
     if tt<LN_RACE+0.2:   # «والآنَ… انظر»: he points up, then steps out of frame
         ex=ein(cl((tt-LN_RACE+0.15)/0.35),2); put(c,sized("S1sci_2",1150,"bw"),lerp(560,-500,ex),1260,shadow=22)
     for i,(n,h,x) in enumerate(RACE):
@@ -424,8 +467,8 @@ MOUSE_X=470
 def outro(t,f,T0):
     tt=t-T0
     c=gradient((240,232,216),(190,178,156),spot=(540,900),spot_col=(254,250,240),spot_r=1100).copy()
-    s=eo((tt-0.05)/0.5); r=470*(0.7+0.3*s)                  # the accent sun behind the hero, as in every poster
-    if s>0: ImageDraw.Draw(c).ellipse((540-r,880-r,540+r,880+r),fill=ACC+(int(255*s),))
+    s=eo((tt-0.05)/0.5)                                     # a wide yellow band the ب sits in (the circle is the hook's only)
+    if s>0: ImageDraw.Draw(c).rectangle((540-560*s,560,540+560*s,1290),fill=ACC)
     sb=grow(tt,0.0,0.4)
     if sb: put(c,MK.crop((0,0,MK.width,300)),540,MY0+150*MS,scale=MS*sb,shadow=18)
     se=grow(tt,O_EYE,0.35)
