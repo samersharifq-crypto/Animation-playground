@@ -27,6 +27,17 @@ voice → timing → mix.
 
 Every Short teases the next one in its last line.
 
+## Short 2 (in progress, 12-08)
+
+Plan: `short2/PLAN.md` (script, 42-shot list, all prompts). Look: «reference 2» section of `STYLE.md` (user's reference clips:
+full living scenes, colour muted grade, three layers with a blurred foreground, sparkles, Amiri italic captions).
+Batch 1 received and cut by `work/cut_s2.py` (rembg isnet per grid cell; furniture keyed off the white sheet; felt cleaned of white specks):
+2A 236f3cde → `cut/S2A.png` · P1 c0de0ee5 → `S2P1_0..5` (laugh, sofa, candy, reach, floor, armchair+book) ·
+P2 b13bd122 → `S2P2_0..5` (candy up, hand on head, optometrist chair, face in hand, reach up (shelf removed), wave) ·
+H 2f7876e7 → `S2H_0..5` (profile, bliss, blank, sad, craving, surprised) ·
+G2 85c55287 → `S2G2_0..5` (jump, squashed, behind box, out of hole, eyes over edge, stack of five).
+The candy in P1_2 / P2_0 is not green: recolour it in code. Next: backgrounds.
+
 ## NEW LOOK (from Short 1 on): read `STYLE.md`
 
 The collage/sticker look is replaced by the cinematic poster look (`work/cine.py`, demo `work/s1cine.py` →
