@@ -116,7 +116,7 @@ Status (2026-12-07): the user APPROVED the cinematic look («هذا الي اب�
 - Demo v10 (`short1/cine_demo_v10.mp4`, 44.4 s): one background idea per scene — hook keeps the only yellow circle; food sunburst, cage lab tiles, «فتوقّفت» frozen clock dial, key giant keyhole, line-up running track with chequered start line, outro yellow band (user: «مابي تشابه في الخلفيات»).
 - Demo v11 (`short1/cine_demo_v11.mp4`, 44.4 s): the user's own generated background plates in `work/bg/*.jpg` (slate, rays, tiles, grid, clock, mauve, lamps, keyhole, track, carnival, neural, cream; field.jpg not used yet), loaded with `photo()`/`pan()` in s1cine.py.
 - Demo v12 (`short1/cine_demo_v12.mp4`): v11 picture + synthesized sound effects, a different sound family per scene, no music (`work/sfx_s1.py`, -18 LUFS). When the voice arrives: re-time T_* in s1cine.py, re-run sfx_s1.py, mix the voice on top at -16 LUFS with the effects ducked under it.
-- **CURRENT** Demo v13 (`short1/cine_demo_v13.mp4`): the hook now uses `bg/field.jpg` — the yellow sun rises out of the mist behind the treeline (`field_land()` mask), dark text at the top, the starving mouse on the dirt path; light wind added to the hook sound. Effects track: `short1/sfx_s1_v13.wav`.
+- Demo v13 (`short1/cine_demo_v13.mp4`): the hook now uses `bg/field.jpg` — the yellow sun rises out of the mist behind the treeline (`field_land()` mask), dark text at the top, the starving mouse on the dirt path; light wind added to the hook sound. Effects track: `short1/sfx_s1_v13.wav`.
   New images: brain e3ee3296 → `cut/S1brain.png` (replaces brain_c), crowd f28f8493 → `S1crowd`, cage f05beaf1 → `S1cage`,
   pocket watch 38a85cfd → `S1watch`. New beats: cage («في تجربةٍ شهيرة»), watch → curled mouse → walking scientist →
   curious face («فتوقّفت… خطوةً واحدة»), wide shot of the scientist bending with the spoon, amazed scientist after the run,
@@ -152,3 +152,23 @@ Steps: cut each new image (borderless, see `cut1.py` / the `debord` logic used f
 `s1cine.py`, then the voice (clean → breaths → `voice3`-style timing → re-time scenes on word times → sfx → mix, no music),
 then re-time the outro to «بصيرة..» in the voice. Render: 4 processes × frame ranges, encode with
 `-vf hqdn3d=0:0:3:3 -crf 25 -preset slow` (grain makes crf 20 files ~185 MB).
+
+### Short 1 with the voice (v14, CURRENT: `short1/short1_v14.mp4`, 56.3 s)
+
+```bash
+cd work
+python3 -c "import basira_sound as S; S.PRESETS['clear']=...; S.clean('voice1/raw.m4a','voice1/clean.wav','clear')"   # same 'clear' chain as Short 3
+python3 asr.py voice1/clean.wav asr/s1_words.json "<script>"   # faster-whisper small, rough word times
+python3 align_s1.py       # whisper words -> script words, snapped to real onsets + hand fixes (FIX) -> voice1/words.json
+python3 voice_s1.py       # breath removal + hard silence between phrases (keeps 60 ms before / 150 ms after speech) -> voice1/voice_nobreath.wav
+python3 align_s1.py       # (re-run once if voice_s1 changed nothing on words)
+python3 time_s1.py        # long pauses shortened from the middle (RULE), +1.0 s after «ألف بالمئة» for the cheer (INSERT) -> voice1/voice_timed.wav, timing.json
+for i in 0 1 2 3; do python3 s1cine.py $((i*338)) $((i*338+338)) frames & done; wait
+python3 sfx_s1.py sfx.wav mix.wav   # effects (warped onto the voice) + voice, effects ducked ~7 dB under words
+ffmpeg ... -af loudnorm=I=-16:TP=-1.5:LRA=11 ...
+```
+
+`s1cine.py` keeps the old placeholder choreography and maps video time to it with `old_t()` (piecewise-linear anchors `_A`:
+choreographed moment ↔ spoken word index). The carnival runs 1:1 with the voice instead (`ARR`/`HIT4` from word times; the bell breaks on «ألف»).
+`sfx_s1.py` sends every cue through `new_t()`. Balance per scene: effects 10–17 dB under the voice. Deliverables: `short1/short1_v14.mp4`,
+`short1/mix_s1_v14.flac`, `short1/voice_s1_clean.flac` (+ .m4a).

@@ -4,8 +4,8 @@ import sys, json, subprocess, numpy as np
 from scipy.io import wavfile
 from faster_whisper import WhisperModel
 src, out = sys.argv[1], sys.argv[2]
-subprocess.run(["ffmpeg","-y","-loglevel","error","-i",src,"-ar","16000","-ac","1","-c:a","pcm_f32le","/tmp/_v16.wav"],check=True)
-sr,a=wavfile.read("/tmp/_v16.wav")
+subprocess.run(["ffmpeg","-y","-loglevel","error","-i",src,"-ar","16000","-ac","1","-c:a","pcm_f32le","/tmp/claude-0/s/855482169586/scratchpad/_v16.wav"],check=True)
+sr,a=wavfile.read("/tmp/claude-0/s/855482169586/scratchpad/_v16.wav")
 m=WhisperModel("small",device="cpu",compute_type="int8")
 segs,_=m.transcribe(a.astype(np.float32),language="ar",word_timestamps=True,beam_size=5,
     initial_prompt=sys.argv[3] if len(sys.argv)>3 else None)

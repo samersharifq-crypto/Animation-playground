@@ -7,3 +7,4 @@ work/voice/voice_clean_out.wav
 work/sheet*.png
 work/chk*.png
 __pycache__/
+work/voice1/*.wav

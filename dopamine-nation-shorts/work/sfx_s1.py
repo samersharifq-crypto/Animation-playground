@@ -50,7 +50,7 @@ def sparkle(dur=1.2, db=-25):                 # food: bright golden glitter risi
 def plate_down(db=-20):                       # food pile settling: soft thump + crumbs
     n = t2i(0.5); x = lp(noise(n), 220) * dec(n, 12) + 0.25 * bp(noise(n), 2000, 7000) * dec(n, 30)
     return norm(x, db)
-def rattle(db=-17):                           # cage: wire bars shaken onto a steel table
+def rattle(db=-14):                           # cage: wire bars shaken onto a steel table
     n = t2i(0.7); out = np.zeros(n)
     for k in range(14):
         i = t2i(k * 0.035 + rng.uniform(0, 0.01)); m = t2i(0.12); tt = ts(m)
@@ -59,14 +59,14 @@ def rattle(db=-17):                           # cage: wire bars shaken onto a st
         out[i:i + m] += seg[:n - i] * np.exp(-k * 0.18)
     clank = lp(noise(n), 900) * dec(n, 25)
     return norm(out + 0.8 * clank, db)
-def fluoro(dur, db=-36):                      # lab tube hum + buzz
+def fluoro(dur, db=-32):                      # lab tube hum + buzz
     n = t2i(dur); t = ts(n)
     x = 0.6 * np.sin(2 * np.pi * 100 * t) + 0.25 * np.sin(2 * np.pi * 200 * t) + 0.15 * bp(noise(n), 3000, 6000) * (0.5 + 0.5 * np.sin(2 * np.pi * 120 * t))
     return norm(x * fadeio(n, 0.15, 0.2), db)
-def type_key(db=-23):                         # typewriter key
+def type_key(db=-19):                         # typewriter key
     n = t2i(0.07); x = bp(noise(n), 1500, 6000) * dec(n, 90) + 0.6 * lp(noise(n), 500) * dec(n, 60)
     return norm(x, db + rng.uniform(-2, 1))
-def marker(dur=0.35, db=-26):                 # highlighter swipe
+def marker(dur=0.35, db=-22):                 # highlighter swipe
     n = t2i(dur); t = ts(n); x = bp(noise(n), 2500, 7000) * (0.7 + 0.3 * np.sin(2 * np.pi * 37 * t))
     return norm(x * fadeio(n, 0.03, 0.08), db)
 def watch_tick(db=-22, tock=False):           # pocket watch
@@ -90,7 +90,7 @@ def swish(dur=0.5, db=-21):                   # scene wipe
 def spoon_clink(db=-21):                      # metal spoon
     n = t2i(0.7); t = ts(n)
     return norm(sum(a * np.sin(2 * np.pi * f * t) * np.exp(-t * d) for f, a, d in ((2950, 1, 9), (4630, .5, 13), (6900, .25, 18))), db)
-def chew(db=-24):                             # wet little crunch
+def chew(db=-20):                             # wet little crunch
     n = t2i(0.12); return norm(bp(noise(n), 800, 4000) * dec(n, 35) * (0.5 + 0.5 * (noise(n) > 0.8)), db + rng.uniform(-2, 1))
 def bliss(dur=1.0, db=-21):                   # «واستمتعت»: warm rising chime-swell (single tone, not music)
     n = t2i(dur); t = ts(n)
@@ -106,7 +106,7 @@ def reverse_swell(dur=0.9, db=-19):           # «الرغبة»: air sucked in,
 def gasp_up(db=-23):                          # amazed face: quick rising "oh!" tone
     n = t2i(0.3); t = ts(n); f = 500 + 900 * t / 0.3
     return norm(np.sin(2 * np.pi * np.cumsum(f) / SR) * np.sin(np.pi * t / 0.3) ** 0.7, db)
-def lock(db=-16):                             # key: ratchet turn + heavy lock clunk
+def lock(db=-12):                             # key: ratchet turn + heavy lock clunk
     n = t2i(0.6); out = np.zeros(n)
     for k in range(5):
         i = t2i(k * 0.045); m = t2i(0.03); out[i:i + m] += bp(noise(m), 2500, 7000) * dec(m, 200) * 0.6
@@ -176,7 +176,7 @@ def roar(dur=0.75, db=-9):                    # big mouse roar into the lens
     x = bp(src, 300, 900) + 0.8 * bp(src, 1200, 2800) + 0.6 * lp(noise(n), 250)
     return norm(np.tanh(3 * x) * np.minimum(1, t / 0.04), db)
 
-def wind(dur, db=-30):                        # hook: open misty field, light wind
+def wind(dur, db=-34):                        # hook: open misty field, light wind
     n = t2i(dur); t = ts(n); x = np.zeros(n); nz = noise(n)
     for s0 in range(0, n, 960):
         fc = 500 + 350 * math.sin(2 * math.pi * 0.35 * s0 / SR) + 150 * math.sin(2 * math.pi * 1.1 * s0 / SR)
@@ -184,9 +184,10 @@ def wind(dur, db=-30):                        # hook: open misty field, light wi
     return norm(lp(x, 2500) * (0.7 + 0.3 * np.sin(2 * np.pi * 0.4 * t)) * fadeio(n, 0.3, 0.4), db)
 
 # ---------- the cue sheet ----------
-L = np.zeros((t2i(S.DUR) + SR, 2))
+L = np.zeros((t2i(S.DUR_NEW) + SR, 2))
+def nd(a, b): return S.new_t(b) - S.new_t(a)     # new length of an old span
 def add(t, x, pan=0.0):
-    i = t2i(t)
+    t = S.new_t(t); i = t2i(t)
     if i >= len(L) or t < 0: return
     x = x[:len(L) - i]; l, r = math.cos((pan + 1) * math.pi / 4), math.sin((pan + 1) * math.pi / 4)
     L[i:i + len(x), 0] += x * l * 1.41; L[i:i + len(x), 1] += x * r * 1.41
@@ -194,13 +195,13 @@ def add(t, x, pan=0.0):
 # 1 hook — misty field wind; hunger: weak slow heart, a stomach growl, then the type sucks into the lens
 for k in range(4): add(0.25 + k * 0.75, heartbeat(-17 - k, weak=True))
 add(0.9, growl(1.3))
-add(0.0, wind(S.T_FOOD + 0.2))
+add(0.0, wind(nd(0, S.T_FOOD) + 0.2))
 add(2.25, dive(0.85))
 # 1b food — golden glitter, the pile settles
 add(S.T_FOOD, plate_down()); add(S.T_FOOD + 0.05, sparkle(1.3))
 add(S.T_FOOD + 1.95, swish(0.45, -24))
 # 2 cage — tube hum, the cage clanks onto the steel table
-add(S.T_CAGE, fluoro(S.CAGE_LEN + S.LAB_LEN)); add(S.T_CAGE + 0.02, rattle())
+add(S.T_CAGE, fluoro(nd(S.T_CAGE, S.T_SCI))); add(S.T_CAGE + 0.02, rattle())
 # 2b lab sheet — typewriter + highlighter
 L2 = S.L2
 for k in range(len(L2)):
@@ -215,10 +216,10 @@ add(S.T_SCI + 1.0, stop_clunk())
 for k in range(4): add(S.T_SCI + 1.6 + k * 0.32, step(), pan=0.2 - k * 0.1)
 add(S.T_SCI + 2.3, pencil(0.45))
 add(S.T_SCI + 2.8, hmm())
-add(S.T_SPOON - 0.35, swish(0.7, -20))
+add(S.T_SPOON - 0.35, swish(nd(S.T_SPOON - 0.35, S.T_SPOON + 0.35), -20))
 # 3b spoon — spoon clinks, chewing, bliss swell
-add(S.T_SPOON + 0.3, spoon_clink(-24))
-add(S.T_SPOON + S.SP_WIDE + 0.4, spoon_clink(-21), pan=0.3)
+add(S.T_SPOON + 0.3, spoon_clink(-20))
+add(S.T_SPOON + S.SP_WIDE + 0.4, spoon_clink(-17), pan=0.3)
 for k in range(6): add(S.T_SPOON + S.SP_ATE + 0.05 + k * 0.17, chew())
 add(S.T_SPOON + S.SP_JOY, bliss(1.1))
 # 3c swap — one wooden knock per word, air rising into «الرغبة», then the amazed "oh!"
@@ -236,35 +237,46 @@ for i in range(5):
     t0 = S.LN_RACE + i * 0.28; add(S.T_LINE + t0 + 0.35, drop([170, 140, 190, 120, 210][i]), pan=(S.RACE[i][2] - 540) / 700)
 add(S.T_TRK - 0.5, swish(0.5, -23))
 # 5 carnival — fair air; each machine: mallet, puck zip, bell for the higher ones; last one shatters
-add(S.T_TRK, carnival(S.TRK_LEN + 0.3))
+add(S.T_TRK, carnival(nd(S.T_TRK, S.T_END) + 0.3))
 for i in range(5):
-    a = S.T_TRK + S.ARR[i]
-    add(a - 0.25, pop(-26))                                  # the substance pops onto the platform
+    a = S.T_TRK + (S.ARR[i] if i < 4 else S.HIT4)
+    add(S.T_TRK + S.ARR[i] - 0.25, pop(-26))                                  # the substance pops onto the platform
     add(a - 0.02, hammer())
     add(a, puck(0.5 if i < 4 else 0.3, -22 + i))
     if i >= 2 and i < 4: add(a + 0.45, bell(-24 + 3 * (i - 2)))
-add(S.T_TRK + S.ARR[4] + 0.22, shatter())
-add(S.T_TRK + S.ARR[4] + 0.22, bell(-14))
-add(S.T_TRK + S.CHEER, crowd(1.4))
-add(S.T_TRK + S.CHEER + 0.95, yell())
+add(S.T_TRK + S.HIT4 + 0.22, shatter())
+add(S.T_TRK + S.HIT4 + 0.22, bell(-14))
+add(S.T_TRK + S.CHEER, crowd(db=-24, dur=nd(S.T_TRK + S.CHEER, S.T_END) + 0.2))
+add(S.T_TRK + S.CHEER + S.CH_CROWD, yell())
 # 6 brain — dark drone; heartbeat on every red flash; sting on «ثمن»; the dive
-add(S.T_END + 0.6, drone(S.END_DIVE + S.DIVE_LEN - 0.6))
+add(S.T_END + 0.6, drone(nd(S.T_END + 0.6, S.T_OUT), -31))
 for t0, amp in ((1.25, 0.35), (1.62, 0.45), (1.95, 0.6), (2.22, 0.7), (2.35, 1.0), (2.75, 0.85)):
-    add(S.T_END + t0, heartbeat(-24 + 12 * amp))
-add(S.T_END + S.END_DIVE - 0.4, sting())
-add(S.T_END + S.END_DIVE, dive(S.DIVE_LEN, -18))
+    add(S.T_END + t0, heartbeat(-31 + 12 * amp))
+add(S.T_END + S.END_DIVE - 0.4, sting(-20))
+add(S.T_END + S.END_DIVE, dive(nd(S.T_END + S.END_DIVE, S.T_OUT), -18))
 # 7 outro — the band snaps in, mouse lands, word pops, squeak, jump, roar into the lens
 add(S.T_OUT, swish(0.35, -24))
 add(S.T_OUT + S.O_LAND, land()); add(S.T_OUT + S.O_EYE, pop(-21)); add(S.T_OUT + S.O_WORD, pop(-23))
 add(S.T_OUT + S.O_CROUCH - 0.15, squeak())
 add(S.T_OUT + S.O_JUMP, boing_up())
 add(S.T_OUT + S.O_FACE, squeak(-20))
-add(S.T_OUT + S.O_OPEN, roar(S.O_END - S.O_OPEN + 0.1))
+add(S.T_OUT + S.O_OPEN, roar(nd(S.T_OUT + S.O_OPEN, S.DUR) + 0.1))
 
 # room tone + gentle master
 L += np.stack([norm(lp(noise(len(L)), 900), -56)] * 2, 1)
-L = L[:t2i(S.DUR)]
+L = L[:t2i(S.DUR_NEW)]
 n = t2i(0.3); L[-n:] *= np.linspace(1, 0, n)[:, None]
 L = 0.97 * np.tanh(L / 0.97)
 wavfile.write(sys.argv[1] if len(sys.argv) > 1 else "sfx_s1.wav", SR, L.astype(np.float32))
+# voice on top: effects sit under it (ducked ~7 dB while a word is spoken), no music
+if len(sys.argv) > 2:
+    _, v = wavfile.read("voice1/voice_timed.wav"); v = v.astype(np.float64)[:len(L)]
+    v = np.pad(v, (0, len(L) - len(v)))
+    e = np.convolve(np.abs(v), np.ones(t2i(0.12)) / t2i(0.12), mode="same")
+    duck = 1 - 0.55 * np.clip(e / 0.03, 0, 1)
+    duck = np.convolve(duck, np.ones(t2i(0.08)) / t2i(0.08), mode="same")
+    SFX_GAIN = 10 ** (11 / 20)
+    M = v[:, None] + L * SFX_GAIN * duck[:, None]
+    M = 0.97 * np.tanh(M / 0.97)
+    wavfile.write(sys.argv[2], SR, M.astype(np.float32))
 print("peak", np.max(np.abs(L)), "dur", len(L) / SR)

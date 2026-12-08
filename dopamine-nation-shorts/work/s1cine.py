@@ -4,6 +4,9 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageEnhance
 from scipy import ndimage
 import cine as C
+import json as _json
+_TJ=_json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),"voice1","timing.json")))
+VW=[t for t,_ in _TJ["words"]]; VEND=_TJ["end"]      # video time of every script word (time_s1.py)
 from cine import W,H,FPS,WHITE,INK,eo,eio,ein,cl,lerp,put,sized,kinetic,word_img,glow,gradient,fade
 ACC=(247,196,24)
 
@@ -319,11 +322,13 @@ def lineup(t,f,T0):
 
 # ---------- 5. the strength-tester street, camera trucks past five machines ----------
 SUB=[("الشوكولاتة",55),("الجنس",100),("النيكوتين",150),("الكوكايين",225),("الأمفيتامين",1000)]
-D=840; ARR=[0.35+i*1.15 for i in range(5)]; SH=1150; SY=1170
+def LV(k): return VW[k]-VW[48]+0.25                     # truck-local time of a spoken word (the truck runs 1:1 with the voice)
+D=840; ARR=[LV(k)+0.1 for k in (48,52,55,58,62)]; SH=1150; SY=1170
+HIT4=LV(63)-0.22                                           # the amphetamine hit: the bell breaks on «ألف»
 def stop_pos(tt):
     if tt<ARR[0]: return -0.75*(1-eio(tt/ARR[0])) if tt>0 else -0.75
     for i in range(4):
-        m0=ARR[i]+0.62
+        m0=max(ARR[i]+0.62,ARR[i+1]-0.65)                  # hold on the machine while the number is said, then whip
         if tt<m0: return i
         if tt<ARR[i+1]: return i+eio((tt-m0)/(ARR[i+1]-m0))
     return 4
@@ -342,7 +347,7 @@ def rail(sx,frac):
     k=SH/1308; return sx+(287-587/2)*k, SY+(1040-654)*k-frac*(1040-330)*k
 def truck(t,f,T0):
     tt=t-T0; cam=stop_pos(tt)*D; shake=(0,0)
-    i4=tt-ARR[4]-0.22
+    i4=tt-HIT4-0.22
     if 0<i4<0.6: r=np.random.default_rng(f); a=26*(1-i4/0.6); shake=(r.normal(0,a),r.normal(0,a))
     c=pan("carnival",1.25,cl(0.15+cam/(D*5)*0.7),0.5).copy()
     d=ImageDraw.Draw(c)
@@ -365,7 +370,7 @@ def truck(t,f,T0):
         if broke:                                                   # the real broken bell flies out of the frame
             k_=SH/1308; bx,by=sx+(288-293.5)*k_,SY+(165-654)*k_
             put(c,sized("S1bell",380,"key"),bx+260*i4,by-2200*i4*i4-300*i4,rot=-140*i4,shadow=10)
-        a=ARR[i]; frac=[0.22,0.4,0.6,0.9][i] if i<4 else None
+        a=ARR[i] if i<4 else HIT4; frac=[0.22,0.4,0.6,0.9][i] if i<4 else None
         if tt>=a-0.05:
             g=cl(1-(tt-a)/0.25); x0,y0=rail(sx,0); glow(c,x0,y0,200,90,(255,240,190),0.8*g,blur=24)
         if i<4: u=eo((tt-a)/0.5); x,y=rail(sx,frac*u if tt>=a else 0)
@@ -381,10 +386,11 @@ def truck(t,f,T0):
         x=540+(-j*D*1.0+D*0.5+cam)*1.7
         if -200<x<W+200: glow(c,x,1250,46,900,(40,42,46),0.8,blur=22)
     # header: substance + rising counter
-    k=min(4,max(0,int(round(stop_pos(tt))))); a=ARR[k]
-    al=eo((tt-a+0.1)/0.22)*(1-eo((tt-(a+0.66))/0.14) if k<4 else 1)
+    k=min(4,max(0,int(round(stop_pos(tt))))); a=ARR[k]; ah=a if k<4 else HIT4
+    hend=max(a+0.66,ARR[k+1]-0.72) if k<4 else 0          # name + number stay while the camera holds
+    al=eo((tt-a+0.1)/0.22)*(1-eo((tt-hend)/0.14) if k<4 else 1)
     if al>0:
-        name,v=SUB[k]; n=int(v*eo((tt-a)/(0.5 if k<4 else 0.35)))
+        name,v=SUB[k]; n=int(v*eo((tt-ah)/(0.5 if k<4 else 0.35)))
         im,bo,p=word_img(name,"kufi",96,900,WHITE); put(c,im,540,330,alpha=al)
         im,bo,p=word_img(C.ar(n)+"٪","kufi",210 if k<4 else 260,900,ACC); put(c,im,540,560,alpha=al,scale=1+(0.06*math.sin(tt*30) if k==4 and i4>0 else 0))
     out=c
@@ -392,17 +398,17 @@ def truck(t,f,T0):
     return out
 
 # ---------- 5b. 1000%: the crowd cheers, then the scientist shouts with joy ----------
-CHEER=ARR[4]+0.75; TRK_LEN=7.6
+CHEER=HIT4+0.22+0.55; TRK_LEN=max(CHEER+1.2,LV(65)-0.12); CH_CROWD=min(0.95,(TRK_LEN-CHEER)*0.45)
 def cheer(t,f,T0):
     tt=t-T0; c=pan("carnival",1.25,cl(0.85+tt*0.03),0.5).copy()
-    if tt<0.95:
+    if tt<CH_CROWD:
         hop=abs(math.sin(tt*9))*14; put(c,sized("S1crowd",1150,"bw"),540,H-560-hop,shadow=24)
     else:
-        u=tt-0.95; put(c,sized("S1shead_5",920,"bw"),540,H-460+20*(1-eo(u/0.3)),shadow=24)
+        u=tt-CH_CROWD; put(c,sized("S1shead_5",920,"bw"),540,H-460+20*(1-eo(u/0.3)),shadow=24)
     im,bo,p=word_img("الأمفيتامين","kufi",96,900,WHITE); put(c,im,540,330)
     im,bo,p=word_img(C.ar(1000)+"٪","kufi",260,900,ACC); put(c,im,540,560,scale=1+0.03*math.sin(tt*20))
     out=c
-    for b0 in (0.0,0.95):
+    for b0 in (0.0,CH_CROWD):
         if 0<=tt-b0<0.14: out=C.flash(out,0.45*(1-(tt-b0)/0.14))
     return out
 
@@ -535,7 +541,7 @@ def outro(t,f,T0):
 T_FOOD=3.1; T_CAGE=T_FOOD+2.4; T_LAB=T_CAGE+CAGE_LEN; T_SCI=T_LAB+LAB_LEN; T_SPOON=T_SCI+SCI_LEN; T_SWAP=T_SPOON+4.3; T_KEY=T_SWAP+SWAP_LEN
 T_LINE=T_KEY+3.0; T_TRK=T_LINE+LINE_LEN; T_END=T_TRK+TRK_LEN; T_OUT=T_END+END_DIVE+DIVE_LEN; DUR=T_OUT+O_END
 def frame(f,out):
-    t=f/FPS
+    t=old_t(f/FPS)
     if t<T_FOOD: im=hook(t,f)
     elif t<T_CAGE: im=food(t,f,T_FOOD)
     elif t<T_LAB: im=cage(t,f,T_CAGE)
@@ -553,7 +559,23 @@ def frame(f,out):
     elif t<T_OUT: im=end(t,f,T_END)
     else: im=outro(t,f,T_OUT)
     C.finish(im,f).save(f"{out}/{f:05d}.png")
-NF=int(DUR*FPS)
+# (old placeholder time, new video time) — each anchor ties a choreographed moment to a word index in the script
+_A=[(0.0,0.0),(0.2,VW[0]),(0.65,VW[1]),(1.1,VW[2]),(3.25,VW[3]),(3.7,VW[4]),(4.05,VW[5]),
+    (5.55,VW[6]),(5.8,VW[7]),(6.15,VW[8]),(7.1,VW[9]),(7.9,VW[13]),(10.15,VW[14]),(11.55,VW[15]),(12.05,VW[17]),(12.65,VW[19]),(13.0,VW[20]),
+    (T_SPOON+0.1,VW[21]),(T_SPOON+0.6,VW[22]),(T_SPOON+1.15,VW[24]),(T_SPOON+1.65,VW[26]),(T_SPOON+SP_ATE,VW[27]),(T_SPOON+SP_JOY,VW[28]),
+    (T_SWAP+0.1,VW[30]),(T_SWAP+1.25,VW[32]),(T_SWAP+2.35,VW[34]),
+    (T_KEY+0.1,VW[35]),(T_KEY+0.4,VW[36]),(T_KEY+1.3,VW[38]),(T_KEY+2.0,VW[40]),
+    (T_LINE+0.1,VW[41]),(T_LINE+0.75,VW[42]),(T_LINE+1.4,VW[44]),(T_LINE+2.3,VW[47]),
+    (T_TRK+ARR[0]-0.1,VW[48]),(T_TRK+TRK_LEN,VW[48]-0.25+TRK_LEN),
+    (T_END+0.15,VW[65]),(T_END+0.55,VW[66]),(T_END+0.8,VW[67]),(T_END+1.25,VW[68]),(T_END+1.5,VW[69]),(T_END+2.05,VW[70]),(T_END+2.35,VW[71]),
+    (T_END+END_DIVE,VW[71]+0.6),(T_OUT,VW[71]+1.2),(T_OUT+O_EYE,VW[72]),(T_OUT+O_WORD,VW[73]),(T_OUT+O_CROUCH,VW[76]+0.75),
+    (DUR,VW[76]+0.75+(DUR-T_OUT-O_CROUCH))]
+OLD=np.array([a for a,b in _A]); NEW=np.array([b for a,b in _A])
+assert (np.diff(OLD)>0).all() and (np.diff(NEW)>0).all(), [(a,b) for a,b in _A]
+def old_t(t): return float(np.interp(t,NEW,OLD))
+def new_t(t): return float(np.interp(t,OLD,NEW))
+DUR_NEW=float(NEW[-1])
+NF=int(DUR_NEW*FPS)
 if __name__=="__main__":
     out=sys.argv[3] if len(sys.argv)>3 else "frames_c1"; os.makedirs(out,exist_ok=True)
     a,b=int(sys.argv[1]),int(sys.argv[2])
