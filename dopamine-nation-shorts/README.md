@@ -9,6 +9,11 @@ https://claude.ai/artifact/85KB9xycN9cc3natz8RpPr
 
 ## Where we are
 
+**Latest (2026-12-08, branch `claude/festive-darwin-gonsld`):** Short 2 «الأرجوحة التي في رأسك» full cut v1 is done
+(`short2/short2_v1.mp4`, 83 s, silent, placeholder timing, built by `work/s2full.py`; all images cut, see the Short 2 section).
+Waiting for the user's notes on v1 and their recorded voice → re-time `SHOTS` from word times, clean the voice, add SFX (no music).
+Render: `cd work; python3 s2full.py <a> <b> frames_s2` in 4 parallel ranges (≈1997 frames), encode with crf 26 (crf 23 is >100 MB).
+
 **Start here (2026-12-08):** Short 1 is finished with the user's voice (`short1/short1_v14.mp4`, 56 s). The user may
 still send notes on it after listening (missing letter, an effect too loud, a scene early/late): fix in `work/` and
 re-run the v14 pipeline below («Short 1 with the voice»). Otherwise the next Short is chosen by the user
