@@ -164,3 +164,24 @@ At the end it is calm: the city slides away, one lit window is left, and he is s
 - `torn-paper-lucid.mp4` is the 1080×1920 video. `torn-paper-lucid-16x9.mp4` and `torn-paper-lucid-1x1.mp4` show the same film mounted on kraft paper for landscape and square feeds.
 - **Voice-over**: `narration-timing.srt` has each Arabic line with its exact on-screen timing. Record it, save it as `narration.mp3` next to `index.html`, and the player plays it in sync. Running `node torn-paper-lucid/tools/record.js` then mixes it into all three videos (needs Playwright, ffmpeg, python3 + numpy).
 - `img/` holds the photo cut-outs from an earlier version; the current film doesn't use them.
+
+## knuckle-crack/ — *What Happens When You Crack Your Knuckles*
+
+A 56-second vertical (9:16) body explainer in the style of a quick "here's what happens when…" short. It's drawn live on canvas in glossy pseudo-3D: lit cylinders and spheres for skin and bone, speckled bone texture, a translucent joint capsule, golden synovial fluid and floating blood cells. Big word-by-word captions pop in at the bottom, with the word being spoken in yellow and key words in green.
+
+1. **The hook**: one hand pinches and pulls a finger of the other. *This is what happens inside your finger when you crack your knuckles.*
+2. **X-ray**: a scan line sweeps across and reveals the bones (metacarpal, phalanx, knuckle joint).
+3. **Inside the joint**: the camera dives in. The capsule, synovial fluid and cartilage are labelled, and the dissolved gas sparkles in the fluid (CO₂, O₂, N₂).
+4. **The pull**: arrows pull the bones apart, a pressure meter drops, the frame trembles, there is a beat of silence and then a **POP**. The gas rushes out of solution into a bubble in the gap, with a flash, shock rings and a shake.
+5. **Twenty minutes**: a stopwatch runs to 20 minutes while the bubble dissolves back into the fluid and the joint settles.
+6. **Does it cause arthritis?** The 60-year experiment: one doctor cracked only his left hand's knuckles, about 36,500 times, and never his right. Both hands get a *NO ARTHRITIS* stamp, then an Ig Nobel Prize (Medicine, 2009) spins in.
+7. **Crack away**: back to the hands for one last pop, then the end card.
+
+Open `knuckle-crack/index.html` to play it. Space plays or pauses, R replays, M turns the sound on or off, and you can click the bar to seek. Add `?clean` to the URL to hide the controls.
+- `knuckle-crack.mp4` is the rendered 1080×1920 30fps video.
+- `soundtrack.m4a` is its generated sound:
+  - a pulsing A-minor synth bed that goes muffled and underwater inside the joint, with a heartbeat
+  - a glassy x-ray sweep and gas sparkles
+  - a creaking build, a dead-silent beat, and the pop with a bubble bloop
+  - stopwatch ticks, counter clicks, stamps, an award chime and whooshes
+- **Voice-over**: `narration-timing.srt` has every English line with its on-screen timing, and the captions follow the same timings. Record it, save it as `narration.mp3` next to `index.html`, and the player plays it in sync. Running `node knuckle-crack/tools/record.js` then mixes it into the video (needs Playwright, ffmpeg, python3 + numpy).
