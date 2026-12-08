@@ -301,22 +301,40 @@ def truck(t,f,T0):
     return out
 
 # ---------- 6. «لكنْ في الدماغ… كلُّ ارتفاع… له ثمن» — then dive into the yellow «ثمن» ----------
-END_TXT=[(700,[("لكنْ…","sans",70,250,WHITE,0.15),("في","sans",70,250,WHITE,0.55),("الدماغ…","sans",70,250,WHITE,0.8)]),
-         (880,[("كلُّ","sans",84,250,WHITE,1.25),("ارتفاع…","sans",84,250,WHITE,1.5)]),
-         (1480,[("له","kufi",130,900,WHITE,2.05),("ثمن","kufi",200,900,ACC,2.35)])]
+END_TXT=[(470,[("لكنْ…","sans",70,250,WHITE,0.15),("في","sans",70,250,WHITE,0.55),("الدماغ…","sans",70,250,WHITE,0.8)]),
+         (630,[("كلُّ","sans",84,250,WHITE,1.25),("ارتفاع…","sans",84,250,WHITE,1.5)]),
+         (1600,[("له","kufi",130,900,WHITE,2.05),("ثمن","kufi",200,900,ACC,2.35)])]
 END_DIVE=3.0; DIVE_LEN=0.8
+RED=(226,34,30); BR_C=(540,1050); BR_H=560
 @functools.lru_cache(None)
 def end_focus():
     """thickest point of the yellow «ثمن» only (the white «له» sits on the same line)"""
     L=Image.new("RGBA",(W,H),(0,0,0,0)); kinetic(L,END_TXT,9)
     a=np.asarray(L).copy(); y=(a[...,2]<120)&(a[...,0]>180); a[~y,3]=0
-    return C.stroke_focus(Image.fromarray(a),(0,1200,W,1700))
+    return C.stroke_focus(Image.fromarray(a),(0,1350,W,1800))
+@functools.lru_cache(None)
+def brain_red():
+    """the brain's own shape filled red, brightest in the middle (where the reward centre is)"""
+    b=sized("brain_c",BR_H,"bw"); w,h=b.size; yy,xx=np.mgrid[0:h,0:w]
+    k=np.clip(1-np.hypot((xx-w*0.48)/(w*0.75),(yy-h*0.42)/(h*0.75)),0,1)**0.6
+    r=np.zeros((h,w,4),np.uint8); r[...,:3]=RED; r[...,3]=(np.asarray(b.getchannel("A"))*(0.35+0.65*k)).astype(np.uint8)
+    return Image.fromarray(r)
+def brain_pulse(tt):
+    """heartbeat flashes, each stronger and faster than the one before, a big one on «ثمن»"""
+    if tt<1.25: return 0.0
+    v=0.0
+    for t0,amp in ((1.25,0.35),(1.62,0.45),(1.95,0.6),(2.22,0.7),(2.35,1.0),(2.75,0.85)):
+        if tt>=t0: v=max(v,amp*math.exp(-(tt-t0)*6.5))
+    return min(1.0,v+0.18*cl((tt-1.25)/1.2))             # a red that stays and builds under the flashes
 def end(t,f,T0):
-    tt=t-T0; c=gradient((104,86,102),(62,50,62),spot=(540,1000),spot_col=(134,114,130),spot_r=900).copy()
-    if tt>1.9:   # a thin crack grows across the dark
-        u=eo((tt-1.9)/0.5); r=np.random.default_rng(3); pts=[(0,1180)]
-        for x in range(60,W+60,60): pts.append((x,1180+r.normal(0,26)))
-        n=max(2,int(len(pts)*u)); ImageDraw.Draw(c).line(pts[:n],fill=ACC+(255,),width=3)
+    tt=t-T0; p=brain_pulse(tt)
+    c=gradient((104,86,102),(62,50,62),spot=(540,1000),spot_col=lerp_col((134,114,130),(170,70,70),p*0.8),spot_r=900).copy()
+    ba=eo((tt-0.75)/0.45)                                 # the brain fades in with «الدماغ»
+    if ba>0:
+        if p>0: glow(c,BR_C[0],BR_C[1],420*(1+0.08*p),320*(1+0.08*p),RED,0.7*p,blur=80)
+        sc=(0.96+0.04*ba)*(1+0.025*p)
+        put(c,sized("brain_c",BR_H,"bw"),BR_C[0],BR_C[1],scale=sc,alpha=ba,shadow=18)
+        if p>0: put(c,brain_red(),BR_C[0],BR_C[1],scale=sc,alpha=ba*p*0.85)
     L=Image.new("RGBA",(W,H),(0,0,0,0)); kinetic(L,END_TXT,tt)
     z=1+0.04*eo(tt/3)
     if tt>=END_DIVE:   # dive into the widest stroke of «ثمن» until its yellow fills the frame
