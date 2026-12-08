@@ -15,7 +15,13 @@ https://claude.ai/artifact/85KB9xycN9cc3natz8RpPr
 (user 12-08: «ابيك تخلي الخط ريم كوفي»); new outro: three creatures (S2G2_0, arms up) drop in and hang from the ب's stroke, tipping it
 like a seesaw on a small fulcrum (damped spring, 7° per creature, `_sim()`), let go one by one, the ب swings back and settles level,
 then the eye and the wordmark (the old jump-at-the-lens ending is gone).
-Waiting for the user's notes on v2 and their recorded voice → re-time `SHOTS` from word times, clean the voice, add SFX (no music).
+**v3** (`short2/short2_v3.mp4`) = v2 + sound effects (`work/sfx_s2.py`, track `short2/sfx_s2_v3.flac`, −18 LUFS, no music):
+a family per scene (ticks on the countdown, a glass tone on the white screen, paper crinkle, blink, lens clicks, frame knocks + hinge creak,
+park wind/birds + seesaw creak + disc plonks, pointer taps, level bubble, shop bell, felt thumps + squeaks for the creatures, crickets,
+door + fading voices, TV switching off, typewriter + highlighter, applause that dies, morning birds, suitcase wheels, pink drain,
+pops per «مرّة»; outro: whistles in, thumps + squeaks on each catch, a creak that follows the ب's swing speed). Cues hang off
+`F.STARTS`, so they follow when SHOTS is re-timed to the voice; then mix the voice on top with the effects ducked under it.
+Waiting for the user's notes on v3 and their recorded voice → re-time `SHOTS` from word times, clean the voice, add SFX (no music).
 Render: `cd work; python3 s2full.py <a> <b> frames_s2` in 4 parallel ranges (≈1997 frames), encode with crf 26 (crf 23 is >100 MB).
 
 **Start here (2026-12-08):** Short 1 is finished with the user's voice (`short1/short1_v14.mp4`, 56 s). The user may
