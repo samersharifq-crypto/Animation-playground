@@ -114,7 +114,8 @@ Status (2026-12-07): the user APPROVED the cinematic look («هذا الي اب�
   swinging key → rack focus → truck past 5 strikers 55→1000% → «له ثمن»).
 - Demo v9 (`short1/cine_demo_v9.mp4`, 44.4 s): richer rhythm, still one hero per frame (user: «نخلي الشورت مشبع»).
 - Demo v10 (`short1/cine_demo_v10.mp4`, 44.4 s): one background idea per scene — hook keeps the only yellow circle; food sunburst, cage lab tiles, «فتوقّفت» frozen clock dial, key giant keyhole, line-up running track with chequered start line, outro yellow band (user: «مابي تشابه في الخلفيات»).
-- **CURRENT** Demo v11 (`short1/cine_demo_v11.mp4`, 44.4 s): the user's own generated background plates in `work/bg/*.jpg` (slate, rays, tiles, grid, clock, mauve, lamps, keyhole, track, carnival, neural, cream; field.jpg not used yet), loaded with `photo()`/`pan()` in s1cine.py.
+- Demo v11 (`short1/cine_demo_v11.mp4`, 44.4 s): the user's own generated background plates in `work/bg/*.jpg` (slate, rays, tiles, grid, clock, mauve, lamps, keyhole, track, carnival, neural, cream; field.jpg not used yet), loaded with `photo()`/`pan()` in s1cine.py.
+- **CURRENT** Demo v12 (`short1/cine_demo_v12.mp4`): v11 picture + synthesized sound effects, a different sound family per scene, no music (`work/sfx_s1.py`, track `short1/sfx_s1_v12.wav`, -18 LUFS). When the voice arrives: re-time T_* in s1cine.py, re-run sfx_s1.py, mix the voice on top at -16 LUFS with the effects ducked under it.
   New images: brain e3ee3296 → `cut/S1brain.png` (replaces brain_c), crowd f28f8493 → `S1crowd`, cage f05beaf1 → `S1cage`,
   pocket watch 38a85cfd → `S1watch`. New beats: cage («في تجربةٍ شهيرة»), watch → curled mouse → walking scientist →
   curious face («فتوقّفت… خطوةً واحدة»), wide shot of the scientist bending with the spoon, amazed scientist after the run,
