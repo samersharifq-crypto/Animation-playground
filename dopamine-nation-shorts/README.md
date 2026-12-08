@@ -113,7 +113,8 @@ Status (2026-12-07): the user APPROVED the cinematic look («هذا الي اب�
   (hook dive-into-letter → patent sheet type-on + selection → scientist poster → occluder → word/picture swaps with
   swinging key → rack focus → truck past 5 strikers 55→1000% → «له ثمن»).
 - Demo v9 (`short1/cine_demo_v9.mp4`, 44.4 s): richer rhythm, still one hero per frame (user: «نخلي الشورت مشبع»).
-- **CURRENT** Demo v10 (`short1/cine_demo_v10.mp4`, 44.4 s): one background idea per scene — hook keeps the only yellow circle; food sunburst, cage lab tiles, «فتوقّفت» frozen clock dial, key giant keyhole, line-up running track with chequered start line, outro yellow band (user: «مابي تشابه في الخلفيات»).
+- Demo v10 (`short1/cine_demo_v10.mp4`, 44.4 s): one background idea per scene — hook keeps the only yellow circle; food sunburst, cage lab tiles, «فتوقّفت» frozen clock dial, key giant keyhole, line-up running track with chequered start line, outro yellow band (user: «مابي تشابه في الخلفيات»).
+- **CURRENT** Demo v11 (`short1/cine_demo_v11.mp4`, 44.4 s): the user's own generated background plates in `work/bg/*.jpg` (slate, rays, tiles, grid, clock, mauve, lamps, keyhole, track, carnival, neural, cream; field.jpg not used yet), loaded with `photo()`/`pan()` in s1cine.py.
   New images: brain e3ee3296 → `cut/S1brain.png` (replaces brain_c), crowd f28f8493 → `S1crowd`, cage f05beaf1 → `S1cage`,
   pocket watch 38a85cfd → `S1watch`. New beats: cage («في تجربةٍ شهيرة»), watch → curled mouse → walking scientist →
   curious face («فتوقّفت… خطوةً واحدة»), wide shot of the scientist bending with the spoon, amazed scientist after the run,

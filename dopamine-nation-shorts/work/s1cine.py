@@ -83,11 +83,23 @@ def bg_track(base=1330):
     for i in range(0,W//sq+1):
         for j in range(2): d.rectangle((i*sq,base+12+j*sq,i*sq+sq,base+12+j*sq+sq),fill=((40,40,40,255) if (i+j)%2 else (246,244,238,255)))
     return c
+BGDIR=os.path.join(os.path.dirname(os.path.abspath(__file__)),"bg")
+@functools.lru_cache(None)
+def photo(name,scale=1.0,wash=0.0):
+    """the user's generated background plates (work/bg/*.jpg, 1080x1920); wash = blend toward white for quiet text areas"""
+    im=Image.open(os.path.join(BGDIR,name+".jpg")).convert("RGB")
+    if scale!=1.0: im=im.resize((int(W*scale),int(H*scale)),Image.LANCZOS)
+    else: im=im.resize((W,H),Image.LANCZOS)
+    if wash: im=Image.blend(im,Image.new("RGB",im.size,(246,244,238)),wash)
+    return im.convert("RGBA")
+def pan(name,scale,fx,fy,wash=0.0):
+    """crop a W×H window from an over-sized plate; fx,fy in 0..1"""
+    im=photo(name,scale,wash); ox=int((im.width-W)*fx); oy=int((im.height-H)*fy); return im.crop((ox,oy,ox+W,oy+H))
 def shadow_floor(c,cx,cy,rx,a=0.55): glow(c,cx,cy,rx,rx*0.16,(0,0,0),a,blur=18)
 
 # ---------- 1. hook: «فأرٌ… يموتُ جوعًا» — type dives into the camera ----------
 def hook_world(t):
-    c=gradient((98,110,124),(56,64,76),spot=(540,1180),spot_col=(140,150,162),spot_r=850).copy()
+    c=photo("slate").copy()
     r=340*(0.9+0.1*eo(t/1.0)); d=ImageDraw.Draw(c); d.ellipse((540-r,1130-r,540+r,1130+r),fill=ACC+(255,))
     glow(c,540,1130,r*1.05,r*1.05,ACC,0.35,blur=70)
     shadow_floor(c,520,1455,300)
@@ -112,7 +124,7 @@ def hook(t,f):
 # ---------- 2. patent sheet: «في تجربةٍ شهيرة، حرمَ العلماءُ فئرانًا من الدوبامين» ----------
 L1="في تجربةٍ شهيرة،"; L2="حرمَ العلماءُ فئرانًا من الدوبامين"
 def lab(t,f,T0):
-    tt=t-T0; g=C.grid_paper(); ox,oy=int(100-tt*10),int(100-tt*6); c=g.crop((ox,oy,ox+W,oy+H)).copy()
+    tt=t-T0; c=pan("grid",1.08,cl(0.6-tt*0.06),cl(0.6-tt*0.04)).copy()
     d=ImageDraw.Draw(c); brown=(96,78,52)
     dr=C.line_drawing("S1mouse_0",470); put(c,dr,560,1400,rot=-3,alpha=0.85)
     for (x0,y0,x1,y1,lbl) in [(240,1600,880,1600,"٣٩"),(930,1150,930,1560,"٤٧"),(200,1110,390,1220,"٥٧")]:
@@ -137,7 +149,7 @@ LAB_LEN=2.85
 # ---------- 2a. «في تجربةٍ شهيرة،» — the empty lab cage ----------
 CAGE_LEN=1.5
 def cage(t,f,T0):
-    tt=t-T0; c=bg_tiles().copy()
+    tt=t-T0; c=photo("tiles").copy()
     shadow_floor(c,540,1470,470,0.45)
     put(c,sized("S1cage",520,"bw"),540,1210-14*(1-eo(tt/0.4)),shadow=16)
     kinetic(c,[(560,[("في","sans",76,250,INK,0.05),("تجربةٍ","sans",76,250,INK,0.3),("شهيرة،","kufi",110,900,INK,0.65)])],tt)
@@ -148,7 +160,7 @@ def cage(t,f,T0):
 
 # ---------- 1b. «والطعامُ أمامَ فمه» — the yellow mountain, the limp mouse below it ----------
 def food(t,f,T0):
-    tt=t-T0; c=bg_rays().copy()
+    tt=t-T0; c=photo("rays").copy()
     rise=eo((tt-0.0)/0.6)
     shadow_floor(c,540,1420,430,0.45); shadow_floor(c,560,1650,190,0.5)
     put(c,sized("S1food",440,"key"),540,lerp(1500,1180,rise),scale=0.94+0.06*rise,shadow=20)
@@ -166,7 +178,7 @@ def food(t,f,T0):
 # ---------- 3. poster: the scientist rises into a yellow sun — «فتوقّفت… لم تمشِ نحو الطعام خطوةً واحدة» ----------
 SCI_B=(0.0,1.0,1.6,2.8); SCI_LEN=4.4
 def sci(t,f,T0):
-    tt=t-T0; c=bg_dial().copy()
+    tt=t-T0; c=photo("clock",1.0,0.25).copy()
     k=max(i for i,b0 in enumerate(SCI_B) if tt>=b0); u=tt-SCI_B[k]
     if k==0:          # «فتوقّفت…»: the pocket watch, ticking
         tick=-1.6*(int(tt*2)%2*2-1); put(c,sized("S1watch",980,"key"),560,1120,rot=tick,shadow=22)
@@ -189,7 +201,7 @@ SP_WIDE,SP_ATE,SP_JOY=1.45,2.5,3.2
 HEAD_C=(540,1130); HEAD_H=640
 def spoon(t,f,T0):
     tt=t-T0; joy=eo((tt-SP_JOY)/0.4)
-    c=gradient((130,108,120),(72,58,68),spot=(540,1150),spot_col=lerp_col((172,146,160),(214,188,110),joy),spot_r=820).copy()
+    c=photo("mauve").copy()
     if joy>0: glow(c,540,1150,420*joy,380*joy,ACC,0.55*joy,blur=90)
     hx,hy=HEAD_C
     if tt<SP_WIDE:    # wide: he bends down with the spoon toward the limp mouse
@@ -228,7 +240,7 @@ SW_AMAZE=1.5; SWAP_LEN=4.9
 def swap(t,f,T0):
     tt=t-T0; k=max([i for i,(w,t0) in enumerate(SW) if tt>=t0] or [0]); t0=SW[k][1]
     warm=[(200,176,104),(168,160,146),(176,166,148),(168,160,146),(200,176,104)][k]
-    c=gradient((128,112,96),(70,58,48),spot=(540,1240),spot_col=warm,spot_r=760).copy()
+    c=photo("lamps").copy()
     if k!=3: shadow_floor(c,540,1440,320,0.6)
     if k==0:          # the key itself: dopamine
         glow(c,540,1200,340,200,ACC,0.4,blur=80); key(c,540,1220,tt*2.2,rot=-8,L=700)
@@ -263,7 +275,7 @@ def swap(t,f,T0):
 
 # ---------- 4b. «هو المفتاحُ الذي يدفعُك نحو الشيء» — the key as a poster hero ----------
 def keyshot(t,f,T0):
-    tt=t-T0; c=bg_keyhole().copy()
+    tt=t-T0; c=photo("keyhole").copy()
     push=eo((tt-1.3)/0.6)                       # «يدفعُك»: the key thrusts forward
     shadow_floor(c,540,1330,380,0.4)
     key(c,560-120*push,1000,0.35*math.sin(tt*1.3),rot=-6,L=900)
@@ -281,8 +293,8 @@ def keyshot(t,f,T0):
 RACE=[("S1race_0",300,910),("S1race_1",250,690),("S1race_2",330,505),("S1race_3",190,360),("S1race_4",150,205)]
 LN_RACE=1.1; LINE_LEN=3.4
 def lineup(t,f,T0):
-    tt=t-T0; c=bg_track().copy()
-    d=ImageDraw.Draw(c); brown=(70,40,28); base=1330
+    tt=t-T0; c=photo("track").copy()
+    d=ImageDraw.Draw(c); brown=(250,246,238); base=1455
     if tt<LN_RACE+0.2:   # «والآنَ… انظر»: he points up, then steps out of frame
         ex=ein(cl((tt-LN_RACE+0.15)/0.35),2); put(c,sized("S1sci_2",1150,"bw"),lerp(560,-500,ex),1260,shadow=22)
     for i,(n,h,x) in enumerate(RACE):
@@ -290,8 +302,7 @@ def lineup(t,f,T0):
         if tt<t0: continue
         u=(tt-t0)/0.35; y=lerp(-200,base-h/2,min(1,u*u)) if u<1 else base-h/2-10*math.exp(-(tt-t0-0.35)*10)*abs(math.sin((tt-t0)*30))
         put(c,sized(n,h,"key"),x,y,shadow=12)
-        d.text((x,base+30),C.ar(i+1),font=C.font("serif",48),fill=brown+(255,),anchor="ma")
-    d.text((960,1560),"شكل ٤ — المتسابقون",font=C.font("serif",42),fill=brown+(255,),anchor="ra",direction="rtl",language="ar")
+        d.text((x,base+200),C.ar(i+1),font=C.font("serif",48),fill=brown+(255,),anchor="ma")
     kinetic(c,[(420,[("والآنَ…","sans",76,250,INK,0.1)]),
                (580,[("انظر","sans",76,250,INK,0.75),("كم","sans",76,250,INK,1.2),("ترفعُه","kufi",100,900,INK,1.4)]),
                (740,[("الأشياءُ","sans",76,250,INK,1.75),("من","sans",76,250,INK,2.1),("حولنا","sans",76,250,INK,2.3)])],tt)
@@ -324,8 +335,7 @@ def truck(t,f,T0):
     tt=t-T0; cam=stop_pos(tt)*D; shake=(0,0)
     i4=tt-ARR[4]-0.22
     if 0<i4<0.6: r=np.random.default_rng(f); a=26*(1-i4/0.6); shake=(r.normal(0,a),r.normal(0,a))
-    c=gradient((62,94,98),(32,50,54),spot=(540,1300),spot_col=(96,122,122),spot_r=900).copy()
-    b=bokeh(); C._safe(c,b,int(-W*1.2+cam*0.25+shake[0]*0.3),0)
+    c=pan("carnival",1.25,cl(0.15+cam/(D*5)*0.7),0.5).copy()
     d=ImageDraw.Draw(c)
     for row,(y0,amp) in enumerate([(240,70),(380,55)]):
         off=cam*0.6; pts=[(x,y0+amp*math.sin((x-off)/W*math.pi*1.4)) for x in range(-40,W+80,70)]
@@ -375,8 +385,7 @@ def truck(t,f,T0):
 # ---------- 5b. 1000%: the crowd cheers, then the scientist shouts with joy ----------
 CHEER=ARR[4]+0.75; TRK_LEN=7.6
 def cheer(t,f,T0):
-    tt=t-T0; c=gradient((62,94,98),(32,50,54),spot=(540,1300),spot_col=(96,122,122),spot_r=900).copy()
-    C._safe(c,bokeh(),int(-W*1.2-tt*60),0)
+    tt=t-T0; c=pan("carnival",1.25,cl(0.85+tt*0.03),0.5).copy()
     if tt<0.95:
         hop=abs(math.sin(tt*9))*14; put(c,sized("S1crowd",1150,"bw"),540,H-560-hop,shadow=24)
     else:
@@ -416,7 +425,8 @@ def brain_pulse(tt):
     return min(1.0,v+0.18*cl((tt-1.25)/1.2))             # a red that stays and builds under the flashes
 def end(t,f,T0):
     tt=t-T0; p=brain_pulse(tt)
-    c=gradient((104,86,102),(62,50,62),spot=(540,1000),spot_col=lerp_col((134,114,130),(170,70,70),p*0.8),spot_r=900).copy()
+    c=photo("neural").copy()
+    if p>0: glow(c,540,1000,520,520,(230,40,40),0.45*p,blur=110)
     ba=1.0 if tt>=0.75 else 0.0                           # «لكنْ…»: the scientist, worried; cut to the brain on «الدماغ»
     if tt<0.75: put(c,sized("S1shead_3",900,"bw"),540,H-450,shadow=24)
     if ba>0:
@@ -466,7 +476,7 @@ O_LAND,O_EYE,O_WORD,O_CROUCH,O_JUMP,O_FACE,O_OPEN,O_END=0.75,0.9,1.2,2.2,2.35,2.
 MOUSE_X=470
 def outro(t,f,T0):
     tt=t-T0
-    c=gradient((240,232,216),(190,178,156),spot=(540,900),spot_col=(254,250,240),spot_r=1100).copy()
+    c=photo("cream").copy()
     s=eo((tt-0.05)/0.5)                                     # a wide yellow band the ب sits in (the circle is the hook's only)
     if s>0: ImageDraw.Draw(c).rectangle((540-560*s,560,540+560*s,1290),fill=ACC)
     sb=grow(tt,0.0,0.4)
