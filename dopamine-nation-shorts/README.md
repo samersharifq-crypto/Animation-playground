@@ -112,9 +112,15 @@ Status (2026-12-07): the user APPROVED the cinematic look («هذا الي اب�
 - Demo cut (silent, placeholder timing): `work/s1cine.py` → `short1/cine_demo_v1.mp4`
   (hook dive-into-letter → patent sheet type-on + selection → scientist poster → occluder → word/picture swaps with
   swinging key → rack focus → truck past 5 strikers 55→1000% → «له ثمن»).
+- Demo v9 (`short1/cine_demo_v9.mp4`, 44.4 s): richer rhythm, still one hero per frame (user: «نخلي الشورت مشبع»).
+  New images: brain e3ee3296 → `cut/S1brain.png` (replaces brain_c), crowd f28f8493 → `S1crowd`, cage f05beaf1 → `S1cage`,
+  pocket watch 38a85cfd → `S1watch`. New beats: cage («في تجربةٍ شهيرة»), watch → curled mouse → walking scientist →
+  curious face («فتوقّفت… خطوةً واحدة»), wide shot of the scientist bending with the spoon, amazed scientist after the run,
+  pointing scientist («انظر»), crowd + shouting scientist after 1000%, worried scientist on «لكنْ…», then the new brain.
+  `C.word_img` sets ٪ in Noto Kufi (Reem Kufi has no ٪ glyph). CURRENT.
 - Demo v8 (`short1/cine_demo_v8.mp4`) = v7 + in «لكن في الدماغ… كل ارتفاع… له ثمن» the brain (Short 3's, border cut off →
   `cut/brain_c.png`) fades in on «الدماغ» and flashes red like a heartbeat, each flash stronger, the biggest on «ثمن»
-  (`brain_pulse()` in `s1cine.py`; red is allowed here at the user's request). CURRENT.
+  (`brain_pulse()` in `s1cine.py`; red is allowed here at the user's request).
 - Demo v7 (`short1/cine_demo_v7.mp4`) = v5 + all text in Reem Kufi (`font/ReemKufi-VF.ttf`, 400–700) + the new roaring
   mouse (`cut/S1mroar.png`, upload d27a2598) replacing the small open-mouth head at the end of the outro.
 - Demo v5 (`short1/cine_demo_v5.mp4`, 41 s): a different muted background colour per scene (see STYLE.md), and a NEW

@@ -24,12 +24,18 @@ def font(kind,size,w=400):
     wt=400 if w<=300 else 700 if w>=800 else min(700,max(400,w))
     if kind in ("serifb","reem"): wt=700
     f.set_variation_by_axes([wt]); return f
+def _noto(size,w):
+    f=ImageFont.truetype(FD+"/NotoKufiArabic-VF.ttf",size); f.set_variation_by_axes([900 if w>=800 else 400]); return f
 AR="٠١٢٣٤٥٦٧٨٩"
 def ar(n): return "".join(AR[int(c)] if c.isdigit() else c for c in str(n))
 
 @functools.lru_cache(None)
 def word_img(text,kind,size,w=400,color=WHITE,shadow=0):
-    f=font(kind,size,w); x0,y0,x1,y1=f.getbbox(text,anchor="ls",direction="rtl",language="ar")
+    if "٪" in text and text!="٪":            # Reem Kufi has no ٪ glyph: set it in Noto Kufi, on the left of the number (RTL)
+        num,bo,p=word_img(text.replace("٪",""),kind,size,w,color,shadow); pc,bo2,p2=word_img("٪",kind,size,w,color,shadow)
+        top=max(bo,bo2); out=Image.new("RGBA",(num.width+pc.width-p-p2,max(num.height-bo,pc.height-bo2)+top),(0,0,0,0))
+        out.alpha_composite(pc,(0,top-bo2)); out.alpha_composite(num,(pc.width-p-p2,top-bo)); return out,top,p
+    f=font(kind,size,w) if text!="٪" else _noto(size,w); x0,y0,x1,y1=f.getbbox(text,anchor="ls",direction="rtl",language="ar")
     p=12+shadow*2; im=Image.new("RGBA",(x1-x0+2*p,y1-y0+2*p),(0,0,0,0))
     if shadow:
         sh=Image.new("RGBA",im.size,(0,0,0,0)); ImageDraw.Draw(sh).text((p-x0,p-y0),text,font=f,fill=(0,0,0,170),anchor="ls",direction="rtl",language="ar")

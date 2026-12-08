@@ -7,7 +7,8 @@ from rembg import remove, new_session
 U="../src/"
 SHEETS={  # name: (upload id, pieces expected, row height for sorting)
  "S1sci":("284156d7",4,600), "S1mhead":("4e53e825",4,600), "S1mouse":("add036c6",6,600), "S1shead":("9c6c8c01",6,600),
- "S1key":("a3be9881",1,0), "S1food":("fdbfd7fc",1,0), "S1race":("0bc16d75",5,0), "S1bell":("6579c6cf",1,0), "S1spoon":("4d5a112c",1,0)}
+ "S1key":("a3be9881",1,0), "S1food":("fdbfd7fc",1,0), "S1race":("0bc16d75",5,0), "S1bell":("6579c6cf",1,0), "S1spoon":("4d5a112c",1,0),
+ "S1brain":("e3ee3296",1,0), "S1crowd":("f28f8493",1,0), "S1cage":("f05beaf1",1,0), "S1watch":("38a85cfd",1,0)}
 S=new_session("isnet-general-use")
 def matte(i):
     im=Image.open(U+i+"-image.jpg").convert("RGB"); W,H=im.size
@@ -39,4 +40,4 @@ def solidify(path, er=4):
     a[...,3]=np.maximum(al,(core*255).astype(np.uint8)); Image.fromarray(a).save(path)
 if __name__=="__main__" and "solid" in sys.argv:
     import glob
-    for p in glob.glob("cut/S1*_[0-9].png")+["cut/S1key.png","cut/S1food.png","cut/S1spoon.png","cut/S1bell.png"]: solidify(p)
+    for p in glob.glob("cut/S1*_[0-9].png")+["cut/S1key.png","cut/S1food.png","cut/S1spoon.png","cut/S1bell.png","cut/S1brain.png","cut/S1crowd.png","cut/S1watch.png"]: solidify(p)

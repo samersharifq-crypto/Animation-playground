@@ -74,16 +74,28 @@ def lab(t,f,T0):
     d.arc((120,980,960,1820),200,330,fill=brown+(200,),width=2)
     d.text((940,1740),"شكل ٣",font=C.font("serif",40),fill=brown+(255,),anchor="ra",direction="rtl",language="ar")
     f1=C.font("sans",60,800); f2=C.font("sans",58,800)
-    n1=int(len(L1)*cl((tt-0.15)/0.85)); n2=int(len(L2)*cl((tt-1.15)/1.3))
-    a=L2.index("الدوبامين"); sel=(a,len(L2),cl((tt-2.6)/0.35)) if tt>=2.6 else None
-    C.typeline(c,L1,n1,990,790,f1,cursor_t=tt if n2==0 else None)
-    if tt>=1.15: C.typeline(c,L2,n2,990,900,f2,cursor_t=tt,sel=sel,acc=ACC)
+    n2=int(len(L2)*cl((tt-0.1)/1.3))
+    a=L2.index("الدوبامين"); sel=(a,len(L2),cl((tt-1.55)/0.35)) if tt>=1.55 else None
+    C.typeline(c,L2,n2,990,860,f2,cursor_t=tt,sel=sel,acc=ACC)
     z=1.0+0.035*eo(tt/3.3); bl=0; dark=0
-    if tt>=3.35:      # snap back + defocus, then black
-        u=(tt-3.35)/0.55; z*=1-0.22*eio(u); bl=26*ein(u,1.5); dark=ein(u,2)
+    if tt>=LAB_LEN-0.55:      # snap back + defocus into grey
+        u=(tt-(LAB_LEN-0.55))/0.55; z*=1-0.22*eio(u); bl=26*ein(u,1.5); dark=ein(u,2)
     out=Image.new("RGBA",(W,H),C.GREY+(255,)); out.alpha_composite(C.view(c,z,620,860,540,860))
     if bl: out=out.filter(ImageFilter.GaussianBlur(bl))
     if dark: out=Image.blend(out,Image.new("RGBA",(W,H),C.GREY+(255,)),dark)   # fades to grey, not black
+    return out
+
+LAB_LEN=2.85
+# ---------- 2a. «في تجربةٍ شهيرة،» — the empty lab cage ----------
+CAGE_LEN=1.5
+def cage(t,f,T0):
+    tt=t-T0; c=gradient((204,216,214),(128,146,144),spot=(540,1000),spot_col=(240,246,244),spot_r=1000).copy()
+    shadow_floor(c,540,1470,470,0.45)
+    put(c,sized("S1cage",520,"bw"),540,1210-14*(1-eo(tt/0.4)),shadow=16)
+    kinetic(c,[(560,[("في","sans",76,250,INK,0.05),("تجربةٍ","sans",76,250,INK,0.3),("شهيرة،","kufi",110,900,INK,0.65)])],tt)
+    C.poster_marks(c,eo((tt-0.2)/0.4),lines=("EXP. 03 — 1995","ZHOU & PALMITER"))
+    out=C.view(c,1.0+0.05*eo(tt/CAGE_LEN),540,1150,540,1150)
+    if tt<0.1: out=C.flash(out,0.4*(1-tt/0.1))
     return out
 
 # ---------- 1b. «والطعامُ أمامَ فمه» — the yellow mountain, the limp mouse below it ----------
@@ -104,39 +116,47 @@ def food(t,f,T0):
     return out
 
 # ---------- 3. poster: the scientist rises into a yellow sun — «فتوقّفت… لم تمشِ نحو الطعام خطوةً واحدة» ----------
-SCI_HEAD=2.4
+SCI_B=(0.0,1.0,1.6,2.8); SCI_LEN=4.4
 def sci(t,f,T0):
     tt=t-T0; c=gradient((212,222,210),(136,150,138),spot=(540,760),spot_col=(244,248,242),spot_r=1100).copy()
-    s=eo((tt-0.1)/0.5); r=430*(0.6+0.4*s)
-    if s>0: ImageDraw.Draw(c).ellipse((540-r,1020-r,540+r,1020+r),fill=ACC+(int(255*s),))
-    if tt<SCI_HEAD:
-        rise=eo((tt-0.05)/0.8); put(c,sized("S1A_c",2050,"bw"),560,lerp(H+1100,1640,rise)+6*math.sin(tt*1.7),shadow=30)
-    else:             # word → picture: cut in to his face, raised eyebrow
-        u=tt-SCI_HEAD; put(c,sized("S1shead_2",900,"bw"),540,H-450+20*(1-eo(u/0.3)),scale=1.0+0.02*eo(u/1.5),shadow=24)
+    s_=eo((tt-0.05)/0.4); r=430*(0.6+0.4*s_)
+    if s_>0: ImageDraw.Draw(c).ellipse((540-r,1020-r,540+r,1020+r),fill=ACC+(int(255*s_),))
+    k=max(i for i,b0 in enumerate(SCI_B) if tt>=b0); u=tt-SCI_B[k]
+    if k==0:          # «فتوقّفت…»: the pocket watch, ticking
+        tick=-1.6*(int(tt*2)%2*2-1); put(c,sized("S1watch",980,"key"),560,1120,rot=tick,shadow=22)
+    elif k==1:        # the mouse curled up, not moving
+        shadow_floor(c,540,1330,230,0.5); put(c,sized("S1mouse_5",300,"bw"),540,1200+2*math.sin(tt*2),shadow=12)
+    elif k==2:        # «لم تمشِ نحو الطعام»: the scientist walks in, taking notes
+        put(c,sized("S1sci_0",1180,"bw"),lerp(700,520,eo(u/1.2)),1360,shadow=26)
+    else:             # «خطوةً واحدة»: his face, raised eyebrow
+        put(c,sized("S1shead_2",900,"bw"),540,H-450+20*(1-eo(u/0.3)),scale=1.0+0.02*eo(u/1.5),shadow=24)
     C.poster_marks(c,eo((tt-0.6)/0.4))
-    kinetic(c,[(330,[("فتوقّفت…","sans",74,250,INK,0.7)]),
-               (470,[("لم","sans",70,250,INK,1.3),("تمشِ","sans",70,250,INK,1.55),("نحو","sans",70,250,INK,1.8),("الطعام","sans",70,250,INK,2.05)]),
-               (640,[("خطوةً","kufi",110,900,INK,2.4),("واحدة","kufi",110,900,INK,2.75)])],tt)
+    kinetic(c,[(330,[("فتوقّفت…","sans",74,250,INK,0.3)]),
+               (470,[("لم","sans",70,250,INK,1.7),("تمشِ","sans",70,250,INK,1.95),("نحو","sans",70,250,INK,2.2),("الطعام","sans",70,250,INK,2.45)]),
+               (640,[("خطوةً","kufi",110,900,INK,2.8),("واحدة","kufi",110,900,INK,3.15)])],tt)
     out=C.view(c,1+0.03*eo(tt/3.5),540,900,540,900)
-    if 0<=tt-SCI_HEAD<0.16: out=C.flash(out,0.5*(1-(tt-SCI_HEAD)/0.16))
+    if k>0 and u<0.14: out=C.flash(out,0.45*(1-u/0.14))
     return out
 
 # ---------- 3b. «لكنْ… حين وضعوا الطعامَ في أفواهها، أكلت… واستمتعت» — the spoon ----------
-SP_ATE,SP_JOY=2.5,3.2
+SP_WIDE,SP_ATE,SP_JOY=1.45,2.5,3.2
 HEAD_C=(540,1130); HEAD_H=640
 def spoon(t,f,T0):
     tt=t-T0; joy=eo((tt-SP_JOY)/0.4)
     c=gradient((130,108,120),(72,58,68),spot=(540,1150),spot_col=lerp_col((172,146,160),(214,188,110),joy),spot_r=820).copy()
     if joy>0: glow(c,540,1150,420*joy,380*joy,ACC,0.55*joy,blur=90)
     hx,hy=HEAD_C
-    if tt<SP_ATE: put(c,sized("S1mhead_0",HEAD_H,"bw"),hx,hy,shadow=20)                 # blank, tired eyes
+    if tt<SP_WIDE:    # wide: he bends down with the spoon toward the limp mouse
+        put(c,sized("S1sci_1",1150,"bw"),680,1250,shadow=26)
+        shadow_floor(c,200,1660,120,0.5); put(c,sized("S1mouse_0",150,"bw"),200,1615,shadow=8)
+    elif tt<SP_ATE: put(c,sized("S1mhead_0",HEAD_H,"bw"),hx,hy,shadow=20)                 # blank, tired eyes
     else:                                                                                 # same place, new head: blissful, chewing
         ch=1+0.025*math.sin((tt-SP_ATE)*14)*(1-cl((tt-SP_ATE)/1.2))
         put(c,sized("S1mhead_1",HEAD_H,"bw"),hx,hy,scale=ch,shadow=20)
     sp=sized("S1spoon",300,"key"); tx,ty=hx+0.26*sp.width,hy+HEAD_H/2+40         # cheese just under the chin
-    if tt<SP_ATE:
-        u=eo((tt-0.9)/1.2); put(c,sp,lerp(W+sp.width,tx,u),ty+30*(1-u),rot=6*(1-u),shadow=14)
-    elif tt<SP_ATE+0.4:
+    if SP_WIDE<=tt<SP_ATE:
+        u=eo((tt-SP_WIDE)/0.9); put(c,sp,lerp(W+sp.width,tx,u),ty+30*(1-u),rot=6*(1-u),shadow=14)
+    elif SP_ATE<=tt<SP_ATE+0.4:
         u=ein((tt-SP_ATE)/0.4,2); put(c,sp,lerp(tx,tx+300,u),lerp(ty,H+300,u),rot=-14*u,blur=8*u)
     if tt>=SP_JOY:     # sparks of joy, gold
         r=np.random.default_rng(11); d=ImageDraw.Draw(c); u=tt-SP_JOY
@@ -151,12 +171,14 @@ def spoon(t,f,T0):
                (1810,[("واستمتعت","kufi",150,900,ACC,SP_JOY)])],tt)
     z=1.0+0.03*eo(tt/2.5)+0.1*joy
     out=C.view(c,z,540,1150,540,1150)
+    if 0<=tt-SP_WIDE<0.12: out=C.flash(out,0.4*(1-(tt-SP_WIDE)/0.12))
     if 0<=tt-SP_JOY<0.3: out=C.flash(out,0.7*(1-(tt-SP_JOY)/0.3))
     return out
 def lerp_col(a,b,u): return tuple(int(lerp(x,y,u)) for x,y in zip(a,b))
 
 # ---------- 4. one word, one picture: «الدوبامين… ليس… اللذّة… بل… الرغبة» ----------
 SW=[("الدوبامين",0.1),("ليس",0.75),("اللذّة",1.25),("بل",1.8),("الرغبة",2.35)]
+SW_AMAZE=1.5; SWAP_LEN=4.9
 def swap(t,f,T0):
     tt=t-T0; k=max([i for i,(w,t0) in enumerate(SW) if tt>=t0] or [0]); t0=SW[k][1]
     warm=[(200,176,104),(168,160,146),(176,166,148),(168,160,146),(200,176,104)][k]
@@ -174,7 +196,9 @@ def swap(t,f,T0):
     else:             # desire: the key goes in, turns, the mouse runs
         u=tt-t0; run=ein(cl((u-0.95)/0.5),2); mx=540-run*1250
         glow(c,540,1220,380,300,ACC,0.55,blur=90)
-        if run<=0:
+        if u>=SW_AMAZE:   # the scientist, amazed
+            put(c,sized("S1shead_0",900,"bw"),540,H-450+20*(1-eo((u-SW_AMAZE)/0.3)),shadow=24)
+        elif run<=0:
             m=sized("S1mouse_1",420,"bw"); put(c,m,mx,1240)
             key_in(c,mx+0.36*m.width,1240+0.05*m.height,u*16)
         else:
@@ -184,10 +208,12 @@ def swap(t,f,T0):
             for j in range(6):
                 yy=1250+j*30; x0=mx+0.5*m.width+40+(j*37%60); d.line([(x0,yy),(x0+300*(0.6+0.4*((j*13)%7)/7),yy)],fill=ACC+(255,),width=7)
     z=[1.06,1.0,1.1,1.0,1.14][k]; fl=1+0.4*(1-eo((tt-t0)/0.18))
+    if k==4 and 0<=tt-t0-SW_AMAZE<0.18: fl=1+0.4*(1-eo((tt-t0-SW_AMAZE)/0.18))
     out=C.view(c,z,540,1250,540,1250)
     if fl>1.001: out=ImageEnhance.Brightness(out.convert("RGB")).enhance(fl).convert("RGBA")
     im,bo,p=word_img(SW[k][0],"sans",96,800,WHITE,8); sc=1+0.08*(1-eo((tt-t0)/0.15))
-    put(out,im,540,1620,scale=sc); return out
+    if not (k==4 and tt-t0>=SW_AMAZE): put(out,im,540,1620,scale=sc)   # never over his face
+    return out
 
 # ---------- 4b. «هو المفتاحُ الذي يدفعُك نحو الشيء» — the key as a poster hero ----------
 def keyshot(t,f,T0):
@@ -209,20 +235,23 @@ def keyshot(t,f,T0):
 
 # ---------- 4c. «والآنَ… انظر كم ترفعُه الأشياءُ من حولنا» — the line-up on the patent sheet ----------
 RACE=[("S1race_0",300,910),("S1race_1",250,690),("S1race_2",330,505),("S1race_3",190,360),("S1race_4",150,205)]
+LN_RACE=1.1; LINE_LEN=3.4
 def lineup(t,f,T0):
     tt=t-T0; g=C.grid_paper(); ox,oy=int(80+tt*12),100; c=g.crop((ox,oy,ox+W,oy+H)).copy()
     d=ImageDraw.Draw(c); brown=(96,78,52); base=1330
     d.line([(110,base+8),(970,base+8)],fill=brown+(255,),width=2)
+    if tt<LN_RACE+0.2:   # «والآنَ… انظر»: he points up, then steps out of frame
+        ex=ein(cl((tt-LN_RACE+0.15)/0.35),2); put(c,sized("S1sci_2",1150,"bw"),lerp(560,-500,ex),1260,shadow=22)
     for i,(n,h,x) in enumerate(RACE):
-        t0=0.6+i*0.28
+        t0=LN_RACE+i*0.28
         if tt<t0: continue
         u=(tt-t0)/0.35; y=lerp(-200,base-h/2,min(1,u*u)) if u<1 else base-h/2-10*math.exp(-(tt-t0-0.35)*10)*abs(math.sin((tt-t0)*30))
         put(c,sized(n,h,"key"),x,y,shadow=12)
         d.text((x,base+30),C.ar(i+1),font=C.font("serif",48),fill=brown+(255,),anchor="ma")
     d.text((960,1560),"شكل ٤ — المتسابقون",font=C.font("serif",42),fill=brown+(255,),anchor="ra",direction="rtl",language="ar")
     kinetic(c,[(420,[("والآنَ…","sans",76,250,INK,0.1)]),
-               (580,[("انظر","sans",76,250,INK,0.75),("كم","sans",76,250,INK,1.0),("ترفعُه","kufi",100,900,INK,1.2)]),
-               (740,[("الأشياءُ","sans",76,250,INK,1.55),("من","sans",76,250,INK,1.9),("حولنا","sans",76,250,INK,2.1)])],tt)
+               (580,[("انظر","sans",76,250,INK,0.75),("كم","sans",76,250,INK,1.2),("ترفعُه","kufi",100,900,INK,1.4)]),
+               (740,[("الأشياءُ","sans",76,250,INK,1.75),("من","sans",76,250,INK,2.1),("حولنا","sans",76,250,INK,2.3)])],tt)
     return C.view(c,1.0+0.03*eo(tt/3),540,1000,540,1000)
 
 # ---------- 5. the strength-tester street, camera trucks past five machines ----------
@@ -300,12 +329,28 @@ def truck(t,f,T0):
     if 0<i4<0.35: out=C.flash(out,0.85*(1-i4/0.35))
     return out
 
+# ---------- 5b. 1000%: the crowd cheers, then the scientist shouts with joy ----------
+CHEER=ARR[4]+0.75; TRK_LEN=7.6
+def cheer(t,f,T0):
+    tt=t-T0; c=gradient((62,94,98),(32,50,54),spot=(540,1300),spot_col=(96,122,122),spot_r=900).copy()
+    C._safe(c,bokeh(),int(-W*1.2-tt*60),0)
+    if tt<0.95:
+        hop=abs(math.sin(tt*9))*14; put(c,sized("S1crowd",1150,"bw"),540,H-560-hop,shadow=24)
+    else:
+        u=tt-0.95; put(c,sized("S1shead_5",920,"bw"),540,H-460+20*(1-eo(u/0.3)),shadow=24)
+    im,bo,p=word_img("الأمفيتامين","kufi",96,900,WHITE); put(c,im,540,330)
+    im,bo,p=word_img(C.ar(1000)+"٪","kufi",260,900,ACC); put(c,im,540,560,scale=1+0.03*math.sin(tt*20))
+    out=c
+    for b0 in (0.0,0.95):
+        if 0<=tt-b0<0.14: out=C.flash(out,0.45*(1-(tt-b0)/0.14))
+    return out
+
 # ---------- 6. «لكنْ في الدماغ… كلُّ ارتفاع… له ثمن» — then dive into the yellow «ثمن» ----------
 END_TXT=[(470,[("لكنْ…","sans",70,250,WHITE,0.15),("في","sans",70,250,WHITE,0.55),("الدماغ…","sans",70,250,WHITE,0.8)]),
          (630,[("كلُّ","sans",84,250,WHITE,1.25),("ارتفاع…","sans",84,250,WHITE,1.5)]),
          (1600,[("له","kufi",130,900,WHITE,2.05),("ثمن","kufi",200,900,ACC,2.35)])]
 END_DIVE=3.0; DIVE_LEN=0.8
-RED=(226,34,30); BR_C=(540,1050); BR_H=560
+RED=(226,34,30); BR_C=(540,1060); BR_H=600
 @functools.lru_cache(None)
 def end_focus():
     """thickest point of the yellow «ثمن» only (the white «له» sits on the same line)"""
@@ -315,7 +360,7 @@ def end_focus():
 @functools.lru_cache(None)
 def brain_red():
     """the brain's own shape filled red, brightest in the middle (where the reward centre is)"""
-    b=sized("brain_c",BR_H,"bw"); w,h=b.size; yy,xx=np.mgrid[0:h,0:w]
+    b=sized("S1brain",BR_H,"bw"); w,h=b.size; yy,xx=np.mgrid[0:h,0:w]
     k=np.clip(1-np.hypot((xx-w*0.48)/(w*0.75),(yy-h*0.42)/(h*0.75)),0,1)**0.6
     r=np.zeros((h,w,4),np.uint8); r[...,:3]=RED; r[...,3]=(np.asarray(b.getchannel("A"))*(0.35+0.65*k)).astype(np.uint8)
     return Image.fromarray(r)
@@ -329,12 +374,14 @@ def brain_pulse(tt):
 def end(t,f,T0):
     tt=t-T0; p=brain_pulse(tt)
     c=gradient((104,86,102),(62,50,62),spot=(540,1000),spot_col=lerp_col((134,114,130),(170,70,70),p*0.8),spot_r=900).copy()
-    ba=eo((tt-0.75)/0.45)                                 # the brain fades in with «الدماغ»
+    ba=1.0 if tt>=0.75 else 0.0                           # «لكنْ…»: the scientist, worried; cut to the brain on «الدماغ»
+    if tt<0.75: put(c,sized("S1shead_3",900,"bw"),540,H-450,shadow=24)
     if ba>0:
         if p>0: glow(c,BR_C[0],BR_C[1],420*(1+0.08*p),320*(1+0.08*p),RED,0.7*p,blur=80)
         sc=(0.96+0.04*ba)*(1+0.025*p)
-        put(c,sized("brain_c",BR_H,"bw"),BR_C[0],BR_C[1],scale=sc,alpha=ba,shadow=18)
+        put(c,sized("S1brain",BR_H,"bw"),BR_C[0],BR_C[1],scale=sc,alpha=ba,shadow=18)
         if p>0: put(c,brain_red(),BR_C[0],BR_C[1],scale=sc,alpha=ba*p*0.85)
+    if 0<=tt-0.75<0.12: c=C.flash(c,0.4*(1-(tt-0.75)/0.12))
     L=Image.new("RGBA",(W,H),(0,0,0,0)); kinetic(L,END_TXT,tt)
     z=1+0.04*eo(tt/3)
     if tt>=END_DIVE:   # dive into the widest stroke of «ثمن» until its yellow fills the frame
@@ -423,12 +470,13 @@ def outro(t,f,T0):
     return out
 
 # placeholder timing until the voice is in (then every T comes from word times)
-T_FOOD=3.1; T_LAB=T_FOOD+2.4; T_SCI=T_LAB+3.9; T_SPOON=T_SCI+3.6; T_SWAP=T_SPOON+4.3; T_KEY=T_SWAP+3.9
-T_LINE=T_KEY+3.0; T_TRK=T_LINE+3.0; T_END=T_TRK+6.4; T_OUT=T_END+END_DIVE+DIVE_LEN; DUR=T_OUT+O_END
+T_FOOD=3.1; T_CAGE=T_FOOD+2.4; T_LAB=T_CAGE+CAGE_LEN; T_SCI=T_LAB+LAB_LEN; T_SPOON=T_SCI+SCI_LEN; T_SWAP=T_SPOON+4.3; T_KEY=T_SWAP+SWAP_LEN
+T_LINE=T_KEY+3.0; T_TRK=T_LINE+LINE_LEN; T_END=T_TRK+TRK_LEN; T_OUT=T_END+END_DIVE+DIVE_LEN; DUR=T_OUT+O_END
 def frame(f,out):
     t=f/FPS
     if t<T_FOOD: im=hook(t,f)
-    elif t<T_LAB: im=food(t,f,T_FOOD)
+    elif t<T_CAGE: im=food(t,f,T_FOOD)
+    elif t<T_LAB: im=cage(t,f,T_CAGE)
     elif t<T_SCI: im=lab(t,f,T_LAB)
     elif t<T_SPOON-0.35: im=sci(t,f,T_SCI)
     elif t<T_SPOON+0.35: im=C.occlude(sci(t,f,T_SCI),spoon(t,f,T_SPOON),(t-(T_SPOON-0.35))/0.7)
@@ -438,7 +486,8 @@ def frame(f,out):
     elif t<T_LINE: im=keyshot(t,f,T_KEY)
     elif t<T_TRK-0.5: im=lineup(t,f,T_LINE)
     elif t<T_TRK: im=C.rack(lineup(t,f,T_LINE),truck(t,f,T_TRK),(t-(T_TRK-0.5))/0.5)
-    elif t<T_END: im=truck(t,f,T_TRK)
+    elif t<T_TRK+CHEER: im=truck(t,f,T_TRK)
+    elif t<T_END: im=cheer(t,f,T_TRK+CHEER)
     elif t<T_OUT: im=end(t,f,T_END)
     else: im=outro(t,f,T_OUT)
     C.finish(im,f).save(f"{out}/{f:05d}.png")
