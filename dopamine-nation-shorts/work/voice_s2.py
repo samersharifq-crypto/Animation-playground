@@ -42,22 +42,50 @@ voiced=(vo>0.5)&(db>-30)
 bc=(vo<0.45)&(db>-58)&(db<-12)&(ce>700)&(ce<6000)
 B=[]
 for a,b in runs(bc):
-    d=b-a; quiet_before=not voiced[max(0,a-6):a].any()
-    if (d>=20 and quiet_before and -46<db[a:b].max()<-26) or d>=40:   # a short loud unvoiced burst is a consonant (ح، ش، س), not a breath
-        a2=a+(0 if quiet_before else 15); b2=b-6 if voiced[b:b+8].any() else b   # 150 ms kept after speech: a final «ـهْ» is unvoiced too
-        B.append((a2,b2)); print(f"breath {a2/100:.2f}-{b2/100:.2f} max {db[a:b].max():.1f}")
+    # only a real inhale: nothing voiced in the 250 ms before it (so it is never the tail of a word), quieter than speech
+    d=b-a; quiet_before=not voiced[max(0,a-25):a].any()
+    if d>=20 and quiet_before and -46<db[a:b].max()<-26:
+        b2=b-6 if voiced[b:b+8].any() else b
+        B.append((a,b2)); print(f"breath {a/100:.2f}-{b2/100:.2f} max {db[a:b].max():.1f}")
 g=np.ones(len(x))
 for a,b in B: g[a*H:b*H]=0
 from scipy.ndimage import uniform_filter1d
 H2=sr//200; n2=len(x)//H2
 xg=x*g
 d2=np.array([20*np.log10(np.sqrt((xg[i*H2:i*H2+2*H2]**2).mean())+1e-9) for i in range(n2)]); d2=uniform_filter1d(d2-d2.max(),3)
-sp=d2>-36; keep=np.zeros(len(x))
+# speech = runs above -36 dB; each run is then followed backwards and forwards until the level really falls to the room noise
+# around it (local floor + 5 dB), so quiet endings («ـهْ», a fading vowel) stay whole (user 12-09: «لا تحذف شي»)
+from scipy.ndimage import percentile_filter, maximum_filter1d
+dx=np.array([20*np.log10(np.sqrt((x[i*H2:i*H2+2*H2]**2).mean())+1e-9) for i in range(n2)]); dx-=dx.max()
+floor=percentile_filter(dx,10,size=600)          # room noise: 3 s window, 5 ms frames, measured before any gating
+dsm=maximum_filter1d(dx,8)                         # 40 ms max: one noisy frame does not stop the follow
+gz=g[::H2][:n2]<0.5                                # a removed breath stops it
+sp=d2>-42; keep=np.zeros(len(x))
 for a,b in runs(sp):
-    if b-a>=6: keep[max(0,(a-12)*H2):(b+30)*H2]=1     # 60 ms before, 150 ms after speech; nothing else
+    if b-a<4: continue
+    i=a
+    while i>0 and a-i<40 and dsm[i-1]>max(floor[i-1]+5,-52) and not gz[i-1]: i-=1   # up to 200 ms before (soft «ع», «ه» onsets)
+    j=b
+    while j<n2 and j-b<80 and dsm[j]>max(floor[j]+5,-52) and not gz[j]: j+=1          # up to 400 ms after (fading endings, a final «ـهْ»)
+    keep[max(0,(i-12)*H2):(j+20)*H2]=1                                         # + 60 ms before, 100 ms after that
+last=np.nonzero(keep)[0][-1]; keep[last:]=1      # the end of the last sentence is never cut: it fades out with the file
 g*=keep
 k=int(0.025*sr); g=np.convolve(g,np.ones(k)/k,"same")
 rng=np.random.default_rng(3); room=signal.lfilter(*signal.butter(2,900/(sr/2),"low"),rng.standard_normal(len(x))); room=room/np.max(np.abs(room))*np.abs(x).max()*10**(-70/20)
+# ---- check: nothing spoken may be removed. speech = voiced frames above the room noise, plus any frame above the noise within
+# 300 ms of a voiced one (word endings like «ـهْ», «ـتْ», «ـسْ»). Report every such frame the gate or the breath pass removed.
+dbn=np.array([20*np.log10(np.sqrt(np.mean(x[i*H:i*H+H]**2))+1e-9) for i in range(n)])
+fl=percentile_filter(dbn,10,size=300)
+vz=(vo>0.5)&(dbn>fl+8)
+near=np.convolve(vz.astype(float),np.ones(61),"same")>0
+speech=(dbn>fl+8)&near
+gf=g[::H][:n]
+inb=np.zeros(n,bool)
+for a_,b_ in B: inb[a_:b_]=True
+lost=speech&(gf<0.5)&~inb               # breaths are removed on purpose (listed above)
+bad=[(a_/100,b_/100) for a_,b_ in runs(lost) if b_-a_>=5]   # >= 50 ms (shorter = the 25 ms fades at the edges)
+print(f"check: {len(bad)} spoken stretches removed" + ("" if not bad else ": "+", ".join(f"{a_:.2f}-{b_:.2f}" for a_,b_ in bad)))
+fo=int(0.6*sr); g[-fo:]*=np.linspace(1,0,fo)
 y=x*g+room; wavfile.write(V+"/voice_nobreath.wav",sr,y.astype(np.float32))
 
 # ---- pauses (user 12-09: «احذف الفراغات… ما نبي المقطع يكون طويل»): every silence is cut to a short gap from its middle.
@@ -87,7 +115,7 @@ for i in range(n):
     ac=np.correlate(f,f,'full')[len(f)-1:]; vo[i]=ac[int(sr/400):int(sr/70)].max()/(ac[0]+1e-12)
 v=(vo>0.5)&(db>-30); g=np.ones(len(z)); k=0
 for a,b in runs((vo<0.45)&(db>-45)):
-    if b-a>=10 and not v[max(0,a-8):a].any() and not v[b:b+8].any() and db[a:b].max()<-24:
+    if b-a>=10 and not v[max(0,a-30):a].any() and not v[b:b+30].any() and db[a:b].max()<-28:   # 300 ms clear both sides: not a word ending
         g[a*H:b*H]=0; k+=1
 g=np.convolve(g,np.ones(int(0.02*sr))/int(0.02*sr),"same"); z=z*g
 print(f"second pass: {k} puffs removed")
