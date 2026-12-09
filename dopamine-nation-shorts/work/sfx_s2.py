@@ -249,7 +249,7 @@ wavfile.write(sys.argv[1] if len(sys.argv) > 1 else "sfx_s2.wav", SR, M.astype(n
 if len(sys.argv) > 2:      # python3 sfx_s2.py sfx.wav mix.wav : voice on top, effects ~6 dB lower under the words
     import subprocess, os
     subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", sys.argv[1], "-af", "loudnorm=I=-25:TP=-3:LRA=11", "-ar", "48000", "_fx.wav"], check=True)
-    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", "voice2/voice_timed.wav", "-af", "loudnorm=I=-16:TP=-1.5:LRA=11", "-ar", "48000", "-ac", "1", "_vo.wav"], check=True)
+    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", "voice3/voice_timed.wav", "-af", "loudnorm=I=-16:TP=-1.5:LRA=11", "-ar", "48000", "-ac", "1", "_vo.wav"], check=True)
     _, fx = wavfile.read("_fx.wav"); _, vo = wavfile.read("_vo.wav"); fx = fx.astype(np.float64); vo = vo.astype(np.float64)
     if fx.ndim == 1: fx = np.stack([fx, fx], 1)
     N = max(len(fx), len(vo)); fx = np.pad(fx, ((0, N - len(fx)), (0, 0))); vo = np.pad(vo, (0, N - len(vo)))

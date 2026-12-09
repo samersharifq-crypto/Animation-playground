@@ -477,19 +477,19 @@ def outro(u):
     return C.view(c,zoom,540,1000,540,1000)
 
 # =====================================================================================
-# ---------- timing from the voice (voice2/voice_timed.wav, word starts in asr/s2_final.json snapped to real onsets) ----------
+# ---------- timing from the voice (voice3/voice_timed.wav, word starts in asr/s2_final.json snapped to real onsets) ----------
 import json
 from scipy.io import wavfile as _wf
 def _word_times():
     w=[x[0] for x in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),"asr/s2_final.json")))]
-    sr,a=_wf.read(os.path.join(os.path.dirname(os.path.abspath(__file__)),"voice2/voice_timed.wav")); a=a.astype(np.float32)
+    sr,a=_wf.read(os.path.join(os.path.dirname(os.path.abspath(__file__)),"voice3/voice_timed.wav")); a=a.astype(np.float32)
     h=sr//100; e=np.array([np.sqrt((a[i:i+h]**2).mean()) for i in range(0,len(a)-h,h)]); db=20*np.log10(e/e.max()+1e-9)
     sp=db>-38; on=[i/100 for i in range(1,len(sp)) if sp[i] and not sp[max(0,i-15):i].any()]   # speech after ≥150 ms quiet
     out=[]
     for t in w:
         c=[o for o in on if t-0.15<=o<=t+0.6]; out.append(min(c,key=lambda o:abs(o-t-0.15)) if c else t)
     out[0]=on[0]; return out
-WT=_word_times(); VOICE_END=len(_wf.read(os.path.join(os.path.dirname(os.path.abspath(__file__)),"voice2/voice_timed.wav"))[1])/48000
+WT=_word_times(); VOICE_END=len(_wf.read(os.path.join(os.path.dirname(os.path.abspath(__file__)),"voice3/voice_timed.wav"))[1])/48000
 def w(i,dt=0.0): return WT[i]+dt
 # each shot: name, old length (its choreography), fn, start (new time), anchors [(old u, new time)] — between anchors old u is
 # stretched linearly, so a fixed animation lands on the spoken word (the same idea as warp() in Short 3)
@@ -502,28 +502,28 @@ PLAN=[("hook",HOOK,None,0.0,[]),
       ("haze",1.8,sh_haze,w(40,-0.4),[(0.5,w(40))]),
       ("street",1.4,sh_street,w(44,-0.2),[(0.3,w(44))]),
       ("park",5.6,sh_park,w(46,-0.5),[(0.6,w(46)),(2.3,w(49)),(3.9,w(52))]),
-      ("lecture",4.2,sh_lecture,w(56,-0.2),[(0.5,w(59)),(2.3,w(64))]),
-      ("level",2.2,sh_level,w(67,-0.2),[(0.3,w(67))]),
-      ("shop",1.6,sh_shop,w(71,-0.2),[(0.3,w(71))]),
-      ("bliss",1.4,sh_bliss,w(73,-0.05),[]),
-      ("candy",2.0,sh_candy,w(74,0.1),[(0.5,w(75))]),
-      ("hole",2.0,sh_hole,w(77,-0.15),[(0.1,w(77)),(0.9,w(79,-0.1))]),
-      ("jump",2.2,sh_jump,w(81,-0.15),[(0.3,w(81)),(1.1,w(84))]),
-      ("night",3.0,sh_night,w(86,-0.15),[(0.2,w(87)),(1.6,w(93)),(1.85,w(94,0.1))]),
-      ("door",2.0,sh_door,w(95,-0.15),[(0.3,w(95))]),
-      ("party",1.4,sh_party,w(98),[]),
-      ("tv",3.0,sh_tv,w(100,-0.15),[(0.2,w(100)),(1.35,w(102))]),
-      ("counter",2.8,sh_counter,w(104,-0.15),[(0.3,w(104)),(1.3,w(107))]),
-      ("office",1.6,sh_office,w(108,-0.15),[(0.3,w(108))]),
-      ("typed",2.4,sh_typed,w(110,-0.15),[(0.15,w(110)),(1.0,w(111)),(1.35,w(111,0.45))]),
-      ("stage",2.0,sh_stage,w(112,-0.15),[(0.2,w(112))]),
-      ("cold",2.0,sh_cold,w(114,-0.15),[(0.2,w(114))]),
-      ("sunrise",2.0,sh_sunrise,w(118,-0.15),[(0.3,w(118))]),
-      ("station",2.0,sh_station,w(120,-0.15),[(0.3,w(120))]),
-      ("fade",1.6,sh_fade,w(123,-0.15),[(0.2,w(123))]),
-      ("library",2.0,sh_library,w(127,-0.15),[(0.2,w(127)),(0.9,w(128))]),
-      ("reading",4.0,sh_reading,w(132,-0.15),[(0.2,w(132)),(0.9,w(135)),(2.3,w(137)),(2.9,w(137,0.45))]),
-      ("outro",O_END,None,w(138,-0.45),[(O_WORD,w(138,-0.45)+O_WORD*0.78)])]
+      ("lecture",4.2,sh_lecture,w(56,-0.2),[(0.5,w(58)),(2.3,w(63))]),
+      ("level",2.2,sh_level,w(66,-0.2),[(0.3,w(66))]),
+      ("shop",1.6,sh_shop,w(70,-0.2),[(0.3,w(70))]),
+      ("bliss",1.4,sh_bliss,w(72,-0.05),[]),
+      ("candy",2.0,sh_candy,w(73,0.1),[(0.5,w(74))]),
+      ("hole",2.0,sh_hole,w(76,-0.15),[(0.1,w(76)),(0.9,w(78,-0.1))]),
+      ("jump",2.2,sh_jump,w(80,-0.15),[(0.3,w(80)),(1.1,w(83))]),
+      ("night",3.0,sh_night,w(85,-0.15),[(0.2,w(86)),(1.6,w(92)),(1.85,w(93,0.1))]),
+      ("door",2.0,sh_door,w(94,-0.15),[(0.3,w(94))]),
+      ("party",1.4,sh_party,w(97),[]),
+      ("tv",3.0,sh_tv,w(99,-0.15),[(0.2,w(99)),(1.35,w(101))]),
+      ("counter",2.8,sh_counter,w(103,-0.15),[(0.3,w(103)),(1.3,w(106))]),
+      ("office",1.6,sh_office,w(107,-0.15),[(0.3,w(107))]),
+      ("typed",2.4,sh_typed,w(109,-0.15),[(0.15,w(109)),(1.0,w(110)),(1.35,w(110,0.45))]),
+      ("stage",2.0,sh_stage,w(111,-0.15),[(0.2,w(111))]),
+      ("cold",2.0,sh_cold,w(113,-0.15),[(0.2,w(113))]),
+      ("sunrise",2.0,sh_sunrise,w(117,-0.15),[(0.3,w(117))]),
+      ("station",2.0,sh_station,w(119,-0.15),[(0.3,w(119))]),
+      ("fade",1.6,sh_fade,w(122,-0.15),[(0.2,w(122))]),
+      ("library",2.0,sh_library,w(126,-0.15),[(0.2,w(126)),(0.9,w(127))]),
+      ("reading",4.0,sh_reading,w(131,-0.15),[(0.2,w(131)),(0.9,w(134)),(2.3,w(136)),(2.9,w(136,0.45))]),
+      ("outro",O_END,None,w(137,-0.45),[(O_WORD,w(137,-0.45)+O_WORD*0.78)])]
 SHOTS=[(n,d,fn) for n,d,fn,_,_ in PLAN]; STARTS=[p[3] for p in PLAN]
 DUR=max(VOICE_END+0.6,STARTS[-1]+O_END*0.78+(O_END-O_WORD)*0.22+0.4)
 ENDS=STARTS[1:]+[DUR]
