@@ -8,3 +8,4 @@ work/sheet*.png
 work/chk*.png
 __pycache__/
 work/voice1/*.wav
+work/voice2/*.wav
