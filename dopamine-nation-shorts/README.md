@@ -27,7 +27,7 @@ docstring), breaths removed, every pause cut to ≈0.33 s heard (count 0.4 s, 0.
 Word times: `asr.py voice2/voice_timed.wav asr/s2_final.json "" medium`. `s2full.py` PLAN: each shot starts on a word and maps
 the voice time to its old choreography through anchors (`old_u`, `T`); the bedroom shot was dropped. `sfx_s2.py sfx.wav mix.wav`
 moves every cue with `T()` and mixes the voice (−16 LUFS) over the effects ducked 6 dB under words → `short2/mix_s2_v4.flac`.
-**v5** (`short2/short2_v5.mp4`, 89 s): the user re-recorded (`work/voice3/raw.m4a`); `voice_s2.py` now reads voice3 (takes in its docstring), PLAN word indices follow `asr/s2_final.json` of that take. Waiting for the user's notes on v5 and their recorded voice → re-time `SHOTS` from word times, clean the voice, add SFX (no music).
+**v5** (`short2/short2_v5.mp4`, 89 s): the user re-recorded (`work/voice3/raw.m4a`); `voice_s2.py` now reads voice3 (takes in its docstring), PLAN word indices follow `asr/s2_final.json` of that take. **v6** (`short2/short2_v6.mp4`, 93 s): sentence endings no longer clipped (adaptive gate in voice_s2.py + its spoken-frame check). Waiting for the user's notes on v6 and their recorded voice → re-time `SHOTS` from word times, clean the voice, add SFX (no music).
 Render: `cd work; python3 s2full.py <a> <b> frames_s2` in 4 parallel ranges (≈1997 frames), encode with crf 26 (crf 23 is >100 MB).
 
 **Start here (2026-12-08):** Short 1 is finished with the user's voice (`short1/short1_v14.mp4`, 56 s). The user may
