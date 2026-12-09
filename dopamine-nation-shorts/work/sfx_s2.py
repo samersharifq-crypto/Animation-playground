@@ -149,10 +149,10 @@ def boom_soft(db=-20):                                    # the logo band opens
 
 # ---------- the timeline (each cue has a reason) ----------
 s = S("hook")                  # the stare: almost silence, a soft tick per count so the eye stays still
-add(s, air(ND("hook"), 200, 1200, -44))
+# (user 12-09: the room-tone hiss under the stare is gone: only the ticks)
 for k in range(10): add(F.WT[10 + k] - 0.02, tick(-25 - k * 0.3), 0.0)
 s = S("blank")                 # the white screen: one clear tone, then nothing (the pink appears in your eye)
-add(s, ting(1568, 2.4, -24)); add(s, air(ND("blank"), 2000, 8000, -48))
+add(s, ting(1568, 2.4, -24))
 s = S("paper")                 # crumpled paper: crinkle as it fades in
 add(s, crinkle(1.0, -25), -0.2); add(s + 0.9, sparkle(0.8, -30), 0.2)
 s = S("eye")                   # the eye: soft blink
