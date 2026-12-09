@@ -21,7 +21,13 @@ park wind/birds + seesaw creak + disc plonks, pointer taps, level bubble, shop b
 door + fading voices, TV switching off, typewriter + highlighter, applause that dies, morning birds, suitcase wheels, pink drain,
 pops per «مرّة»; outro: whistles in, thumps + squeaks on each catch, a creak that follows the ب's swing speed). Cues hang off
 `F.STARTS`, so they follow when SHOTS is re-timed to the voice; then mix the voice on top with the effects ducked under it.
-Waiting for the user's notes on v3 and their recorded voice → re-time `SHOTS` from word times, clean the voice, add SFX (no music).
+**v4** (`short2/short2_v4.mp4`, 95 s) = with the user's voice. `work/voice_s2.py`: best take of every repeated line (see its
+docstring), breaths removed, every pause cut to ≈0.33 s heard (count 0.4 s, 0.7 s before «الآن», 1.0 s after «ماذا ترى؟»)
+→ `voice2/voice_timed.wav` (regenerate: clean `voice2/raw.m4a` with the 'clear' preset → `voice2/clean.wav`, then `voice_s2.py`).
+Word times: `asr.py voice2/voice_timed.wav asr/s2_final.json "" medium`. `s2full.py` PLAN: each shot starts on a word and maps
+the voice time to its old choreography through anchors (`old_u`, `T`); the bedroom shot was dropped. `sfx_s2.py sfx.wav mix.wav`
+moves every cue with `T()` and mixes the voice (−16 LUFS) over the effects ducked 6 dB under words → `short2/mix_s2_v4.flac`.
+Waiting for the user's notes on v4 and their recorded voice → re-time `SHOTS` from word times, clean the voice, add SFX (no music).
 Render: `cd work; python3 s2full.py <a> <b> frames_s2` in 4 parallel ranges (≈1997 frames), encode with crf 26 (crf 23 is >100 MB).
 
 **Start here (2026-12-08):** Short 1 is finished with the user's voice (`short1/short1_v14.mp4`, 56 s). The user may
