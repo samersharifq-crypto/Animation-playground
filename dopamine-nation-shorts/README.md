@@ -9,46 +9,34 @@ https://claude.ai/artifact/85KB9xycN9cc3natz8RpPr
 
 ## Where we are
 
-**Latest (2026-12-08, branch `claude/festive-darwin-gonsld`):** Short 2 «الأرجوحة التي في رأسك» full cut v1 is done
-(`short2/short2_v1.mp4`, 83 s, silent, placeholder timing, built by `work/s2full.py`; all images cut, see the Short 2 section).
-**v2** (`short2/short2_v2.mp4`, 84.6 s, silent): every caption in Reem Kufi (Regular / Bold for the key word) instead of Amiri
-(user 12-08: «ابيك تخلي الخط ريم كوفي»); new outro: three creatures (S2G2_0, arms up) drop in and hang from the ب's stroke, tipping it
-like a seesaw on a small fulcrum (damped spring, 7° per creature, `_sim()`), let go one by one, the ب swings back and settles level,
-then the eye and the wordmark (the old jump-at-the-lens ending is gone).
-**v3** (`short2/short2_v3.mp4`) = v2 + sound effects (`work/sfx_s2.py`, track `short2/sfx_s2_v3.flac`, −18 LUFS, no music):
-a family per scene (ticks on the countdown, a glass tone on the white screen, paper crinkle, blink, lens clicks, frame knocks + hinge creak,
-park wind/birds + seesaw creak + disc plonks, pointer taps, level bubble, shop bell, felt thumps + squeaks for the creatures, crickets,
-door + fading voices, TV switching off, typewriter + highlighter, applause that dies, morning birds, suitcase wheels, pink drain,
-pops per «مرّة»; outro: whistles in, thumps + squeaks on each catch, a creak that follows the ب's swing speed). Cues hang off
-`F.STARTS`, so they follow when SHOTS is re-timed to the voice; then mix the voice on top with the effects ducked under it.
-**v4** (`short2/short2_v4.mp4`, 95 s) = with the user's voice. `work/voice_s2.py`: best take of every repeated line (see its
-docstring), breaths removed, every pause cut to ≈0.33 s heard (count 0.4 s, 0.7 s before «الآن», 1.0 s after «ماذا ترى؟»)
-→ `voice2/voice_timed.wav` (regenerate: clean `voice2/raw.m4a` with the 'clear' preset → `voice2/clean.wav`, then `voice_s2.py`).
-Word times: `asr.py voice2/voice_timed.wav asr/s2_final.json "" medium`. `s2full.py` PLAN: each shot starts on a word and maps
-the voice time to its old choreography through anchors (`old_u`, `T`); the bedroom shot was dropped. `sfx_s2.py sfx.wav mix.wav`
-moves every cue with `T()` and mixes the voice (−16 LUFS) over the effects ducked 6 dB under words → `short2/mix_s2_v4.flac`.
-**v5** (`short2/short2_v5.mp4`, 89 s): the user re-recorded (`work/voice3/raw.m4a`); `voice_s2.py` now reads voice3 (takes in its docstring), PLAN word indices follow `asr/s2_final.json` of that take. **v6** (`short2/short2_v6.mp4`, 93 s): sentence endings no longer clipped (adaptive gate in voice_s2.py + its spoken-frame check). **v7** (`short2/short2_v7.mp4`) = v6 without the room-tone hiss under the stare and the white screen (user 12-09). Waiting for the user's notes on v7 and their recorded voice → re-time `SHOTS` from word times, clean the voice, add SFX (no music).
-Render: `cd work; python3 s2full.py <a> <b> frames_s2` in 4 parallel ranges (≈1997 frames), encode with crf 26 (crf 23 is >100 MB).
+**START HERE (new conversation, 2026-12-09, branch `claude/animation-playground-continue-ib98pw`):**
+Short 2 is **DONE** (`short2/short2_v7.mp4`, 93 s, the user's 2nd recording, effects, no music; title + description in `short2/PUBLISH.md`).
+**Next: Short 4 «دماغك يفرح قبل الجائزة»** — plan, script (plain + fully vocalised), 40-shot list, ~60 Gemini prompts and the sound
+plan are in `short4/PLAN.md`. Waiting for the user's images (send the prompts batch by batch, first batch P4, H2, D1, M1, C1),
+then: cut (copy `work/cut_s2.py` → `cut_s4.py`), build `work/s4full.py` from `s2full.py` (same PLAN/anchor timing, orange accent,
+the dopamine curve drawn in code), silent cut → effects (`sfx_s4.py` from `sfx_s2.py`) → voice → timing → mix.
 
-**Start here (2026-12-08):** Short 1 is finished with the user's voice (`short1/short1_v14.mp4`, 56 s). The user may
-still send notes on it after listening (missing letter, an effect too loud, a scene early/late): fix in `work/` and
-re-run the v14 pipeline below («Short 1 with the voice»). Otherwise the next Short is chosen by the user
-(2, 4, 5 or 6 below) — same cinematic look (`STYLE.md`), same workflow: plan + image prompts → user generates
-images and backgrounds (never generate them yourself: «لا تولد من عندك») → cut-outs → silent demo → sound effects →
-voice → timing → mix.
+Lessons from Short 2 (do these again):
+- Voice: `work/voice_s2.py` = pick the best take per repeated line (transcribe each phrase alone with faster-whisper medium; Whisper
+  hears breaths as «اشتركوا في القناة»), splice, breaths only when ≥250 ms of no voice before them, adaptive gate that follows every
+  sentence ending to the local room noise (never a fixed −36 dB gate: it clipped «انتظرتْ»، «اختفى»، «الحكاية»), then its built-in
+  check that no spoken frame was removed, then re-transcribe and compare every word. Tell the user which take was chosen and why.
+- Effects: no constant noise beds under quiet parts (the user heard the room tone under the stare as hiss); loudnorm the effects
+  track to −25 LUFS, voice −16, effects ducked 6 dB under words, final mix −16 LUFS.
+- Render: 4 processes × frame ranges in the background (~10 min for 90 s), encode crf 26.
 
 | # | Short | Merges | Accent | Status |
 |---|---|---|---|---|
 | 1 | الدوبامين: رغبة لا لذة («مفتاح الرغبة») | old 1 rat + old 9 race | yellow | **DONE** → `short1/short1_v14.mp4` (voice, effects, final mix); title + description in `short1/PUBLISH.md` |
-| 2 | الأرجوحة التي في رأسك | old 2 seesaw + old 8 afterimage | green / pink | **IN PROGRESS** → plan + 42-shot list + ~80 image prompts in the new "reference 2" look (STYLE.md, user reference clips 12-08) in `short2/PLAN.md`, waiting for images, backgrounds and voice |
+| 2 | الأرجوحة التي في رأسك | old 2 seesaw + old 8 afterimage | green / pink | **DONE** → `short2/short2_v7.mp4` (voice, effects, mix); title + description in `short2/PUBLISH.md` |
 | 3 | قرأتها أربع مرات | — | pink | **DONE** → `short3/basira_short3_final.mp4` |
-| 4 | دماغك يفرح قبل الجائزة | old 4 bell + old 5 gambler | orange | not started |
+| 4 | دماغك يفرح قبل الجائزة | old 4 bell + old 5 gambler | orange | **NEXT** → plan, script, 40 shots, prompts in `short4/PLAN.md`; waiting for images |
 | 5 | الألم | old 6 soldier/worker + old 7 cactus | red | not started |
 | 6 | الثمن… والخبر الجيد | old 11 + old 10 rat after a year | blue → gold | not started (series finale) |
 
 Every Short teases the next one in its last line.
 
-## Short 2 (in progress, 12-08)
+## Short 2 (done 12-09; history below)
 
 Plan: `short2/PLAN.md` (script, 42-shot list, all prompts). Look: «reference 2» section of `STYLE.md` (user's reference clips:
 full living scenes, colour muted grade, three layers with a blurred foreground, sparkles, Amiri italic captions).
