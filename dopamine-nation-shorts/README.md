@@ -9,7 +9,13 @@ https://claude.ai/artifact/85KB9xycN9cc3natz8RpPr
 
 ## Where we are
 
-**START HERE (new conversation, 2026-12-09, branch `claude/animation-playground-continue-ib98pw`):**
+**START HERE (new conversation, after 2026-12-09, branch `claude/animation-playground-continue-38ot8b`):**
+Short 4: every image is in and cut (`work/cut_s4.py`, sheets `short4/cuts_batch1.jpg`, `cuts_batch4.jpg`, plates `work/bg/s4_*`), and the silent
+full cut v1 is done (`work/s4full.py` → `short4/short4_v1.mp4`, 72 s, user: «ممتاز»). **Waiting for the user's voice recording** (fully vocalised
+script in `short4/PLAN.md`). Then: clean + best takes (`voice_s2.py` way) → word times → re-time `PLAN` in s4full.py with starts/anchors on words
+(copy the `_word_times`/`old_u` code from s2full.py) → `sfx_s4.py` from `sfx_s2.py` (sound table in PLAN.md) → mix → render (4 processes).
+
+Earlier handoff (branch `claude/animation-playground-continue-ib98pw`):
 Short 2 is **DONE** (`short2/short2_v7.mp4`, 93 s, the user's 2nd recording, effects, no music; title + description in `short2/PUBLISH.md`).
 **Next: Short 4 «دماغك يفرح قبل الجائزة»** — plan, script (plain + fully vocalised), 40-shot list, ~60 Gemini prompts and the sound
 plan are in `short4/PLAN.md`. Batch 1 (P4, H2, D1, M1, C2) received and cut (`work/cut_s4.py`, sheet `short4/cuts_batch1.jpg`); batch 2 = backgrounds B01–B09 in `work/bg/s4_*`; all 17 backgrounds in `work/bg/s4_*` and all sheets cut (`short4/cuts_batch1.jpg`, `cuts_batch4.jpg`) — **every Short 4 image is in**. Silent full cut v1: `work/s4full.py` → `short4/short4_v1.mp4` (72 s, 40 shots, placeholder timing in `PLAN`, dopamine curves drawn in code). Next: the user's voice → re-time PLAN on word times (as s2full.py), then
