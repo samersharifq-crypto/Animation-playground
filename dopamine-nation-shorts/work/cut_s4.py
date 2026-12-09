@@ -32,3 +32,11 @@ for name,(i,boxes) in SHEETS.items():
         for c in CLEAR.get(nm,[]): cx0,cy0,cx1,cy1=[int(v*k) for v in c]; m[cy0:cy1,cx0:cx1]=0
         m[int(H*0.93):,int(W*0.93):]=0                 # Gemini ✦
         save(rgb,solid(keep_big(m)),f"cut/{nm}.png",floor_shadow=nm in WKEY-NOSHADOW)
+
+# ---- batch 2: background plates (Gemini ✦ cropped: bottom 4 %, re-fit 9:16) ----
+BG={"5db7f108":"s4_darkroom","1ee479c0":"s4_sofa","46ffb516":"s4_haze","11e6efb9":"s4_hall1900","f174989c":"s4_lab1900",
+    "8bc8ec10":"s4_kennel","9411418d":"s4_floor","3185b79f":"s4_hall1990","66f38ea2":"s4_lab1990"}
+if len(sys.argv)>1 and sys.argv[1]=="bg":
+    for i,n in BG.items():
+        im=Image.open(U+i+"-image.jpg").convert("RGB"); w,h=im.size; h2=int(h*0.96); w2=int(h2*9/16)
+        im.crop(((w-w2)//2,0,(w-w2)//2+w2,h2)).resize((1080,1920),Image.LANCZOS).save(f"bg/{n}.jpg",quality=93); print("bg",n)

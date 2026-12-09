@@ -12,7 +12,7 @@ https://claude.ai/artifact/85KB9xycN9cc3natz8RpPr
 **START HERE (new conversation, 2026-12-09, branch `claude/animation-playground-continue-ib98pw`):**
 Short 2 is **DONE** (`short2/short2_v7.mp4`, 93 s, the user's 2nd recording, effects, no music; title + description in `short2/PUBLISH.md`).
 **Next: Short 4 «دماغك يفرح قبل الجائزة»** — plan, script (plain + fully vocalised), 40-shot list, ~60 Gemini prompts and the sound
-plan are in `short4/PLAN.md`. Batch 1 (P4, H2, D1, M1, C2) received and cut (`work/cut_s4.py`, sheet `short4/cuts_batch1.jpg`); batch 2 = backgrounds B01–B09 asked,
+plan are in `short4/PLAN.md`. Batch 1 (P4, H2, D1, M1, C2) received and cut (`work/cut_s4.py`, sheet `short4/cuts_batch1.jpg`); batch 2 = backgrounds B01–B09 in `work/bg/s4_*`; batch 3 = the other 8 backgrounds asked,
 then: cut (copy `work/cut_s2.py` → `cut_s4.py`), build `work/s4full.py` from `s2full.py` (same PLAN/anchor timing, orange accent,
 the dopamine curve drawn in code), silent cut → effects (`sfx_s4.py` from `sfx_s2.py`) → voice → timing → mix.
 
