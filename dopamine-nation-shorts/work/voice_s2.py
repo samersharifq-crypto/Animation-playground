@@ -57,17 +57,25 @@ k=int(0.025*sr); g=np.convolve(g,np.ones(k)/k,"same")
 rng=np.random.default_rng(3); room=signal.lfilter(*signal.butter(2,900/(sr/2),"low"),rng.standard_normal(len(x))); room=room/np.max(np.abs(room))*np.abs(x).max()*10**(-70/20)
 y=x*g+room; wavfile.write("voice2/voice_nobreath.wav",sr,y.astype(np.float32))
 
-# ---- pauses: any silence over MAXP is shortened from its middle (the countdown keeps its own rhythm) ----
-COUNT_END=21.5; MAXP=0.65
+# ---- pauses (user 12-09: «احذف الفراغات… ما نبي المقطع يكون طويل»): every silence is cut to a short gap from its middle.
+# Exceptions (times in voice_edit.wav): the countdown keeps a little rhythm, the white screen gets a beat after «واحد»,
+# and «ماذا ترى؟» gets a real pause (silence is inserted) so the eye has time to see the pink.
+def target(t):
+    if t<2.0: return 0.25,0          # lead-in
+    if 8.5<t<20.8: return 0.30,0     # between the numbers
+    if 20.8<t<23.8: return 0.70,0.70 # «واحد» → the screen turns white → «الآن»
+    if 25.3<t<25.9: return 1.00,1.00 # «ماذا ترى؟» … «دائرةٌ ورديّة»
+    return 0.12,0          # + the 60 ms before and 150 ms after speech kept by the gate ≈ 0.33 s heard
 act=np.convolve(keep,np.ones(int(0.01*sr)),"same")>0
-out=[];i=0;N=len(y)
-sil=runs(~act[::H2])        # in 5 ms frames
-last=0
-for a,b in sil:
-    a*=H2; b*=H2; d=(b-a)/sr
-    lim=1.1 if abs(a/sr-23.0)<1.2 else MAXP        # a clear pause after «ماذا ترى؟» region kept longer
-    if a/sr<COUNT_END or d<=lim or a==0: continue
-    cut=int((d-lim)*sr); m=(a+b)//2; out.append(y[last:m-cut//2]); last=m+cut-cut//2
+out=[];last=0
+for a,b in runs(~act[::H2]):
+    a*=H2; b=min(b*H2,len(y)); d=(b-a)/sr; mx,mn=target((a+b)/2/sr)
+    if b>=len(y)-H2: out.append(y[last:a+int(0.5*sr)]); last=len(y); break   # tail: 0.5 s
+    m=(a+b)//2
+    if d>mx:
+        cut=int((d-mx)*sr); out.append(y[last:m-cut//2]); last=m+cut-cut//2
+    elif d<mn:
+        out.append(y[last:m]); out.append(np.zeros(int((mn-d)*sr))); last=m
 out.append(y[last:]); z=np.concatenate(out)
 wavfile.write("voice2/voice_timed.wav",sr,z.astype(np.float32))
 print(f"edit {len(x)/sr:.1f}s -> timed {len(z)/sr:.1f}s, {len(B)} breaths removed")

@@ -84,16 +84,15 @@ def hook_text(text,size,col):
     im=Image.new("RGBA",(x1-x0+20,y1-y0+20),(0,0,0,0)); ImageDraw.Draw(im).text((10-x0,10-y0),text,font=f,fill=col+(255,),direction="rtl",language="ar"); return im
 def hook(u):
     c=hook_base(True).copy()
-    if u<HOOK-0.3:
-        im=hook_text("لا تتحرّك",96,(60,60,60)); c.alpha_composite(im,(540-im.width//2,330-im.height//2))   # text changes only by cuts: nothing moves
-        if u>=1.3:
-            n=10-min(9,int((u-1.3)/0.9)); im=hook_text(C.ar(n),96,(150,150,150)); c.alpha_composite(im,(540-im.width//2,1420-im.height//2))
+    im=hook_text("لا تتحرّك",96,(60,60,60)); c.alpha_composite(im,(540-im.width//2,330-im.height//2))   # text changes only by cuts: nothing moves
+    k=sum(1 for i in range(10,20) if u>=WT[i]-0.05)          # the numbers change on the spoken words «عشرة»…«واحد»
+    if k: im=hook_text(C.ar(11-k),96,(150,150,150)); c.alpha_composite(im,(540-im.width//2,1420-im.height//2))
     return c
 def blank(u):
-    c=hook_base(False).copy()
-    if u>=0.4 and u<1.6:
+    c=hook_base(False).copy(); t=u+STARTS[1]
+    if WT[21]-0.05<=t<WT[23]-0.1:
         im=hook_text("ماذا ترى؟",80,(120,120,120)); c.alpha_composite(im,(540-im.width//2,1420-im.height//2))
-    if u>=2.0:
+    if t>=WT[25]-0.05:
         im=hook_text("الشاشةُ بيضاءُ تمامًا",64,(150,150,150)); c.alpha_composite(im,(540-im.width//2,1420-im.height//2))
     return c
 
@@ -478,19 +477,74 @@ def outro(u):
     return C.view(c,zoom,540,1000,540,1000)
 
 # =====================================================================================
-SHOTS=[("hook",HOOK,None),("blank",BLANK,None),("paper",2.2,sh_paper),("eye",1.4,sh_eye),("chair",1.4,sh_chair),
-       ("frames",2.8,sh_frames),("haze",1.8,sh_haze),("street",1.4,sh_street),("park",5.6,sh_park),("lecture",4.2,sh_lecture),
-       ("level",2.2,sh_level),("shop",1.6,sh_shop),("bliss",1.4,sh_bliss),("candy",2.0,sh_candy),("hole",2.0,sh_hole),
-       ("jump",2.2,sh_jump),("night",3.0,sh_night),("bedroom",1.4,sh_bedroom),("door",2.0,sh_door),("party",1.4,sh_party),
-       ("tv",3.0,sh_tv),("counter",2.8,sh_counter),("office",1.6,sh_office),("typed",2.4,sh_typed),("stage",2.0,sh_stage),
-       ("cold",2.0,sh_cold),("sunrise",2.0,sh_sunrise),("station",2.0,sh_station),("fade",1.6,sh_fade),("library",2.0,sh_library),
-       ("reading",4.0,sh_reading),("outro",O_END,None)]
-STARTS=[]; _t=0
-for nm,dd,fn in SHOTS: STARTS.append(_t); _t+=dd
-DUR=_t
+# ---------- timing from the voice (voice2/voice_timed.wav, word starts in asr/s2_final.json snapped to real onsets) ----------
+import json
+from scipy.io import wavfile as _wf
+def _word_times():
+    w=[x[0] for x in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),"asr/s2_final.json")))]
+    sr,a=_wf.read(os.path.join(os.path.dirname(os.path.abspath(__file__)),"voice2/voice_timed.wav")); a=a.astype(np.float32)
+    h=sr//100; e=np.array([np.sqrt((a[i:i+h]**2).mean()) for i in range(0,len(a)-h,h)]); db=20*np.log10(e/e.max()+1e-9)
+    sp=db>-38; on=[i/100 for i in range(1,len(sp)) if sp[i] and not sp[max(0,i-15):i].any()]   # speech after ≥150 ms quiet
+    out=[]
+    for t in w:
+        c=[o for o in on if t-0.15<=o<=t+0.6]; out.append(min(c,key=lambda o:abs(o-t-0.15)) if c else t)
+    out[0]=on[0]; return out
+WT=_word_times(); VOICE_END=len(_wf.read(os.path.join(os.path.dirname(os.path.abspath(__file__)),"voice2/voice_timed.wav"))[1])/48000
+def w(i,dt=0.0): return WT[i]+dt
+# each shot: name, old length (its choreography), fn, start (new time), anchors [(old u, new time)] — between anchors old u is
+# stretched linearly, so a fixed animation lands on the spoken word (the same idea as warp() in Short 3)
+PLAN=[("hook",HOOK,None,0.0,[]),
+      ("blank",BLANK,None,w(20,-0.55),[]),
+      ("paper",2.2,sh_paper,w(29,-0.3),[(0.3,w(29)),(0.9,w(31))]),
+      ("eye",1.4,sh_eye,w(33,-0.15),[(0.2,w(33))]),
+      ("chair",1.4,sh_chair,w(35,-0.1),[(0.25,w(35))]),
+      ("frames",2.8,sh_frames,w(37,-0.15),[(1.35,w(39))]),
+      ("haze",1.8,sh_haze,w(40,-0.4),[(0.5,w(40))]),
+      ("street",1.4,sh_street,w(44,-0.2),[(0.3,w(44))]),
+      ("park",5.6,sh_park,w(46,-0.5),[(0.6,w(46)),(2.3,w(49)),(3.9,w(52))]),
+      ("lecture",4.2,sh_lecture,w(56,-0.2),[(0.5,w(59)),(2.3,w(64))]),
+      ("level",2.2,sh_level,w(67,-0.2),[(0.3,w(67))]),
+      ("shop",1.6,sh_shop,w(71,-0.2),[(0.3,w(71))]),
+      ("bliss",1.4,sh_bliss,w(73,-0.05),[]),
+      ("candy",2.0,sh_candy,w(74,0.1),[(0.5,w(75))]),
+      ("hole",2.0,sh_hole,w(77,-0.15),[(0.1,w(77)),(0.9,w(79,-0.1))]),
+      ("jump",2.2,sh_jump,w(81,-0.15),[(0.3,w(81)),(1.1,w(84))]),
+      ("night",3.0,sh_night,w(86,-0.15),[(0.2,w(87)),(1.6,w(93)),(1.85,w(94,0.1))]),
+      ("door",2.0,sh_door,w(95,-0.15),[(0.3,w(95))]),
+      ("party",1.4,sh_party,w(98),[]),
+      ("tv",3.0,sh_tv,w(100,-0.15),[(0.2,w(100)),(1.35,w(102))]),
+      ("counter",2.8,sh_counter,w(104,-0.15),[(0.3,w(104)),(1.3,w(107))]),
+      ("office",1.6,sh_office,w(108,-0.15),[(0.3,w(108))]),
+      ("typed",2.4,sh_typed,w(110,-0.15),[(0.15,w(110)),(1.0,w(111)),(1.35,w(111,0.45))]),
+      ("stage",2.0,sh_stage,w(112,-0.15),[(0.2,w(112))]),
+      ("cold",2.0,sh_cold,w(114,-0.15),[(0.2,w(114))]),
+      ("sunrise",2.0,sh_sunrise,w(118,-0.15),[(0.3,w(118))]),
+      ("station",2.0,sh_station,w(120,-0.15),[(0.3,w(120))]),
+      ("fade",1.6,sh_fade,w(123,-0.15),[(0.2,w(123))]),
+      ("library",2.0,sh_library,w(127,-0.15),[(0.2,w(127)),(0.9,w(128))]),
+      ("reading",4.0,sh_reading,w(132,-0.15),[(0.2,w(132)),(0.9,w(135)),(2.3,w(137)),(2.9,w(137,0.45))]),
+      ("outro",O_END,None,w(138,-0.45),[(O_WORD,w(138,-0.45)+O_WORD*0.78)])]
+SHOTS=[(n,d,fn) for n,d,fn,_,_ in PLAN]; STARTS=[p[3] for p in PLAN]
+DUR=max(VOICE_END+0.6,STARTS[-1]+O_END*0.78+(O_END-O_WORD)*0.22+0.4)
+ENDS=STARTS[1:]+[DUR]
+def old_u(i,t):
+    """new time t inside shot i -> the shot's own choreography time"""
+    n,d,fn,s0,an=PLAN[i]; xs=[s0]+[b for a,b in an]; us=[0.0]+[a for a,b in an]
+    if t<=xs[-1]: return float(np.interp(t,xs,us))
+    sl=1.0 if len(xs)<2 else max(0.4,min(1.6,(us[-1]-us[-2])/max(1e-3,xs[-1]-xs[-2])))   # after the last anchor: keep its pace
+    return us[-1]+(t-xs[-1])*sl
+def T(name,u):
+    """the new time when shot `name` is at its own time u (used by sfx_s2.py)"""
+    i=[p[0] for p in PLAN].index(name); s0,e0=STARTS[i],ENDS[i]
+    lo,hi=s0-1,e0+3
+    for _ in range(50):
+        m=(lo+hi)/2
+        if old_u(i,m)<u: lo=m
+        else: hi=m
+    return (lo+hi)/2
 def frame(f):
     t=f/FPS
-    i=max(k for k,s0 in enumerate(STARTS) if s0<=t+1e-9); nm,dd,fn=SHOTS[i]; u=t-STARTS[i]
+    i=max(k for k,s0 in enumerate(STARTS) if s0<=t+1e-9); nm,dd,fn=SHOTS[i]; u=old_u(i,t) if i>1 else t-STARTS[i]
     if nm=="hook": return hook(u).convert("RGB")            # the stare: exact colours, nothing moves, no finish
     if nm=="blank": return blank(u).convert("RGB")
     if nm=="outro": c=outro(u)
