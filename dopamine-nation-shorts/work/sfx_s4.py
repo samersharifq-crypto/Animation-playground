@@ -239,10 +239,11 @@ s = S("pain")                  # «الألم»: a cold tiled room, ice knocking
 add(s, water(ND("pain"), -32)); [add(s + 0.3 + k * 0.45 + rng.uniform(0, 0.1), ice(-25 - (k % 3)), rng.uniform(-0.4, 0.4)) for k in range(int(ND("pain") / 0.45))]
 s = S("road")                  # the hand goes into the icy water
 add(s + 0.15, plunge(-20)); add(s, water(ND("road"), -31)); add(s + 0.6, ice(-26), 0.3)
-s = S("outro")                 # the band opens; the dot above the ب rings (3rd «di-ding»); the dog barks and runs to it; eye; wordmark
+s = S("outro")                 # the band opens; the dot above the ب rings (3rd «di-ding»); the eye under the ب flashes (soft pings); wordmark
 add(s, boom_soft(-22)); add(s + 0.5, ding(-18), 0.25)
-add(s + 0.75, bark(-21), -0.4); add(s + 1.3, patter(F.T("outro", 2.2) - F.T("outro", 1.3), -25), -0.2)
 add(s + F.O_EYE, pop(-22)); add(s + F.O_EYE + 0.05, sparkle(0.6, -30)); add(s + F.O_WORD, ting(1318, 1.6, -26))
+for k, b in enumerate(F.BLINKS):          # the dot under the ب flashes: a small soft ping on each flash, fading away
+    if b < F.O_END + 1.5: add(s + b, partials(1976, ((1, 1, 9), (2, .2, 14)), 0.5, -29 - 1.5 * k), 0.0)
 
 for k in range(1, len(F.STARTS)): add(F.STARTS[k] - 0.08, swish(0.18, -38), 0)     # a whisper of air on each defocus cut
 

@@ -430,12 +430,32 @@ def sh_road(c,u,d):
     caption2(c,u,0.25,d,[("هو الطريقَ إلى",(250,248,242),False),("المتعة؟",ORANGE,True)],420,size=96)
 
 # =====================================================================================
-# 40  outro: an orange notification dot rings «دِنغ» above the ب, a little dog pricks up its ears and runs to it;
-#     then the eye and the wordmark (the Short 2 outro layout)
+# 40  outro: an orange notification dot rings «دِنغ» above the ب;
+#     then the eye (the dot under the ب) flashes like a notification, and the wordmark (user 12-10: no dog) (the Short 2 outro layout)
 # =====================================================================================
 MK=C.load("logo_mark"); WM=C.load("logo_word"); MY0=600
 BX0,BY0=540-MK.width/2,MY0
 O_EYE,O_WORD,O_END=2.6,2.9,4.6
+EYE=MK.crop((0,380,MK.width,MK.height))
+@functools.lru_cache(None)
+def soft_light(r,col):
+    """a glow with its colour everywhere and only the alpha soft (no dark fringe)"""
+    n=2*r; a=Image.new("L",(n,n),0); ImageDraw.Draw(a).ellipse((r*0.45,r*0.45,n-r*0.45,n-r*0.45),fill=255)
+    a=a.filter(ImageFilter.GaussianBlur(r*0.22)); im=Image.new("RGBA",(n,n),col+(255,)); im.putalpha(a); return im
+BLINKS=[O_EYE+0.45+0.6*k for k in range(6)]        # the dot under the ب flashes after it appears, every 0.6 s
+def eye_flash(u):
+    return max([math.exp(-(u-b)*7) for b in BLINKS if u>=b]+[0.0])
+def BLINK_Q(u):
+    past=[b for b in BLINKS if u>=b]; return (u-past[-1])/0.55 if past else -1
+def eye_lit(f):
+    """the eye, brightened by f (0..1): its orange turns light amber, its dark stays"""
+    f=round(f,2)
+    return _eye_lit(f)
+@functools.lru_cache(None)
+def _eye_lit(f):
+    a=np.asarray(EYE).astype(np.float32); rgb=a[...,:3]
+    rgb=rgb+(np.array([255,236,190],np.float32)-rgb)*0.55*f
+    a[...,:3]=np.clip(rgb,0,255); return Image.fromarray(a.astype(np.uint8),"RGBA")
 def outro(u):
     c=Image.new("RGBA",(W,H),(236,232,224,255))
     s=eo((u-0.05)/0.5)
@@ -443,14 +463,16 @@ def outro(u):
     sb=eo(u/0.4)
     if sb>0: put(c,MK.crop((0,0,MK.width,300)),540,MY0+150,alpha=sb,scale=lerp(0.9,1,sb),shadow=14)
     notif_dot(c,BX0+MK.width*0.86,MY0-10,u,0.5,r=30)
-    # the dog: sits with its ear up on the ring, then runs to the ب
-    if u>0.6:
-        if u<1.3: put(c,cut("S4D1_3",330),300,1150,shadow=10,alpha=eo((u-0.6)/0.2))
-        else:
-            v=eio(cl((u-1.3)/0.9)); bob=10*abs(math.sin(u*14))
-            put(c,cut("S4D1_4",int(lerp(330,240,v))),lerp(300,540,v),lerp(1150,880,v)-bob,shadow=10,alpha=1-cl((u-O_EYE+0.1)/0.25))
     se=eo((u-O_EYE)/0.35)
-    if se>0: put(c,MK.crop((0,380,MK.width,MK.height)),540,MY0+(380+MK.height)/2,scale=lerp(0.6,1,se),alpha=se)
+    if se>0:
+        f=eye_flash(u); ey=MY0+(380+MK.height)/2
+        if f>0.01:                                 # the dot under the ب flashes like a notification: a soft light and a ring
+            put(c,soft_light(230,(255,226,170)),540,ey,alpha=0.8*f)
+            for q in (BLINK_Q(u),):
+                if 0<q<1:
+                    L=Image.new("RGBA",(W,H),(0,0,0,0)); R=115+q*150
+                    ImageDraw.Draw(L).ellipse((540-R,ey-R,540+R,ey+R),outline=(255,240,214,int(210*(1-q))),width=6); c.alpha_composite(L)
+        put(c,eye_lit(f),540,ey,scale=lerp(0.6,1,se)*(1+0.06*f),alpha=se)
     sw=eo((u-O_WORD)/0.45)
     if sw>0: w=WM.resize((540,int(WM.height*540/WM.width)),Image.LANCZOS); put(c,w,540,1560+30*(1-sw),alpha=sw)
     return C.view(c,1.04-0.04*eo(u/O_END),540,1000,540,1000)

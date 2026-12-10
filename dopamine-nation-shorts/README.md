@@ -9,7 +9,7 @@ https://claude.ai/artifact/85KB9xycN9cc3natz8RpPr
 
 ## Where we are
 
-**Short 4 v2 (12-10): voice + effects + mix → `short4/short4_v2.mp4` (78.6 s), mix `short4/mix_s4_v2.flac`.** `work/s4full.py` PLAN is now
+**Short 4 v3 (12-10, CURRENT): `short4/short4_v3.mp4`, mix `short4/mix_s4_v3.flac` = v2 without the dog in the outro; the eye (the dot under the ب) flashes like a notification every 0.6 s with a soft ping (user).** v2: voice + effects + mix → `short4/short4_v2.mp4` (78.6 s). `work/s4full.py` PLAN is now
 timed on the voice (LEAD 1.5 s for the «ding», GAP 1.3 s of silence inserted before «بصيرة» for the outro dot; each shot's end is an
 anchor so its animation ends on the cut). `work/sfx_s4.py sfx.wav mix_raw.wav` = effects per scene (+ voice, effects ducked 6 dB),
 then `ffmpeg -af loudnorm=I=-16:TP=-1.5:LRA=11`. Render: 4 × `python3 s4full.py a b frames` (1887 frames, ~20 min), encode crf 26 at 24 fps.
@@ -46,7 +46,7 @@ Lessons from Short 2 (do these again):
 | 1 | الدوبامين: رغبة لا لذة («مفتاح الرغبة») | old 1 rat + old 9 race | yellow | **DONE** → `short1/short1_v14.mp4` (voice, effects, final mix); title + description in `short1/PUBLISH.md` |
 | 2 | الأرجوحة التي في رأسك | old 2 seesaw + old 8 afterimage | green / pink | **DONE** → `short2/short2_v7.mp4` (voice, effects, mix); title + description in `short2/PUBLISH.md` |
 | 3 | قرأتها أربع مرات | — | pink | **DONE** → `short3/basira_short3_final.mp4` |
-| 4 | دماغك يفرح قبل الجائزة | old 4 bell + old 5 gambler | orange | **v2** → `short4/short4_v2.mp4` (voice, effects, mix); waiting for notes |
+| 4 | دماغك يفرح قبل الجائزة | old 4 bell + old 5 gambler | orange | **v3** → `short4/short4_v3.mp4` (voice, effects, mix); waiting for notes |
 | 5 | الألم | old 6 soldier/worker + old 7 cactus | red | not started |
 | 6 | الثمن… والخبر الجيد | old 11 + old 10 rat after a year | blue → gold | not started (series finale) |
 
