@@ -9,7 +9,7 @@ https://claude.ai/artifact/85KB9xycN9cc3natz8RpPr
 
 ## Where we are
 
-**Short 4 voice is IN (12-10):** recording `work/voice4/raw.m4a` → clean (`clear` preset, below) → `work/voice4/clean.wav` (not in git: re-make it) →
+**Short 4 voice is IN (12-10):** recording `work/voice4/raw.m4a` → clean (`clear` preset, below) → `work/voice4/clean.wav` →
 `work/takes_s4.py` scores every take (asr/s4_takes.json) → `work/voice_s4.py` (chosen takes + reasons in its docstring) → `work/voice4/voice_timed.wav`
 (75.3 s, every word checked: `asr/s4_final.json` = word times). Listen copy: `short4/voice_s4_clean.m4a`. Waiting for the user's OK on the voice, then re-time s4full.py.
 
