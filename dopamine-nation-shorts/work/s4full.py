@@ -1,6 +1,5 @@
 # Short 4 «دماغك يفرح قبل الجائزة» — the whole Short, 40 shots, «reference 2» look (see STYLE.md, short4/PLAN.md).
-# Silent, placeholder timing until the voice is in: every shot has a length in PLAN; re-time from word times later
-# (same idea as s2full.py: each shot starts on its word, anchors map its own time onto the voice).
+# Timed on the user's voice (voice4/, 12-10): each shot starts on its word, anchors map its own time onto the voice (as s2full.py).
 # python3 s4full.py <first frame> <last frame> <outdir>
 import sys, os, math, functools
 import numpy as np
@@ -457,21 +456,88 @@ def outro(u):
     return C.view(c,1.04-0.04*eo(u/O_END),540,1000,540,1000)
 
 # =====================================================================================
-# placeholder timing: (name, length s, fn) — about 1.6 s a shot; with the voice each start moves onto its word
-PLAN=[("ding",1.8,sh_ding),("reach",1.6,sh_reach),("facedown",1.6,sh_facedown),("brainjoy",2.0,sh_brainjoy),
-      ("century",2.0,sh_century),("pavlov",2.2,sh_pavlov),("dogrest",1.6,sh_dogrest),("doglick",1.5,sh_doglick),
-      ("steps",1.6,sh_steps),("dogexcited",1.3,sh_dogexcited),("bell",1.4,sh_bell),("bellbowl",1.6,sh_bellbowl),
-      ("enough",2.0,sh_enough),("ninety",1.8,sh_ninety),("scientist",1.5,sh_scientist),("inside",1.5,sh_inside),
-      ("monkey",1.8,sh_monkey),("light",1.5,sh_light),("curvejuice",2.0,sh_curve_juice),("drink",1.2,sh_drink),
-      ("learn",1.5,sh_learn),("curvelight",1.8,sh_curve_light),("before",1.6,sh_curve_before),("nojuice",1.8,sh_nojuice),
-      ("curvedown",2.2,sh_curve_down),("empty",1.5,sh_empty),("craving",1.6,sh_craving),("stranger",1.2,sh_stranger),
-      ("unsure",1.8,sh_unsure),("spin",2.4,sh_spin),("dome",2.0,sh_dome),("fifty",1.6,sh_fifty),("lever",1.8,sh_lever),
-      ("metro",1.6,sh_metro),("dozens",2.1,sh_dozens),("chase",1.6,sh_chase),("maybe",2.0,sh_maybe),
-      ("pain",2.2,sh_pain),("road",2.0,sh_road),("outro",O_END,None)]
-STARTS=[float(x) for x in np.cumsum([0]+[d for _,d,_ in PLAN[:-1]])]; DUR=STARTS[-1]+O_END
+# ---------- timing from the voice (voice4/voice_timed.wav, word starts in asr/s4_final.json snapped to real onsets) ----------
+# the voice starts after the «ding» (LEAD), and GAP s of silence are put before «بصيرة» so the outro dot can ring first
+import json
+from scipy.io import wavfile as _wf
+_HERE=os.path.dirname(os.path.abspath(__file__))
+LEAD,GAP=1.5,1.3
+_AW=json.load(open(os.path.join(_HERE,"asr/s4_final.json")))
+GAP_AT=(_AW[136][1]+_AW[137][0])/2            # between «المتعة؟» and «بصيرة» (voice time)
+def vt(t): return t+LEAD+(GAP if t>=GAP_AT else 0.0)     # voice time -> video time
+def _word_times():
+    sr,a=_wf.read(os.path.join(_HERE,"voice4/voice_timed.wav")); a=a.astype(np.float32)
+    h=sr//100; e=np.array([np.sqrt((a[i:i+h]**2).mean()) for i in range(0,len(a)-h,h)]); db=20*np.log10(e/e.max()+1e-9)
+    sp=db>-38; on=[i/100 for i in range(1,len(sp)) if sp[i] and not sp[max(0,i-15):i].any()]   # speech after ≥150 ms quiet
+    out=[]
+    for x in _AW:
+        t=x[0]; c=[o for o in on if t-0.15<=o<=t+0.6]; out.append(vt(min(c,key=lambda o:abs(o-t-0.15)) if c else t))
+    return out, vt(len(a)/sr)
+WT,VOICE_END=_word_times()
+def w(i,dt=0.0): return WT[i]+dt
+# each shot: name, old length (its choreography), fn, start (new time), anchors [(old u, new time)]; the shot's end is a last
+# anchor (old length ↔ next start), so every animation finishes on the cut; between anchors old u is stretched linearly
+PLAN=[("ding",1.8,sh_ding,0.0,[]),
+      ("reach",1.6,sh_reach,w(0,-0.15),[]),
+      ("facedown",1.6,sh_facedown,w(4,-0.15),[]),
+      ("brainjoy",2.0,sh_brainjoy,w(8,-0.15),[(0.3,w(10,-0.05))]),
+      ("century",2.0,sh_century,w(12,-0.15),[]),
+      ("pavlov",2.2,sh_pavlov,w(17,-0.15),[(0.55,w(20,-0.1))]),
+      ("dogrest",1.6,sh_dogrest,w(23,-0.15),[]),
+      ("doglick",1.5,sh_doglick,w(26,-0.1),[]),
+      ("steps",1.6,sh_steps,w(30,-0.15),[(0.2,w(33,-0.1))]),
+      ("dogexcited",1.3,sh_dogexcited,w(34,-0.1),[]),
+      ("bell",1.4,sh_bell,w(36,-0.15),[(0.3,w(37))]),
+      ("bellbowl",1.6,sh_bellbowl,w(38,-0.15),[]),
+      ("enough",2.0,sh_enough,w(42,-0.15),[]),
+      ("ninety",1.8,sh_ninety,w(46,-0.15),[]),
+      ("scientist",1.5,sh_scientist,w(49,-0.15),[]),
+      ("inside",1.5,sh_inside,w(52,-0.15),[]),
+      ("monkey",1.8,sh_monkey,w(54,-0.15),[]),
+      ("light",1.5,sh_light,w(58,-0.15),[(0.35,w(59))]),
+      ("curvejuice",2.0,sh_curve_juice,w(61,-0.15),[(1.1,w(66,-0.15))]),
+      ("drink",1.2,sh_drink,w(66,0.15),[]),
+      ("learn",1.5,sh_learn,w(67,-0.1),[(0.5,w(70))]),
+      ("curvelight",1.8,sh_curve_light,w(71,-0.15),[(0.35,w(73))]),
+      ("before",1.6,sh_curve_before,w(74,-0.15),[]),
+      ("nojuice",1.8,sh_nojuice,w(78,-0.15),[]),
+      ("curvedown",2.2,sh_curve_down,w(82,-0.15),[(0.3,w(84))]),
+      ("empty",1.5,sh_empty,w(87,-0.15),[]),
+      ("craving",1.6,sh_craving,w(89,-0.15),[(0.25,w(90,-0.05))]),
+      ("stranger",1.2,sh_stranger,w(91,-0.2),[]),
+      ("unsure",1.8,sh_unsure,w(92,-0.15),[]),
+      ("spin",2.4,sh_spin,w(97,-0.15),[(1.2,w(99,-0.05))]),
+      ("dome",2.0,sh_dome,w(101,-0.15),[(1.2,w(103))]),
+      ("fifty",1.6,sh_fifty,w(104,-0.1),[]),
+      ("lever",1.8,sh_lever,w(109,-0.15),[(0.45,w(111))]),
+      ("metro",1.6,sh_metro,w(113,-0.15),[]),
+      ("dozens",2.1,sh_dozens,w(116,-0.15),[]),
+      ("chase",1.6,sh_chase,w(120,-0.15),[]),
+      ("maybe",2.0,sh_maybe,w(124,-0.15),[(0.5,w(126,-0.05))]),
+      ("pain",2.2,sh_pain,w(127,-0.15),[]),
+      ("road",2.0,sh_road,w(133,-0.15),[]),
+      ("outro",O_END,None,w(136,0.55),[(O_EYE,w(137,-0.05)),(O_WORD,w(138))])]
+STARTS=[p[3] for p in PLAN]
+DUR=max(VOICE_END+0.6,w(138)+(O_END-O_WORD)+0.3)
+ENDS=STARTS[1:]+[DUR]
+def old_u(i,t):
+    """new time t inside shot i -> the shot's own choreography time"""
+    n,d,fn,s0,an=PLAN[i]; xs=[s0]+[b for a,b in an]; us=[0.0]+[a for a,b in an]
+    if n!="outro" and ENDS[i]>xs[-1]+0.05 and d>us[-1]: xs.append(ENDS[i]); us.append(d)
+    if t<=xs[-1]: return float(np.interp(t,xs,us))
+    sl=1.0 if len(xs)<2 else max(0.4,min(1.6,(us[-1]-us[-2])/max(1e-3,xs[-1]-xs[-2])))
+    return us[-1]+(t-xs[-1])*sl
+def T(name,u):
+    """the new time when shot `name` is at its own time u (used by sfx_s4.py)"""
+    i=[p[0] for p in PLAN].index(name); lo,hi=STARTS[i]-1,ENDS[i]+3
+    for _ in range(50):
+        m=(lo+hi)/2
+        if old_u(i,m)<u: lo=m
+        else: hi=m
+    return (lo+hi)/2
 PAPER={"curvejuice","curvelight","before","curvedown","stranger","dome","fifty"}
 def frame(f):
-    t=f/FPS; i=max(k for k,s0 in enumerate(STARTS) if s0<=t+1e-9); nm,d,fn=PLAN[i]; u=t-STARTS[i]
+    t=f/FPS; i=max(k for k,s0 in enumerate(STARTS) if s0<=t+1e-9); nm,d,fn=PLAN[i][:3]; u=old_u(i,t)
     if nm=="outro": c=outro(u)
     else: c=Image.new("RGBA",(W,H),C.GREY+(255,)); fn(c,u,d)
     for k in range(1,len(STARTS)):            # cuts: a quick defocus (3 frames out, 3 in) — never a flash
