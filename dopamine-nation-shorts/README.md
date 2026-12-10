@@ -9,6 +9,10 @@ https://claude.ai/artifact/85KB9xycN9cc3natz8RpPr
 
 ## Where we are
 
+**Short 4 voice is IN (12-10):** recording `work/voice4/raw.m4a` → clean (`clear` preset, below) → `work/voice4/clean.wav` (not in git: re-make it) →
+`work/takes_s4.py` scores every take (asr/s4_takes.json) → `work/voice_s4.py` (chosen takes + reasons in its docstring) → `work/voice4/voice_timed.wav`
+(75.3 s, every word checked: `asr/s4_final.json` = word times). Listen copy: `short4/voice_s4_clean.m4a`. Waiting for the user's OK on the voice, then re-time s4full.py.
+
 **START HERE (new conversation, after 2026-12-09, branch `claude/animation-playground-continue-38ot8b`):**
 Short 4: every image is in and cut (`work/cut_s4.py`, sheets `short4/cuts_batch1.jpg`, `cuts_batch4.jpg`, plates `work/bg/s4_*`), and the silent
 full cut v1 is done (`work/s4full.py` → `short4/short4_v1.mp4`, 72 s, user: «ممتاز»). **Waiting for the user's voice recording** (fully vocalised
