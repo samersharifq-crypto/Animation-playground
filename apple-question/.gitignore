@@ -6,3 +6,7 @@ proj/frames_p3/
 proj/frames_p4/
 proj/frames_p5/
 proj/frames_p6/
+proj/frames_sync/
+proj/voice/v*.wav
+proj/voice/mix_raw.wav
+proj/voice/voice_full.wav

@@ -37,3 +37,7 @@ Part 1 status: All part-1 images (A–J) are in `src/` and cut out; `part1/part_
 4. Record t1–t6 → time the cuts and titles to the words → sound (paper, falls, page flips) → logo.
 
 Run tools from the `apple-question/` folder, e.g. `python3 tools/preview_A.py out.png` (needs numpy, scipy, Pillow with raqm, ffmpeg).
+
+Narrated cut (Dec 11): `sync/preview_synced_v1.mp4`, 72 s, all six parts re-timed to Samer's recordings (`voice/rec1..6.m4a`).
+Rebuild: `python3 sync/voice.py && python3 sync/render_sync.py 0 864 && python3 sync/mix.py && python3 sync/render_sync.py encode out.mp4 proj/voice/mix_full.wav`
+(`proj/voice/v1..6.wav` are the light-cleaned recordings from `basira_sound.clean(..., "light")`).
