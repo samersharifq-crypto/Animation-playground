@@ -14,7 +14,8 @@ from p23 import *
 
 OUT = os.path.join("proj", "frames_p6"); os.makedirs(OUT, exist_ok=True)
 DUR = 9.5
-T = dict(flip=0.0, tunnel=0.9, land=2.3, think=3.1, back=4.0, card=4.8, quote=5.8, mark=8.3, logo=8.75)
+T = dict(flip=0.0, tunnel=0.9, land=2.1, think=2.9, back=3.75, card=4.5, quote=5.4, logo=7.9, mark=8.4)
+TUN = T["land"] - T["tunnel"]           # tunnel shot length
 CREAM = (241, 235, 223)
 
 def bg_pt(n, fx, fy, cx=0.5, cy=0.5, zoom=1.0):
@@ -90,11 +91,11 @@ def qtag_h(i, h):
 R = np.random.default_rng(66)
 TAGS = [(1 + k % 8, R.uniform(0, 2 * math.pi), R.uniform(300, 470), 0.9 + k * 0.33, R.uniform(-20, 20)) for k in range(16)]
 SPEED = 2.6                            # depth units per second
-APPLE_OUT = 1.05                       # local time the apple starts to come out of the tunnel
+APPLE_OUT = 0.85                       # local time the apple starts to come out of the tunnel
 
 def tunnel(t, f):
     lt = tq(t - T["tunnel"], 1)
-    z = lerp(1.0, 2.1, (lt / 1.4) ** 1.3)
+    z = lerp(1.0, 2.1, (lt / TUN) ** 1.3)
     c = bgv("AU", f, cx=0.5, cy=0.5, zoom=z)
     cx, cy = W / 2, H / 2
     items = []
@@ -114,7 +115,7 @@ def tunnel(t, f):
         sw_ = 8 * math.sin(lt * 5 + i)
         E.paste(c, tg, x, y, rot=rot + sw_, seed=300 + i, f=f, shadow=d < 2.5)
     if lt >= APPLE_OUT:                                       # the apple comes out of the tunnel at the camera
-        u = (lt - APPLE_OUT) / (1.4 - APPLE_OUT)
+        u = (lt - APPLE_OUT) / (TUN - APPLE_OUT)
         ah = lerp(40, 1500, u ** 2.2)
         E.paste(c, cut("apple1", ah), cx + 30 * u, cy + 80 * u, rot=-40 * u, seed=12, f=f)
     show_title(c, ttl(("سؤالًا جديدًا",), gold=("سؤالًا", "جديدًا"), size=190, seed=61), t, T["tunnel"] + 0.25, W / 2, 300, f, seed=97)
@@ -184,55 +185,93 @@ def card(t, f):
 
 # ------------------------------------------------------------------ 0:56 the dark desk again; the quote, then the call to comment
 QUOTE = [("«عندما نسأل،",), ("هل نكتفي بالإجابة",), ("أم نحوّلُ الإجابةَ",), ("إلى سؤال؟»",)]
-CTA0 = 1.05                              # local time the call to comment comes in
+CTA0 = 1.0                              # local time the call to comment comes in
 
 def quote(t, f):
     lt = tq(t - T["quote"], 1)
     c = desk_bg(f, dim=0.42)
     ax, ay = bg_pt("AV", *APPLE_ON_DESK, **DESK_VIEW)
     E.paste(c, cut("apple1", APPLE_H), ax, ay, rot=-6, seed=12, f=f)
-    y0, lh = 300, 150
+    y0, lh = 330, 120
     for i, ln in enumerate(QUOTE):
-        im = ttl(ln, gold=("سؤال؟»",), size=118, seed=70 + i)
+        im = ttl(ln, gold=("سؤال؟»",), size=128, seed=70 + i)
         show_title(c, im, t, T["quote"] + 0.12 + 0.16 * i, W / 2, y0 + i * lh, f, seed=99 + i)
     if lt >= CTA0:
-        cta = ttl(("ما الجواب الذي تريد", "أن تسأله من جديد؟"), size=70, seed=80)
-        show_title(c, cta, t, T["quote"] + CTA0, W / 2, 1520, f, seed=110)
-        show_title(c, ttl(("اكتبه في التعليقات",), gold=("اكتبه", "في", "التعليقات"), size=82, seed=81), t,
-                   T["quote"] + CTA0 + 0.25, W / 2, 1740, f, seed=111)
+        cta = ttl(("ما الجواب الذي تريد", "أن تسأله من جديد؟"), size=88, seed=80)
+        show_title(c, cta, t, T["quote"] + CTA0, W / 2, 1540, f, seed=110)
+        show_title(c, ttl(("اكتبه في التعليقات",), gold=("اكتبه", "في", "التعليقات"), size=100, seed=81), t,
+                   T["quote"] + CTA0 + 0.25, W / 2, 1720, f, seed=111)
     return c
 
-# ------------------------------------------------------------------ 0:58.3 the بصيرة mark, then the full logo (from the channel's own logo files)
+# ------------------------------------------------------------------ 0:55.9 the full بصيرة logo, then the mark: the dot under its ب turns into the apple and falls
+# (logo files are the channel's own: src/basira_logo_full.png, src/basira_logo_mark.png)
+MARK_S = W / 1600                       # the mark file is 1600 px square, shown full width
+DOT_C, DOT_R = (799.5, 1157.5), 112     # the red dot (ring + disc) under the ب, px of the mark file
+MARK_Y = H / 2 - 40
+
 @functools.lru_cache(None)
-def mark_im():
+def mark_im(dot=True):
     m = Image.open("src/basira_logo_mark.png").convert("RGBA")
-    return m.resize((1080, 1080), Image.LANCZOS)
+    if not dot:                          # the dot gone: paint its place with the card's cream
+        d = ImageDraw.Draw(m); x, y = DOT_C; r = DOT_R + 6
+        d.ellipse((x - r, y - r, x + r, y + r), fill=CREAM + (255,))
+    return m.resize((W, W), Image.LANCZOS)
+
+@functools.lru_cache(None)
+def dot_im():
+    x, y = DOT_C; r = DOT_R + 4
+    im = Image.open("src/basira_logo_mark.png").convert("RGBA").crop((int(x - r), int(y - r), int(x + r), int(y + r)))
+    mk = Image.new("L", im.size, 0); ImageDraw.Draw(mk).ellipse((2, 2, im.width - 2, im.height - 2), fill=255)
+    im.putalpha(mk)                      # only the round dot, no cream square around it
+    return im.resize((int(2 * r * MARK_S), int(2 * r * MARK_S)), Image.LANCZOS)
 
 @functools.lru_cache(None)
 def logo_im():
     im = Image.open("src/basira_logo_full.png").convert("RGBA").crop((1693, 0, 3413, 2880))   # the logo's own centre
     return im.resize((W, int(im.height * W / im.width)), Image.LANCZOS)
 
-def mark(t, f):
-    lt = t - T["mark"]
-    c = Image.new("RGBA", (W, H), CREAM + (255,))
-    k = int(lt * FPS); s = {0: 0.8, 1: 1.06, 2: 0.98}.get(k, 1.0)
-    m = mark_im()
-    if s != 1.0: m = m.resize((int(m.width * s), int(m.height * s)), Image.LANCZOS)
-    c.alpha_composite(m, (int(W / 2 - m.width / 2), int(H / 2 - m.height / 2)))
-    return c
-
 def logo(t, f):
     lt = t - T["logo"]
     c = Image.new("RGBA", (W, H), CREAM + (255,))
-    s = lerp(1.0, 1.03, min(1.0, lt / 0.75))
+    s = lerp(1.0, 1.03, min(1.0, lt / 0.5))
     m = logo_im(); m = m.resize((int(m.width * s), int(m.height * s)), Image.LANCZOS)
     c.alpha_composite(m, (int(W / 2 - m.width / 2), int(H / 2 - m.height / 2)))
     return c
 
+WOBBLE, MORPH, DROP = 0.3, 0.42, 0.67    # local times in the mark shot
+GRAV = 11000                              # px/s^2, so the apple leaves the frame before the end
+
+def mark(t, f):
+    lt = tq(t - T["mark"], 1)
+    c = Image.new("RGBA", (W, H), CREAM + (255,))
+    k = int(lt * FPS); s = {0: 0.8, 1: 1.06, 2: 0.98}.get(k, 1.0)
+    m = mark_im(lt < WOBBLE)
+    if s != 1.0: m = m.resize((int(m.width * s), int(m.height * s)), Image.LANCZOS)
+    ox, oy = W / 2 - m.width / 2, MARK_Y - m.height / 2
+    c.alpha_composite(m, (int(ox), int(oy)))
+    dx = ox + DOT_C[0] * MARK_S * s; dy = oy + DOT_C[1] * MARK_S * s
+    if WOBBLE <= lt < MORPH:              # the dot trembles on its place
+        E.paste(c, dot_im(), dx + (-6, 6)[k % 2], dy, rot=(-8, 8)[k % 2], shadow=False, seed=120, f=f, boil=False)
+    elif lt >= MORPH:
+        a = cut("apple1", 190)
+        u = (lt - MORPH) * FPS              # frames since the morph began
+        if u < 2:                         # the red dot swells into the apple, in two stop-motion steps
+            E.paste(c, dot_im(), dx, dy, shadow=False, seed=120, f=f, boil=False, alpha=1 - 0.5 * (u + 1))
+            ah = (150, 175)[int(u)]
+            E.paste(c, cut("apple1", ah), dx, dy - 8, rot=-4, seed=12, f=f, alpha=(0.5, 1.0)[int(u)])
+        elif lt < DROP:                   # it sits a beat where the dot was, a little squash
+            sq = {2: 1.08, 3: 0.95}.get(int(u), 1.0)
+            b = a.resize((int(a.width / sq), int(a.height * sq)), Image.LANCZOS)
+            E.paste(c, b, dx, dy - 15, rot=-4, seed=12, f=f)
+        else:                             # and falls
+            v = lt - DROP
+            y = dy - 15 + 0.5 * GRAV * v * v
+            E.paste(c, a, dx + 30 * v, y, rot=-4 - 60 * v, seed=12, f=f)
+    return c
+
 SHOTS = [(T["flip"], flip, False), (T["tunnel"], tunnel, True), (T["land"], land, True), (T["think"], think, False),
-         (T["back"], back, False), (T["card"], card, True), (T["quote"], quote, True), (T["mark"], mark, True),
-         (T["logo"], logo, True)]
+         (T["back"], back, False), (T["card"], card, True), (T["quote"], quote, True), (T["logo"], logo, True),
+         (T["mark"], mark, True)]
 
 if __name__ == "__main__":
     if sys.argv[1] == "encode":

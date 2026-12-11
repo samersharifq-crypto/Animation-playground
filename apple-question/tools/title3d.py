@@ -8,8 +8,12 @@ FONT = os.path.join(os.path.dirname(__file__), "..", "font", "ReemKufi.ttf")
 def _font(size):
     f = ImageFont.truetype(FONT, size); f.set_variation_by_name("Bold"); return f
 
+SCALE = float(os.environ.get("TITLE_SCALE", "0.72"))   # v2: Samer asked for smaller titles (v1 = 1.0)
+
 def title(words, size=150, gold=(), depth=14, seed=1, max_w=960):
-    """words: list of lines (each a string). gold: words drawn in gold. Returns RGBA."""
+    """words: list of lines (each a string). gold: words drawn in gold. Returns RGBA.
+    size and depth are multiplied by SCALE."""
+    size = max(20, int(round(size * SCALE))); depth = max(6, int(round(depth * SCALE)))
     f = _font(size)
     tmp = ImageDraw.Draw(Image.new("L", (8, 8)))
     lines = []
