@@ -4,7 +4,7 @@ Vertical 1080×1920 Shorts for the **بصيرة** channel (slogan «بصيرة..
 chapter 3 of «أمة الدوبامين» (Dopamine Nation, Dr. Anna Lembke). This folder holds everything needed to
 continue in a new conversation: the engine, every source image, the cut-outs, the voice, and the plan.
 
-Book pages 73–99 (chapter 3, p.81 missing), read and checked: `BOOK_NOTES.md` (facts for Shorts 5–6, corrections to the project doc).
+Book pages 73–99 (chapter 3, p.81 only its top in the p.80 photo), read and checked: `BOOK_NOTES.md` (facts for Shorts 5–6, corrections to the project doc).
 
 Project doc (script, scenes, all image prompts, sources):
 https://claude.ai/artifact/85KB9xycN9cc3natz8RpPr
