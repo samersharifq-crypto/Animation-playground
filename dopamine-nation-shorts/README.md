@@ -49,7 +49,7 @@ Lessons from Short 2 (do these again):
 | 2 | الأرجوحة التي في رأسك | old 2 seesaw + old 8 afterimage | green / pink | **DONE** → `short2/short2_v7.mp4` (voice, effects, mix); title + description in `short2/PUBLISH.md` |
 | 3 | قرأتها أربع مرات | — | pink | **DONE** → `short3/basira_short3_final.mp4` |
 | 4 | دماغك يفرح قبل الجائزة | old 4 bell + old 5 gambler | orange | **v3** → `short4/short4_v3.mp4` (voice, effects, mix); waiting for notes |
-| 5 | الألم | old 6 soldier/worker + old 7 cactus | red | not started |
+| 5 | الألم يصنعه المعنى… ونحن صبّار يغرق | old 6 soldier/worker + old 7 cactus | red | **plan** → `short5/PLAN.md` (script, 43 shots, image prompts, sounds); waiting for images + voice |
 | 6 | الثمن… والخبر الجيد | old 11 + old 10 rat after a year | blue → gold | not started (series finale) |
 
 Every Short teases the next one in its last line.
