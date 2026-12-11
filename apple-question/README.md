@@ -2,7 +2,9 @@
 
 A 58-second vertical (9:16) Short for بصيرة: Newton's apple → gravity → Newton admits he doesn't know its cause → Einstein turns the answer into a question → curved space-time → today that answer is a question again.
 
-**Status: part 1 assembled.** All part-1 images (A–J) are in `src/` and cut out; `part1/part_1.py` builds part 1 (0:00–0:08.6) at 1080×1920, preview in `part1/preview_v1.mp4` (silent, timed on the script until the narration is recorded). Next: part 2 images (K–U).
+**Status: parts 1-3 assembled.** Part 2 (`part2/part_2.py`, 0:08-0:16, 8.6 s) and part 3 (`part3/part_3.py`, 0:16-0:24, 8.4 s) use images K-AC; run `python3 part23_prep.py` once for their cut-outs (shared helpers in `tools/p23.py`), then e.g. `python3 part2/part_2.py 0 104` and `python3 part2/part_2.py encode out.mp4`. Previews in `part2/preview_v1.mp4`, `part3/preview_v1.mp4`. Next: part 4 images (1907, Einstein).
+
+Part 1 status: All part-1 images (A–J) are in `src/` and cut out; `part1/part_1.py` builds part 1 (0:00–0:08.6) at 1080×1920, preview in `part1/preview_v1.mp4` (silent, timed on the script until the narration is recorded). Next: part 2 images (K–U).
 
 ## Files
 | Path | What |
