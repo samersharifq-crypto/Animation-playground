@@ -164,3 +164,7 @@ At the end it is calm: the city slides away, one lit window is left, and he is s
 - `torn-paper-lucid.mp4` is the 1080×1920 video. `torn-paper-lucid-16x9.mp4` and `torn-paper-lucid-1x1.mp4` show the same film mounted on kraft paper for landscape and square feeds.
 - **Voice-over**: `narration-timing.srt` has each Arabic line with its exact on-screen timing. Record it, save it as `narration.mp3` next to `index.html`, and the player plays it in sync. Running `node torn-paper-lucid/tools/record.js` then mixes it into all three videos (needs Playwright, ffmpeg, python3 + numpy).
 - `img/` holds the photo cut-outs from an earlier version; the current film doesn't use them.
+
+## apple-question/ — «التفاحة التي صارت سؤالًا» (in progress)
+
+A 58-second vertical Short for بصيرة about Newton, Einstein and turning answers into questions, in a mix of painted caricature cut-outs and torn-paper collage. See `apple-question/README.md` for the status, style decisions and next steps.

@@ -1,0 +1,36 @@
+# apple-question/ — «التفاحة التي صارت سؤالًا»
+
+A 58-second vertical (9:16) Short for بصيرة: Newton's apple → gravity → Newton admits he doesn't know its cause → Einstein turns the answer into a question → curved space-time → today that answer is a question again.
+
+**Status: early production.** Style approved; the first character image is in and cut out. Waiting on the rest of the images and the narration recording.
+
+## Files
+| Path | What |
+|---|---|
+| `reference/script.pdf` | The full script: narration t1–t6 (with tashkeel), scenes, timings, sources |
+| `reference/style-reference.mp4` | The style reference (painted caricature, big 3D titles, red cards, fast cuts) |
+| `reference/style-reference-frames.png` | Contact sheet of that reference |
+| `PROMPTS_MIX.md` | **Approved style** + Gemini prompts for part 1 (A–J), with the shot timing |
+| `PROMPTS.md` | Earlier 45-prompt shot list (full painted scenes): use it for shot ideas for parts 2–6, rewrite them in the mix style |
+| `src/` | Images from Gemini, named by their letter/number (`A.jpg`, …) |
+| `proj/cut/` | Cut-outs made from `src/` |
+| `font/ReemKufi.ttf` | Reem Kufi (variable; use the Bold instance) |
+| `tools/basira_engine.py` | Torn-paper stop-motion engine (cut-outs, paste with boil, tears, labels, encode) |
+| `tools/title3d.py` | Big silver 3D distressed Kufi titles, gold highlight words; red textured card background |
+| `tools/preview_A.py` | Test: cut out A and place it on a temporary torn-paper meadow |
+| `title_test.png`, `preview_A.png` | Approved look tests |
+
+## Decisions so far
+- **Mix style:** painted caricature characters (like the reference) cut out with a cream paper edge, on painted backgrounds made of torn paper layers: cream parchment for Newton's world (1666), brown graph paper for Einstein's (1907). The apple tears through the parchment into the graph paper as the bridge between the two worlds.
+- Red interstitial cards: black-and-white vintage hands holding one coloured object.
+- Titles: silver 3D Kufi; highlighted words in **gold**, not red, so they read on the red cards.
+- About one image per spoken phrase; each shot 1–2 s with camera moves; 12 fps stop-motion boil; 1080×1920.
+- The narrator is the author (records t1–t6 from the PDF).
+
+## Next steps
+1. Generate B–J (`PROMPTS_MIX.md`), drop them in `src/`.
+2. Build `part_1.py` for 1080×1920 (set `E.W, E.H = 1080, 1920`, recompute `E.VIG`/`E.TEX`; see the basira-paper-animation notes on vertical Shorts), check a contact sheet, render.
+3. Write mix-style prompts for parts 2–6.
+4. Record t1–t6 → time the cuts and titles to the words → sound (paper, falls, page flips) → logo.
+
+Run tools from the `apple-question/` folder, e.g. `python3 tools/preview_A.py out.png` (needs numpy, scipy, Pillow with raqm, ffmpeg).
