@@ -14,7 +14,7 @@
 | الصورة | الحالة |
 |---|---|
 | A | ✅ `src/A.jpg`، مقصوصة في `proj/cut/newton_sit.png` |
-| B–J | ⏳ لم تُولَّد |
+| B–J | ✅ في `src/`، مقصوصة في `proj/cut/` (newton_shock, newton_run, newton_kneel, plague_doctor، والعناصر من I) |
 
 ---
 

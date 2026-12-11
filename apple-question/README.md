@@ -2,7 +2,7 @@
 
 A 58-second vertical (9:16) Short for بصيرة: Newton's apple → gravity → Newton admits he doesn't know its cause → Einstein turns the answer into a question → curved space-time → today that answer is a question again.
 
-**Status: early production.** Style approved; the first character image is in and cut out. Waiting on the rest of the images and the narration recording.
+**Status: part 1 assembled.** All part-1 images (A–J) are in `src/` and cut out; `part1/part_1.py` builds part 1 (0:00–0:08.6) at 1080×1920, preview in `part1/preview_v1.mp4` (silent, timed on the script until the narration is recorded). Next: part 2 images (K–U).
 
 ## Files
 | Path | What |
@@ -17,6 +17,7 @@ A 58-second vertical (9:16) Short for بصيرة: Newton's apple → gravity →
 | `font/ReemKufi.ttf` | Reem Kufi (variable; use the Bold instance) |
 | `tools/basira_engine.py` | Torn-paper stop-motion engine (cut-outs, paste with boil, tears, labels, encode) |
 | `tools/title3d.py` | Big silver 3D distressed Kufi titles, gold highlight words; red textured card background |
+| `part1/part_1.py` | Part 1 build: `python3 part1/part_1.py prep` once (splits the items sheet I), then `python3 part1/part_1.py 0 104` renders `proj/frames_p1/` |
 | `tools/preview_A.py` | Test: cut out A and place it on a temporary torn-paper meadow |
 | `title_test.png`, `preview_A.png` | Approved look tests |
 
