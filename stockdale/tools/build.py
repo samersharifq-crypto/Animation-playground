@@ -2,10 +2,10 @@ import numpy as np
 from scipy.io import wavfile
 import basira_sound as S
 SR=48000
-_,v=wavfile.read("voice_clean.wav"); v=v.astype(np.float32)
+_,v=wavfile.read("voice_src.wav"); v=v.astype(np.float32)
 DUR=90.0
 # (rec_start, rec_end, video_time, text)  -- chosen takes
-P=[(2.90,4.45, 0.10,"طيار يسقط من السماء"),
+P=[(142.657,144.607, 0.10,"طيّار يسقط من السماء (التسجيل الجديد)"),
    (5.04,6.11, 2.95,"ويهمس باسم"),
    (6.58,7.35, 4.90,"إبكتيتوس"),
    (8.46,10.62,6.00,"قبل ستين عاما فوق فيتنام"),
