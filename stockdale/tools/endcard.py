@@ -2,7 +2,7 @@ import numpy as np, math, subprocess
 from PIL import Image, ImageDraw, ImageFilter
 W,H,FPS=1080,1920,24
 BG=(241,235,223); INK=(25,33,45); RED=(180,72,42)
-DUR=4.5
+DUR=5.0
 rng=np.random.default_rng(3)
 
 def key(im, bg=BG, lo=8, hi=60):
@@ -32,7 +32,7 @@ WX=(W-word.width)//2; WY=1330; TY=WY+word.height+30; CY=TY+tag.height+40
 # ---- pilot body
 body=Image.open("pilot_body.png")
 ba=np.array(body); ba[:260,:,3]=np.where(ba[:260,:,3]<190,0,ba[:260,:,3]); body=Image.fromarray(ba)
-PS=330/body.height
+PS=400/body.height
 body=body.resize((round(body.width*PS),round(body.height*PS)),Image.LANCZOS)
 SHL=(round(118*PS),round(255*PS)); SHR=(round(222*PS),round(255*PS))   # shoulder strap points in body coords
 
@@ -82,7 +82,7 @@ def canopy(scale=1.0, squash=1.0, alpha=1.0):
     im=Image.fromarray(a.astype(np.uint8)).resize((round(cw*scale),round(ch*scale)),Image.LANCZOS)
     return im, (lp[0]*scale, lp[1]*scale), (rp[0]*scale, rp[1]*scale)
 
-CAN,LP,RP=canopy(1.25)
+CAN,LP,RP=canopy(1.45)
 def riser_layer(img, bx, by, cx, cy, ang):
     """draw olive risers from shoulders to canopy attach points"""
     d=ImageDraw.Draw(img)
@@ -94,7 +94,7 @@ def rot_about(im, ang, pivot):
 def ease_out(x): x=min(max(x,0),1); return 1-(1-x)**3
 def ease_io(x): x=min(max(x,0),1); return x*x*(3-2*x)
 
-T_LAND=1.95
+T_LAND=2.7
 LAND_X=(BASE_X0+BASE_X1)//2 - 10
 
 def frame(t):
@@ -105,7 +105,7 @@ def frame(t):
     d=ImageDraw.Draw(img)
     # pilot position
     if t<T_LAND:
-        u=ease_out(t/T_LAND); py=-520+(BASE_Y+520)*u
+        u=1-(1-min(t/T_LAND,1))**2; py=-520+(BASE_Y+520)*u
         sway=math.sin(t*3.2)*7*(1-u)+0.0
     else:
         k=t-T_LAND; py=BASE_Y+ (-10*math.sin(min(k,0.35)/0.35*math.pi) if k<0.35 else 0); sway=0
@@ -117,7 +117,7 @@ def frame(t):
     rw=round(12*SS); d.ellipse([EYE[0]-ER,EYE[1]-ER,EYE[0]+ER,EYE[1]+ER],fill=RED); d.ellipse([EYE[0]-ER+rw,EYE[1]-ER+rw,EYE[0]+ER-rw,EYE[1]+ER-rw],fill=BG)
     pr=round(56*SS)
     blink = 1.0
-    if 2.05<t<2.25: blink=max(0.12,abs((t-2.15)/0.1))
+    if 2.8<t<3.0: blink=max(0.12,abs((t-2.9)/0.1))
     d.ellipse([ex-pr,ey-pr*blink,ex+pr,ey+pr*blink],fill=RED)
     if blink>0.5: hr=round(16*SS); d.ellipse([ex+15*SS-hr,ey-18*SS*blink-hr,ex+15*SS+hr,ey-18*SS*blink+hr],fill=BG)
     # --- wordmark (voice: بصيرة at 87.45 => t≈0)
@@ -133,7 +133,7 @@ def frame(t):
         edge=min(40,tag.width-cut) if r<1 else 0
         if edge>0: ta[:,cut:cut+edge,3]=(ta[:,cut:cut+edge,3]*np.linspace(0,1,edge)[None,:]).astype(np.uint8)
         img.alpha_composite(Image.fromarray(ta),((W-tag.width)//2,TY))
-    c=ease_out((t-2.6)/0.6)
+    c=ease_out((t-3.3)/0.6)
     if c>0:
         ca=np.array(cats); ca[...,3]=(ca[...,3]*c).astype(np.uint8)
         img.alpha_composite(Image.fromarray(ca),((W-cats.width)//2,CY+round(12*(1-c))))
@@ -147,7 +147,7 @@ def frame(t):
     else:
         k=(t-T_LAND-0.1)/0.9; k=min(k,1)
         if k<1:
-            can,lp2,rp2=canopy(1.25,squash=max(0.25,1-0.8*k),alpha=1-ease_io(k))
+            can,lp2,rp2=canopy(1.45,squash=max(0.25,1-0.8*k),alpha=1-ease_io(k))
             cxo=px-(lp2[0]+rp2[0])/2-90*ease_io(k); cyo=by+SHL[1]-lp2[1]-105+150*ease_io(k)
         else: can=None
         risers=False
@@ -163,7 +163,7 @@ def frame(t):
     # drop shadow on landing
     if t>T_LAND-0.4:
         sh=Image.new("RGBA",(W,H),(0,0,0,0)); ds=ImageDraw.Draw(sh)
-        k=min(1,(t-(T_LAND-0.4))/0.4); w=60*k
+        k=min(1,(t-(T_LAND-0.4))/0.4); w=75*k
         ds.ellipse([px-w,BASE_Y-6,px+w,BASE_Y+4],fill=(0,0,0,int(50*k)))
         img.alpha_composite(sh.filter(ImageFilter.GaussianBlur(4)))
     img.alpha_composite(layer)

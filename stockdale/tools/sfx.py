@@ -3,7 +3,7 @@ from scipy.io import wavfile
 from scipy import signal
 import basira_sound as S
 from basira_sound import t2i, env, bandnoise, lownoise, norm, rng, SR
-DUR=92.0
+DUR=92.5
 _,voice=wavfile.read("voice_90s.wav"); voice=np.concatenate([voice.astype(np.float32),np.zeros(t2i(DUR)-len(voice),np.float32)])
 sfx=np.zeros_like(voice)
 venv=np.convolve(np.abs(voice),np.ones(t2i(.15))/t2i(.15),mode="same")
@@ -101,16 +101,16 @@ add(76.0,S.pop(db=-24),duck=False)
 add(78.0,alarm(1.7))                       # alarm clock
 add(80.6,buzz()); add(81.3,buzz())         # phone
 add(83.4,S.zap(db=-26),duck=False); add(83.5,chain(db=-27)); add(83.6,buzz(db=-28))
-add(83.4,S.drone(8.6,db=-32))              # ending
+add(83.4,S.drone(9.1,db=-32))              # ending
 steps(85.5,87.3)                           # walking out
-add(87.6,S.whoosh(1.4,db=-29))             # parachute drifting down onto the logo
-for t in (88.1,88.6,89.05): add(t,S.shuffle(db=-34),duck=False)   # canopy flutter
-add(89.45,thud(db=-22)); add(89.5,S.shuffle(db=-28),duck=False)  # landing on the letter
-add(89.6,S.whoosh(0.7,db=-33))             # canopy collapses
-add(89.6,S.ding(db=-27))                   # the eye blinks
-add(90.1,S.pop(db=-30),duck=False)         # categories line
+add(87.6,S.whoosh(2.0,db=-29))             # parachute drifting down onto the logo
+for t in (88.2,88.9,89.6): add(t,S.shuffle(db=-34),duck=False)   # canopy flutter
+add(90.2,thud(db=-21)); add(90.25,S.shuffle(db=-28),duck=False)  # landing on the letter
+add(90.35,S.whoosh(0.8,db=-33))             # canopy collapses
+add(90.3,S.ding(db=-27))                   # the eye blinks
+add(90.8,S.pop(db=-30),duck=False)         # categories line
 
 m=voice+1.4*sfx+S.room(DUR).astype(np.float32)
 n=t2i(1.0); m[-n:]*=np.linspace(1,0,n)
 m=0.95*np.tanh(m/0.95)
-wavfile.write("mix_92s.wav",SR,m.astype(np.float32))
+wavfile.write("mix_925.wav",SR,m.astype(np.float32))
