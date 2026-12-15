@@ -7,7 +7,7 @@ from scipy import ndimage
 SRC="/mnt/project-files/basira/short6/src3/"
 ORDER=[("facade_park",0,1752),("facade_cafe",68,1682),("facade_university",100,1650),
        ("facade_library",95,1580),("facade_pharmacy",68,1682),("lab",97,1752)]
-Y0,Y1,GROUND=848,2165,2085
+Y0,Y1,GROUND=640,2165,2085
 S=0.62
 def key(n):
     a=np.asarray(Image.open(SRC+n+".jpg").convert("RGB")).astype(np.float32)
@@ -28,8 +28,10 @@ parts=[]
 for n,x0,x1 in ORDER:
     p=key(n)[Y0:Y1,x0:x1].copy()
     if n=="facade_park":                       # let the tree tops thin out into the sky instead of a hard cut
-        ramp=np.linspace(1,0,220)[None,:]; rows=slice(0,1500-Y0)
-        p[rows,-220:,3]=(p[rows,-220:,3]*ramp).astype(np.uint8)
+        ramp=np.linspace(1,0,220)[None,:]
+        rr=np.arange(p.shape[0])[:,None]+Y0
+        f=np.clip((1530-rr)/140,0,1)                 # full fade high in the canopy, none at the fence
+        p[:,-220:,3]=(p[:,-220:,3]*(1-f*(1-ramp))).astype(np.uint8)
     parts.append(p)
 w=sum(p.shape[1] for p in parts); street=np.zeros((Y1-Y0,w,4),np.uint8); x=0; xs=[]
 for p in parts:
