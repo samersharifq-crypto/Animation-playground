@@ -22,38 +22,38 @@ TORN = 0.6         # torn-paper wipe (s)
 # (clip, start, end, speed, grade)   -- timings fitted to the script's lines
 SHOTS = [
     # Part 1: the mouse story (natural colour)
-    ("shot01.mp4",    3.9, 7.9, 1.0, "none"),   # one injection, the leap
-    ("shot02.mp4",    0.6, 3.6, 1.0, "none"),   # chase, head-on
-    ("shot03.mp4",    3.9, 6.5, 1.0, "none"),   # "and the strange thing?"
-    ("shot04.mp4",    0.0, 6.5, 2.1, "none"),   # a year passes
-    ("shot05.mp4",    0.0, 8.0, 2.1, "none"),   # a week of injections
-    ("shot06.mp4",    1.0, 6.5, 1.6, "none"),   # runs more every day
-    ("shot07.mp4",    0.4, 6.5, 1.5, "none"),   # they stopped... it stopped
-    ("shot08.mp4",    0.0, 6.5, 2.0, "none"),   # a whole lifetime
-    ("shot09_r2.mp4", 1.0, 4.9, 1.0, "none"),   # ...and yet it came back
-    ("shot10.mp4",    3.2, 7.9, 1.1, "none"),   # the brain keeps the memory
+    ("shot01.mp4",    4.3, 7.7, 1.0, "none"),   # one injection, the leap
+    ("shot02.mp4",    0.8, 3.4, 1.0, "none"),   # chase, head-on
+    ("shot03.mp4",    4.1, 6.5, 1.0, "none"),   # "and the strange thing?"
+    ("shot04.mp4",    0.0, 6.5, 2.5, "none"),   # a year passes
+    ("shot05.mp4",    0.0, 8.0, 2.5, "none"),   # a week of injections
+    ("shot06.mp4",    1.0, 6.5, 1.95, "none"),  # runs more every day
+    ("shot07.mp4",    1.4, 6.5, 1.5, "none"),   # they stopped... it stopped
+    ("shot08.mp4",    0.0, 6.5, 2.3, "none"),   # a whole lifetime
+    ("shot09_r2.mp4", 1.5, 4.9, 1.0, "none"),   # ...and yet it came back
+    ("shot10.mp4",    3.6, 7.6, 1.1, "none"),   # the brain keeps the memory
     # Part 2: the price (blue)
-    ("shot11.mp4",    0.3, 5.0, 1.4, "blue"),   # this is the price
-    ("shot12.mp4",    0.5, 5.9, 1.5, "blue"),   # when we stop...
-    ("shot13.mp4",    1.2, 4.6, 1.2, "blue"),   # the scale tilts to pain
-    ("shot14.mp4",    0.4, 5.0, 1.3, "blue"),   # anxiety, irritability
-    ("shot15.mp4",    0.6, 5.0, 1.3, "blue"),   # insomnia, distress
-    ("shot16.mp4",    1.2, 4.6, 1.0, "blue"),   # we go back... (tug of war)
-    ("shot16.mp4",    5.0, 8.0, 1.0, "blue"),   # ...only to stop the pain
+    ("shot11.mp4",    0.3, 5.0, 1.6, "blue"),   # this is the price
+    ("shot12.mp4",    0.3, 6.0, 1.9, "blue"),   # when we stop...
+    ("shot13.mp4",    1.4, 4.6, 1.25, "blue"),  # the scale tilts to pain
+    ("shot14.mp4",    0.4, 5.0, 1.5, "blue"),   # anxiety, irritability
+    ("shot15.mp4",    0.6, 5.0, 1.5, "blue"),   # insomnia, distress
+    ("shot16.mp4",    1.6, 4.4, 1.0, "blue"),   # we go back... (tug of war)
+    ("shot16.mp4",    5.2, 8.0, 1.0, "blue"),   # ...only to stop the pain
     # Part 3: the good news (gold)
-    ("shot17.mp4",    0.0, 8.0, 1.8, "gold"),   # if we wait long enough
-    ("shot18.mp4",    0.5, 6.5, 1.6, "gold"),   # the scale becomes level
-    ("shot19.mp4",    0.0, 3.2, 1.0, "gold"),   # a walk
-    ("shot20.mp4",    0.3, 3.3, 1.0, "gold"),   # a sunrise
-    ("shot21.mp4",    0.5, 7.0, 1.6, "gold"),   # a meal with friends
-    ("shot22.mp4",    2.0, 8.0, 1.6, "gold"),   # a new road
-    ("shot23.mp4",    0.8, 7.0, 1.3, "gold"),   # the next chapter
+    ("shot17.mp4",    0.0, 8.0, 2.2, "gold"),   # if we wait long enough
+    ("shot18.mp4",    1.0, 6.5, 1.8, "gold"),   # the scale becomes level
+    ("shot19.mp4",    0.0, 2.8, 1.0, "gold"),   # a walk
+    ("shot20.mp4",    0.5, 3.1, 1.0, "gold"),   # a sunrise
+    ("shot21.mp4",    0.5, 7.0, 1.9, "gold"),   # a meal with friends
+    ("shot22.mp4",    2.4, 8.0, 1.75, "gold"),  # a new road
+    ("shot23.mp4",    0.8, 7.0, 1.4, "gold"),   # the next chapter
 ]
 TORN_BEFORE = 17   # index in SHOTS of the first gold shot
 TAIL = 1.2         # fade to black at the end (s)
 
 # blur the calendar print in shot 5 (pixels of the 768x1344 source)
-BLUR = {"shot05.mp4": (220, 0, 500, 460)}
+BLUR = {"shot05.mp4": [(226, 0, 530, 250), (226, 250, 214, 210)]}
 
 GRADE = {
     "none": "eq=saturation=1.02",
@@ -76,9 +76,14 @@ def make_segment(i, shot):
     out = f"{TMP}/seg{i:02d}.mp4"
     pre = ""
     if clip in BLUR:
-        x, y, w, h = BLUR[clip]
-        pre = (f"split[m][c];[c]crop={w}:{h}:{x}:{y},boxblur=14:2[bl];"
-               f"[m][bl]overlay={x}:{y},")
+        boxes = BLUR[clip]
+        n = len(boxes)
+        pre = f"split={n + 1}[m0]" + "".join(f"[c{k}]" for k in range(n)) + ";"
+        for k, (x, y, w, h) in enumerate(boxes):
+            pre += f"[c{k}]crop={w}:{h}:{x}:{y},boxblur=14:2[b{k}];"
+        for k, (x, y, w, h) in enumerate(boxes):
+            pre += f"[m{k}][b{k}]overlay={x}:{y}[m{k + 1}];"
+        pre += f"[m{n}]"
     vf = (f"[0:v]{pre}trim=start={a}:end={b},setpts=(PTS-STARTPTS)/{sp},"
           f"scale={W}:{H}:flags=lanczos,fps={FPS},{GRADE[grade]},format=yuv420p[v]")
     run(["ffmpeg", "-loglevel", "error", "-y", "-i", src, "-filter_complex", vf,
@@ -87,9 +92,11 @@ def make_segment(i, shot):
 
 
 # Torn-paper wipe: B rises from the bottom behind a ragged cream paper edge.
-TORN_EXPR = ("if(gt(Y,(1-P)*(H+160)-80+26*sin(X/11)+14*sin(X/5.3+2)+9*sin(X/2.1)),B,"
-             "if(gt(Y,(1-P)*(H+160)-80+26*sin(X/11)+14*sin(X/5.3+2)+9*sin(X/2.1)-22),"
-             "if(eq(PLANE,0),228,if(eq(PLANE,1),124,134)),A))")
+# xfade's P runs from 1 (only A) to 0 (only B). The paper edge climbs from
+# below the frame to above it, so B is uncovered from the bottom up.
+EDGE = "(P*(H+200)-100+34*sin(X/37)+16*sin(X/13+1.7)+6*sin(X/5+0.4))"
+TORN_EXPR = (f"if(gt(Y,{EDGE}),B,"
+             f"if(gt(Y,{EDGE}-30),if(eq(PLANE,0),226,if(eq(PLANE,1),122,134)),A))")
 
 
 def main():
