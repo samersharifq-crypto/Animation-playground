@@ -1,15 +1,16 @@
 # Short 6 v4, scene 1 (poster style), revision 2:
 # wide injection -> push-in to the mouse in her hands (needle in shot) -> eyes widen -> leap -> chase down one continuous street
-import sys, math, json, functools
+import sys, os, math, json, functools
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 from scipy import ndimage
-sys.path.insert(0, "/mnt/project-files/basira/short6/code")
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
 import cine as C
 
 W, H, FPS = 1080, 1920, 24
-CUT = "/home/user/v4/cut/"
-FD = "/mnt/project-files/basira/short6/font/"
+CUT = HERE + "/cut4/"
+FD = HERE + "/../font/"
 BROWN = (60, 40, 28)
 S_LAB, ST_Y0 = 0.62, 700                         # street strip scale and top (source row 848)
 FEET = 1700

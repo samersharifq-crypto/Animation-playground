@@ -1,10 +1,11 @@
 # key the sky out of the six facades, crop each at a clean vertical break, join them into one street strip
 # left to right: park, cafe, university, library, pharmacy, lab. Writes cut/street.png and cut/street.json
-import json
+import json, os
 import numpy as np
 from PIL import Image
 from scipy import ndimage
-SRC="/mnt/project-files/basira/short6/src3/"
+HERE=os.path.dirname(os.path.abspath(__file__))
+SRC=HERE+"/../src3/"; OUT=HERE+"/cut4/"
 ORDER=[("facade_park",0,1752),("facade_cafe",68,1682),("facade_university",100,1650),
        ("facade_library",95,1580),("facade_pharmacy",68,1682),("lab",97,1752)]
 Y0,Y1,GROUND=848,2165,2085
@@ -43,7 +44,8 @@ for x in xs[1:]:
 a=np.asarray(sh).copy(); a[...,3]=np.minimum(a[...,3],np.asarray(im)[...,3]); sh=Image.fromarray(a)
 im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(1.2)))
 im=im.resize((int(im.width*S),int(im.height*S)),Image.LANCZOS)
-im.save("/home/user/v4/cut/street.png")
+im.save(OUT+"street.png")
 lay={"starts":[x*S for x in xs],"widths":[p.shape[1]*S for p in parts],"origin_x":[ (xs[i]-ORDER[i][1])*S for i in range(len(xs))],"names":[o[0] for o in ORDER]}
-json.dump(lay,open("/home/user/v4/cut/street.json","w")); print(im.size,lay)
-prev=Image.new("RGBA",im.size,(240,225,196,255)); prev.alpha_composite(im); prev.convert("RGB").resize((im.width//4,im.height//4)).save("/tmp/ref6/street.jpg")
+json.dump(lay,open(OUT+"street.json","w")); print(im.size,lay)
+if os.environ.get("PREV"):
+    prev=Image.new("RGBA",im.size,(240,225,196,255)); prev.alpha_composite(im); prev.convert("RGB").resize((im.width//4,im.height//4)).save(os.environ["PREV"])
