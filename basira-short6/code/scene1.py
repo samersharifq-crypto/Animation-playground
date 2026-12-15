@@ -1,5 +1,6 @@
 # Short 6 v4, scene 1 (poster style), revision 2:
-# wide injection -> push-in to the mouse in her hands (needle in shot) -> eyes widen -> leap -> chase down one continuous street
+# wide -> push-in to her hands -> close on the mouse: a syringe comes in, its tip touches the back, the gold dose goes in
+# and glows through the mouse -> syringe out -> eyes widen -> leap -> chase down one continuous street
 import sys, os, math, json, functools
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
@@ -16,7 +17,10 @@ S_LAB, ST_Y0 = 0.62, 700                         # street strip scale and top (s
 FEET = 1700
 LAYOUT = json.load(open(CUT + "street.json"))
 LAB_O = LAYOUT["origin_x"][-1]                   # street px where the lab's original x=0 sits
-T_PUSH, T_HOLD, T_START, T_CROUCH, T_LEAP, T_CHASE = 1.2, 1.9, 2.45, 3.3, 3.45, 3.95
+T_PUSH, T_HOLD = 1.2, 1.9
+T_IN, T_TOUCH, T_PRESS, T_OUT = 2.05, 2.55, 2.7, 3.35            # syringe enters, touches, plunger down, pulls away
+T_START = 3.65
+T_CROUCH, T_LEAP, T_CHASE = T_START + 0.85, T_START + 1.0, T_START + 1.5
 V, RAMP = 820.0, 0.5
 
 def L(n): return Image.open(CUT + n + ".png").convert("RGBA")
@@ -117,10 +121,12 @@ def inj_src(q):
 
 def wp(s0, x0, y0, sx, sy): return (x0 + sx * s0, y0 + sy * s0)    # source px -> world px
 
+MOUSE_C = (88, 418)                              # mouse body centre (source px)
+K2 = 1.45                                        # how much closer than the hands framing for the injection
 def cam_inj(t):
     s0, x0, y0 = inj_layout()
     base = (540.0, 1250.0)
-    hands = wp(s0, x0, y0, 235, 470); head = wp(s0, x0, y0, 135, 425)
+    hands = wp(s0, x0, y0, 235, 470); head = wp(s0, x0, y0, 135, 425); body = wp(s0, x0, y0, *MOUSE_C)
     kc = 2.3 / s0                                                   # close framing: 470 source px across the frame
     if t < T_PUSH:
         return 1 + 0.06 * C.eio(t / T_PUSH), base, base
@@ -128,14 +134,86 @@ def cam_inj(t):
         u = (t - T_PUSH) / (T_HOLD - T_PUSH); e = C.eio(u)
         k = math.exp(math.log(1.06) + (math.log(kc) - math.log(1.06)) * e)
         return k, (C.lerp(base[0], hands[0], e), C.lerp(base[1], hands[1], e)), (540.0, C.lerp(1250, 1000, e))
+    TB = (400.0, 1060.0)                                            # mouse left of centre: room for the syringe on the right
     if t < T_START:
-        return kc * (1 + 0.04 * C.eio((t - T_HOLD) / (T_START - T_HOLD))), hands, (540.0, 1000.0)
+        e = C.eio((t - T_HOLD) / 0.55)
+        k = math.exp(math.log(kc) + math.log(K2) * e) * (1 + 0.035 * C.eio((t - T_HOLD - 0.55) / (T_START - T_HOLD - 0.55)))
+        return k, (C.lerp(hands[0], body[0], e), C.lerp(hands[1], body[1], e)), (C.lerp(540, TB[0], e), C.lerp(1000, TB[1], e))
     v = t - T_START; e = C.eo(v / 0.25)
-    k = kc * 1.04 * (1 + 0.5 * e)
-    F = (C.lerp(hands[0], head[0], e), C.lerp(hands[1], head[1], e)); T = (C.lerp(540, 470, e), C.lerp(1000, 980, e))
+    k = kc * K2 * 1.035 * (1 + 0.12 * e)
+    F = (C.lerp(body[0], head[0], e), C.lerp(body[1], head[1], e)); T = (C.lerp(TB[0], 470, e), C.lerp(TB[1], 980, e))
     if v < 0.5:
         sh = 9 * (1 - v / 0.5); T = (T[0] + sh * (-1) ** int(t * 24), T[1] + sh * (-1) ** (int(t * 24) // 2))
     return k, F, T
+
+# ------------------------------------------------------------------ the syringe (drawn here, same ink and paper look as the paintings)
+TIP = (58, 390)                                  # tip rests on the fur line of the back: it touches, nothing goes in
+ANG = math.atan2(-0.25, 1.0)                     # from the tip back towards the hand off-frame, up and to the right
+INK, GLASS, GOLD = (92, 60, 40, 255), (236, 231, 214, 150), (226, 166, 58, 240)
+SS = 4                                           # sprite pixels per source px
+NL, HUBL, BL, FL, ROD = 62, 9, 115, 5, 150       # needle, hub, barrel, flange, rod lengths (source px)
+def syringe_sprite(p, glow=0.0):
+    """p: 0 full, 1 pressed empty. Tip at sprite (0, 22*SS), body along +x."""
+    Lx = (NL + HUBL + BL + FL + ROD + 12) * SS; Hy = 44 * SS; cy = 22 * SS
+    im = Image.new("RGBA", (Lx, Hy), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    X = lambda v: v * SS
+    b0 = NL + HUBL; b1 = b0 + BL
+    xs = b0 + 4 + (BL - 8) * 0.85 * (1 - p)                     # stopper front
+    # rod and thumb plate
+    d.rectangle((X(xs), cy - X(3), X(xs + ROD), cy + X(3)), fill=(178, 172, 158, 255), outline=INK, width=SS)
+    d.rounded_rectangle((X(xs + ROD), cy - X(13), X(xs + ROD + 5), cy + X(13)), X(2), fill=(196, 188, 168, 255), outline=INK, width=SS)
+    # barrel glass, liquid, stopper
+    d.rounded_rectangle((X(b0), cy - X(10), X(b1), cy + X(10)), X(3), fill=GLASS)
+    gold = tuple(int(C.lerp(GOLD[i], (250, 206, 110)[i], glow)) for i in range(3)) + (GOLD[3],)
+    if xs > b0 + 3: d.rectangle((X(b0 + 2), cy - X(8.5), X(xs), cy + X(8.5)), fill=gold)
+    d.rectangle((X(xs), cy - X(9), X(xs + 6), cy + X(9)), fill=(58, 44, 36, 255))
+    for i in range(1, 9):                                         # graduations
+        gx = X(b0 + 10 + i * 11); d.line((gx, cy - X(10), gx, cy - X(5 if i % 2 else 3)), fill=INK, width=SS)
+    d.line((X(b0 + 6), cy - X(6.5), X(b1 - 8), cy - X(6.5)), fill=(255, 252, 240, 170), width=int(SS * 1.6))   # glass highlight
+    d.rounded_rectangle((X(b0), cy - X(10), X(b1), cy + X(10)), X(3), outline=INK, width=int(SS * 1.3))
+    d.rounded_rectangle((X(b1), cy - X(18), X(b1 + FL), cy + X(18)), X(2), fill=(214, 206, 186, 255), outline=INK, width=SS)
+    # hub and needle
+    d.polygon([(X(NL), cy - X(2)), (X(b0), cy - X(4.5)), (X(b0), cy + X(4.5)), (X(NL), cy + X(2))], fill=(198, 184, 146, 255), outline=INK)
+    d.polygon([(0, cy), (X(NL), cy - X(0.9)), (X(NL), cy + X(0.9))], fill=(150, 150, 146, 255))
+    d.line((X(3), cy - X(0.2), X(NL), cy - X(0.6)), fill=(225, 225, 220, 255), width=max(1, SS // 2))
+    return im
+
+def put_syringe(c, p, glow, d_off, ox, oy, S):
+    """draw the syringe with its tip d_off source px back from TIP along its own axis"""
+    spr = syringe_sprite(p, glow)
+    ux, uy = math.cos(ANG), math.sin(ANG); vx, vy = -uy, ux
+    tx = ox + (TIP[0] + ux * d_off) * S; ty = oy + (TIP[1] + uy * d_off) * S
+    sc = S / SS; cy = 22 * SS
+    coef = (ux / sc, uy / sc, -(tx * ux + ty * uy) / sc, vx / sc, vy / sc, cy - (tx * vx + ty * vy) / sc)
+    lay = spr.transform((W, H), Image.AFFINE, coef, Image.BICUBIC)
+    sh = Image.new("RGBA", (W, H), (0, 0, 0, 0))                  # soft shadow a little below
+    sh.putalpha(lay.getchannel("A").point(lambda a: a * 0.22))
+    sh = sh.filter(ImageFilter.GaussianBlur(6 * S / 3))
+    c.alpha_composite(Image.composite(Image.new("RGBA", (W, H), (60, 40, 25, 255)), Image.new("RGBA", (W, H), (0, 0, 0, 0)), sh.getchannel("A")).transform(
+        (W, H), Image.AFFINE, (1, 0, -4 * S, 0, 1, -7 * S), Image.BICUBIC))
+    c.alpha_composite(lay)
+
+@functools.lru_cache(None)
+def mouse_mask():
+    a = np.asarray(L("inj_0")).astype(np.float32); b = np.asarray(L("inj_empty")).astype(np.float32)
+    m = (np.abs(a - b).sum(2) > 40) & (a[..., 3] > 100)
+    yy, xx = np.mgrid[0:a.shape[0], 0:a.shape[1]]
+    m &= (xx < 175) & (yy > 365) & (yy < 485)
+    m = ndimage.binary_opening(m, iterations=1)
+    return m
+
+def glow_layer(g):
+    """gold warmth spreading from the tip through the mouse, g in 0..1 (spread), returns RGBA in source px"""
+    m = mouse_mask(); h, w = m.shape
+    yy, xx = np.mgrid[0:h, 0:w]
+    r = np.hypot(xx - TIP[0], yy - TIP[1])
+    reach = 15 + 150 * C.eo(g)
+    inside = m * np.clip((reach - r) / 30, 0, 1)
+    halo = np.clip(ndimage.gaussian_filter(inside, 9) * 1.6 - inside, 0, 1)
+    al = inside * 0.2 + halo * 0.55
+    out = np.zeros((h, w, 4), np.float32); out[..., 0], out[..., 1], out[..., 2] = 255, 212, 110
+    out[..., 3] = np.clip(al, 0, 1) * 255
+    return Image.fromarray(out.astype(np.uint8), "RGBA")
 
 @functools.lru_cache(None)
 def world0(): return world(0.0)
@@ -158,21 +236,32 @@ def shot_inj(t, f):
     lay = src.transform((W, H), Image.AFFINE, (1 / S, 0, -ox / S, 0, 1 / S, -oy / S), Image.BICUBIC)
     if S > 1.2: lay = lay.filter(ImageFilter.UnsharpMask(1.4, 45, 3))
     c.alpha_composite(lay)
-    if 0.85 <= t < 1.2:                                             # the dose: warm spark at the needle
-        v = (t - 0.85) / 0.35
-        nx, ny = ox + 357 * S, oy + 452 * S
-        g = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(g)
-        r = 26 * k * (0.4 + 0.6 * C.eo(v * 2.5)) * (1 - 0.6 * max(0, v - 0.4))
-        d.ellipse((nx - r, ny - r, nx + r, ny + r), fill=(236, 180, 70, int(200 * (1 - v * 0.7))))
-        c.alpha_composite(g.filter(ImageFilter.GaussianBlur(10)))
-        d = ImageDraw.Draw(c)
-        for i in range(7):
-            a = i * 2 * math.pi / 7 + 0.3; r0 = 16 * k; r1 = r0 + 22 * k * C.eo(v * 3) * (1 - v)
-            d.line((nx + r0 * math.cos(a), ny + r0 * math.sin(a), nx + r1 * math.cos(a), ny + r1 * math.sin(a)),
-                   fill=(214, 150, 48, 255), width=max(2, int(3 * k)))
+    if T_PRESS <= t < T_OUT + 0.6:                                   # the dose glows through the mouse, then settles
+        g = (t - T_PRESS) / (T_OUT - T_PRESS + 0.15)
+        fade = 1 - C.cl((t - T_OUT - 0.1) / 0.5)
+        gl = glow_layer(min(g, 1.0)); gl.putalpha(gl.getchannel("A").point(lambda a: a * fade))
+        c.alpha_composite(gl.transform((W, H), Image.AFFINE, (1 / S, 0, -ox / S, 0, 1 / S, -oy / S), Image.BICUBIC))
+    if T_IN <= t < T_OUT + 0.35:                                     # the injection
+        if t < T_TOUCH: d_off = 330 * (1 - C.eo((t - T_IN) / (T_TOUCH - T_IN)))
+        elif t < T_OUT: d_off = 0.0
+        else: d_off = 330 * C.ein((t - T_OUT) / 0.35, 2.0)
+        p = C.eio((t - T_PRESS) / (T_OUT - T_PRESS - 0.1))
+        put_syringe(c, p, 0.5 * C.cl((t - T_PRESS) / 0.3), d_off, ox, oy, S)
+        if T_TOUCH <= t < T_TOUCH + 0.4:                             # the touch: a small gold spark at the tip
+            v = (t - T_TOUCH) / 0.4
+            nx, ny = ox + TIP[0] * S, oy + TIP[1] * S
+            gsp = Image.new("RGBA", (W, H), (0, 0, 0, 0)); dd = ImageDraw.Draw(gsp)
+            rr = 9 * S * (0.4 + 0.6 * C.eo(v * 2.5)) * (1 - 0.6 * max(0, v - 0.4))
+            dd.ellipse((nx - rr, ny - rr, nx + rr, ny + rr), fill=(240, 186, 74, int(190 * (1 - v * 0.7))))
+            c.alpha_composite(gsp.filter(ImageFilter.GaussianBlur(9)))
+            dd = ImageDraw.Draw(c)
+            for i in range(7):
+                a = i * 2 * math.pi / 7 + 0.3; r0 = 7 * S; r1 = r0 + 9 * S * C.eo(v * 3) * (1 - v)
+                dd.line((nx + r0 * math.cos(a), ny + r0 * math.sin(a), nx + r1 * math.cos(a), ny + r1 * math.sin(a)),
+                        fill=(214, 150, 48, 255), width=max(2, int(1.1 * S)))
     if t >= T_CROUCH:                                               # mouse tenses: tiny vibration before it jumps
         c = c.transform((W, H), Image.AFFINE, (1, 0, 4 * (-1) ** f, 0, 1, 0), Image.BICUBIC)
-    title(c, "حقنةٌ واحدة", t, 0.25, T_PUSH + 0.12)
+    title(c, "حقنةٌ واحدة", t, T_TOUCH + 0.05, T_START + 0.05, cy=1640)
     return c
 
 # ------------------------------------------------------------------ shot 2: the leap out of her hands
