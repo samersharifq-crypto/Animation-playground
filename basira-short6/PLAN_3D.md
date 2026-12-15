@@ -38,11 +38,11 @@ Soft 3D animated film in a vintage mid-century storybook style, warm muted cream
 | **D** العالِم | `an older grey-haired scientist with round glasses, white lab coat and dark red trousers` | `src3/inj.jpg`, `src3/run.jpg` |
 | **M** الفأر | `a small grey lab mouse with pink ears and very expressive big eyes` | `src3/mouse.jpg` |
 | **OM** الفأر العجوز | `the same mouse grown old, paler grey fur and white whiskers` | `src3/mouse.jpg`, `src/M6_oldmouse_fix.jpg` |
-| **S** سامي | `a young man with short dark hair, a light shirt and dark trousers` (نثبّت الوصف بعد ورقة المرجع) | R1 |
-| **G** الكائنات السود | `small round fuzzy black felt creatures with big white button eyes and thin black arms and legs` | R2 |
-| **F** الأصدقاء | `three friends of the young man` | R4 |
+| **S** سامي | `a young man with short dark hair, a brown tweed blazer over a cream knit sweater, dark brown trousers and brown shoes` | R1 (`src4/R1_sami.jpg`) |
+| **G** الكائنات السود | `small round fuzzy black felt creatures with big white button eyes and thin black arms and legs` | R2 (`src4/R2_gremlins.jpg`) |
+| **F** الأصدقاء | `three friends of the young man: a woman with wavy brown hair in a sage green jacket, a man in a rust brown jacket, and a woman with her hair in a bun in a camel coat` | R4 (`src4/R4_friends.jpg`) |
 
-**الخطوة ٠ (قبل التوليد):** سامي والكائنات والأرجوحة والأصدقاء ليس لهم صور بأسلوب الملصق بعد.
+**الخطوة ٠ (تمّت واعتُمدت، الصور في `src4/`؛ R3 = `src4/R3_seesaw.jpg`):** كانت هذه الشخصيات بلا صور بأسلوب الملصق، فولّدناها:
 نولّد لها ٤ صور مرجعية بأسلوب الملصق، وتعتمدها أنت، ثم نستعملها في كل لقطاتها:
 - **R1 سامي:** ورقة وجوه ووقفات لسامي بأسلوب الملصق، فيها تعابير: قلق، غضب، تعب، ابتسامة (من `src/P8_hard_days.jpg` + `src3/run.jpg` للأسلوب).
 - **R2 الكائنات:** ورقة الكائنات السود بأسلوب الملصق، بوجوه ماكرة ومشاغبة (من `src/G6_gremlins.jpg`).
