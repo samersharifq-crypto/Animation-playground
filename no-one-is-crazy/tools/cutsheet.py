@@ -10,13 +10,21 @@ name = sys.argv[4] if len(sys.argv) > 4 else 'piece'
 os.makedirs(out, exist_ok=True)
 im = Image.open(src).convert('RGB'); W, H = im.size
 hsv = np.asarray(im.convert('HSV')).astype(int)
-m = (hsv[..., 1] > 38) | (hsv[..., 2] < 170)
+S, V = int(os.environ.get('SAT', 38)), int(os.environ.get('VAL', 170))
+m = (hsv[..., 1] > S) | (hsv[..., 2] < V)
 m = ndimage.binary_closing(m, iterations=4); m = ndimage.binary_fill_holes(m); m = ndimage.binary_opening(m, iterations=2)
 lab, _ = ndimage.label(m); k = 0
 for i, sl in enumerate(ndimage.find_objects(lab)):
     if (lab[sl] == i + 1).sum() < min_area: continue
     y0, y1 = max(sl[0].start - 6, 0), min(sl[0].stop + 6, H); x0, x1 = max(sl[1].start - 6, 0), min(sl[1].stop + 6, W)
-    a = Image.fromarray(((lab[y0:y1, x0:x1] == i + 1) * 255).astype('uint8')).filter(ImageFilter.GaussianBlur(1.2))
+    mk = (lab[y0:y1, x0:x1] == i + 1)
+    if os.environ.get('HULL'):  # fill bites along pale edges with the convex hull
+        from scipy.spatial import ConvexHull
+        from PIL import ImageDraw
+        pts = np.argwhere(mk)[:, ::-1]; hv = pts[ConvexHull(pts).vertices]
+        hm = Image.new('L', (mk.shape[1], mk.shape[0]), 0); ImageDraw.Draw(hm).polygon([tuple(map(int, q)) for q in hv], fill=255)
+        mk = np.asarray(hm) > 0
+    a = Image.fromarray((mk * 255).astype('uint8')).filter(ImageFilter.GaussianBlur(1.2))
     p = im.crop((x0, y0, x1, y1)).convert('RGBA'); p.putalpha(a)
     k += 1; p.save(f'{out}/{name}-{k:02d}.png'); print(name, k, p.size)
 fs = sorted(glob.glob(f'{out}/*.png'))
