@@ -9,8 +9,11 @@ Every shot plays at natural speed (no speed-ups). Each SHOT is
 except the cut from the price part (blue) to the good-news part (gold), which is
 a torn-paper wipe. No on-screen text.
 
-Sound: a few natural effects only (mouse squeaks and scurrying, footsteps, the
-light switch, a fall, birds, a cup, a page), placed on the picture in SFX.
+Sound: natural effects only, no music. SFX below holds the first pass (mouse
+squeaks and scurrying, footsteps, the light switch, a fall, birds, a cup, a
+page); code/foley.py adds the second (wind and leaves, calendar pages, the
+rocking chair, the bill and the creatures' voices, the phone and the mug, the
+bed, the seesaw and the stone, the panting scientists, the dinner, the forest).
 
 Outputs:
   short6_3d_full.mp4         the whole video with the effects
@@ -258,6 +261,10 @@ def render_sfx(total, starts):
                 place(buf, footstep(lib["thud"], 1.4 - 0.35 * k), at(src_t + dt), g)
         else:
             place(buf, lib[kind], at(src_t), g)
+    # the second pass: wind, creaks, voices, paper, table sounds (code/foley.py)
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import foley
+    foley.render(buf, starts)
     # gentle fades at both ends, then a safety limiter
     buf = np.tanh(buf * 1.2) / 1.2
     return buf
