@@ -141,6 +141,7 @@ const CUTS = [
   ...[1,2,3,4,5,6,7,8,9,10].map(i => `E8-ball-${String(i).padStart(2,'0')}`),
   ...[1,2,3,4,5,6,7,8,9,10].map(i => `E9-desk-${String(i).padStart(2,'0')}`)];
 const IMG = {};
+const CLIP_S6 = 68;   // frames in web/clip-S6/
 function load(n, ext) {
   return new Promise(res => { const im = new Image(); im.decoding = 'async'; im.onload = () => { IMG[n] = im; res(); }; im.onerror = () => { console.warn('missing', n); res(); }; im.src = `web/${n}.${ext}`; });
 }
@@ -251,9 +252,9 @@ function p1_kitchen(g, lt, d) {           // «في أمريكا…» the man un
   spot(g, 560, 1000, 520, 760, { dark: .55 });
 }
 function p1_hand(g, lt, d) {              // «تنفق الأسر الأقل دخلًا…» the scratching hand
-  push(g, 'S6', lt, d, 1.08, 1.25, [.45, .62], [.5, .62]);
-  const R = mulberry32(11);
-  g.save(); for (let i = 0; i < 26; i++) { const t = (lt * 1.6 + R()) % 1, x = 560 + (R() - .3) * 200 + t * (R() * 260), y = 1120 - t * 140 + t * t * 420; g.globalAlpha = (1 - t) * .9; g.fillStyle = '#cfd3d6'; g.fillRect(x, y, 5 + R() * 6, 2 + R() * 3); } g.restore();
+  // a generated video clip (clips/S6-scratch.mp4) played as a frame sequence at 24 fps, with a slow push on top
+  const f = Math.min(CLIP_S6 - 1, Math.floor(lt * 24));
+  push(g, `S6c-${String(f + 1).padStart(3, '0')}`, lt, d, 1.0, 1.12, [.4, .6], [.45, .62]);
 }
 function p1_412(g, lt, d) {               // «قرابة 412 دولارًا في السنة… على تذاكر اليانصيب»
   push(g, 'B1', lt, d, 1.05, 1.12, [.5, .5], [.52, .48], { filter: 'brightness(.72) sepia(.2)' });
@@ -605,7 +606,8 @@ buildGrain();
 const fontLoads = [`700 80px "Reem Kufi"`, `500 80px "Reem Kufi"`, `700 80px "Aref Ruqaa"`, `500 40px "Tajawal"`, `600 40px "Oswald"`].map(f => document.fonts.load(f, 'لا أحد مجنون 1950'));
 Promise.all([
   Promise.race([Promise.all(fontLoads).catch(() => {}), new Promise(r => setTimeout(r, 4000))]),
-  ...SCENES.map(n => load(n, 'jpg')), ...CUTS.map(n => load(n, 'webp')),
+  ...SCENES.map(n => load(n, 'jpg')),
+  ...Array.from({ length: CLIP_S6 }, (_, i) => new Promise(res => { const n = String(i + 1).padStart(3, '0'), im = new Image(); im.onload = () => { IMG[`S6c-${n}`] = im; res(); }; im.onerror = res; im.src = `web/clip-S6/${n}.jpg`; })), ...CUTS.map(n => load(n, 'webp')),
 ]).then(() => {
   ready = true; document.getElementById('loading').remove(); window.__ready = true;
   if (q.has('t')) T = +q.get('t');
