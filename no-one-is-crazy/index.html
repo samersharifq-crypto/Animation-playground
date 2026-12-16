@@ -1,0 +1,614 @@
+<!doctype html>
+<html lang="ar">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>لا أحد مجنون</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@500;700&family=Aref+Ruqaa:wght@400;700&family=Tajawal:wght@500;800&family=Oswald:wght@600&display=swap" rel="stylesheet">
+<style>
+  :root { --bg: #0b0a09; --ink: #f1ebe2; --line: rgba(241,235,226,.22); --accent: #d8262b; --btn: #1d1915; color-scheme: dark; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); overflow: hidden; }
+  #wrap { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+    padding-block: 12px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  #stage { position: relative; background: #000; box-shadow: 0 20px 60px rgba(0,0,0,.55); max-width: 100%; }
+  #art { display: block; width: 100%; height: 100%; }
+  #controls { display: flex; align-items: center; gap: 10px; direction: ltr; font: 500 13px/1 system-ui, sans-serif; max-width: 100%; }
+  #controls button { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line); background: var(--btn); color: var(--ink); font-size: 15px; cursor: pointer; display: grid; place-items: center; flex: none; }
+  #controls button:hover { border-color: rgba(241,235,226,.55); }
+  #controls button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  #controls button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+  #bar { position: relative; flex: 1; min-width: 0; height: 28px; cursor: pointer; touch-action: none; }
+  #bar::before { content: ""; position: absolute; left: 0; right: 0; top: 13px; height: 2px; border-radius: 2px; background: var(--line); }
+  #fill { position: absolute; left: 0; top: 13px; height: 2px; width: 0; border-radius: 2px; background: var(--accent); }
+  #time { font-variant-numeric: tabular-nums; opacity: .7; min-width: 74px; text-align: right; }
+  #loading { position: absolute; inset: 0; display: grid; place-items: center; font: 400 15px system-ui, sans-serif; color: rgba(241,235,226,.6); }
+</style>
+</head>
+<body>
+<main id="wrap">
+  <div id="stage">
+    <canvas id="art" width="1080" height="1920" role="img" aria-label="لا أحد مجنون: شورت وثائقي عن الفصل الأول من كتاب سيكولوجية المال"></canvas>
+    <div id="loading">…</div>
+  </div>
+  <div id="controls">
+    <button id="pp" aria-label="إيقاف مؤقت" title="Pause / Play (Space)">❚❚</button>
+    <button id="rp" aria-label="إعادة التشغيل" title="Replay">↺</button>
+    <button id="snd" aria-label="الصوت" aria-pressed="false" title="Sound (M)">♪</button>
+    <button id="cc" aria-label="نص التعليق" aria-pressed="true" title="Narration text (C)">ت</button>
+    <div id="bar" aria-label="Timeline"><div id="fill"></div></div>
+    <div id="time">0:00 / 1:26</div>
+  </div>
+</main>
+<audio id="music" src="soundtrack.m4a" preload="auto"></audio>
+<script>
+"use strict";
+/* =====================================================================
+   لا أحد مجنون — a documentary-style Short from chapter 1 of
+   «سيكولوجية المال» (Morgan Housel). Style: see STYLE.md and refs/.
+   Cinematic stills with slow camera pushes, a single spotlight, yellow
+   sticky notes with handwriting that writes itself on, red pins and
+   dashed arrows, huge glowing titles, a cork board, film grain.
+   Every frame is a pure function of time. Timings are provisional until
+   the narration is recorded: each scene's start comes from SC below.
+   ===================================================================== */
+const W = 1080, H = 1920;
+const art = document.getElementById('art');
+const ctx = art.getContext('2d');
+const BUF = document.createElement('canvas'); BUF.width = W; BUF.height = H;
+const bctx = BUF.getContext('2d');
+
+/* ---------------- helpers ---------------- */
+function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const lerp = (a, b, t) => a + (b - a) * t;
+const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+const ease = t => (t = clamp(t), t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+const easeOut = t => 1 - Math.pow(1 - clamp(t), 3);
+const easeIn = t => Math.pow(clamp(t), 3);
+const easeBack = t => { t = clamp(t); const c = 1.7; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); };
+const life = (lt, a, b, fi = .3, fo = .3) => Math.min(smooth(a, a + fi, lt), b == null ? 1 : 1 - smooth(b, b + fo, lt));
+const TAU = Math.PI * 2;
+function reset(g) { g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.shadowBlur = 0; g.shadowColor = 'transparent'; g.filter = 'none'; }
+
+/* ---------------- fonts ---------------- */
+const KUFI = '"Reem Kufi", "Tajawal", sans-serif';
+const HAND = '"Aref Ruqaa", "Amiri", serif';
+const SANS = '"Tajawal", "Noto Sans Arabic", sans-serif';
+const NUM = '"Oswald", "Impact", sans-serif';
+const RED = '#d3232a', INK = '#1c1814', PAPER = '#f2ebde';
+
+function font(o) { return `${o.w || 700} ${o.size || 60}px ${o.font || KUFI}`; }
+function txt(g, s, x, y, o = {}) {
+  const a = o.a ?? 1; if (a <= 0) return;
+  g.save(); g.globalAlpha *= a;
+  g.font = font(o); g.direction = o.ltr ? 'ltr' : 'rtl'; g.textAlign = o.al || 'center'; g.textBaseline = 'middle';
+  g.translate(x, y); if (o.rot) g.rotate(o.rot); if (o.sc && o.sc !== 1) g.scale(o.sc, o.sc);
+  if (o.glow) { g.shadowColor = o.glow; g.shadowBlur = o.blur ?? 40; }
+  else if (o.sh) { g.shadowColor = o.sh; g.shadowBlur = o.blur ?? 22; g.shadowOffsetY = 4; }
+  if (o.stroke) { g.lineWidth = o.stroke; g.strokeStyle = o.sc2 || '#000'; g.lineJoin = 'round'; g.strokeText(s, 0, 0); }
+  g.fillStyle = o.c || '#fff'; g.fillText(s, 0, 0, o.max || W - 80);
+  if (o.glow) { g.shadowBlur = (o.blur ?? 40) * .35; g.fillText(s, 0, 0, o.max || W - 80); }
+  g.restore();
+}
+// handwriting that writes itself on: a clip that grows in reading direction
+function writeOn(g, s, x, y, k, o = {}) {
+  if (k <= 0) return;
+  g.save(); g.font = font({ font: HAND, w: 700, ...o }); const tw = g.measureText(s).width + 20, th = (o.size || 60) * 1.6; g.restore();
+  g.save(); g.translate(x, y); if (o.rot) g.rotate(o.rot);
+  g.beginPath();
+  const wk = tw * clamp(k);
+  if (o.ltr) g.rect(-tw / 2, -th / 2, wk, th); else g.rect(tw / 2 - wk, -th / 2, wk, th);
+  g.clip();
+  txt(g, s, 0, 0, { font: HAND, w: 700, c: INK, ...o, rot: 0 });
+  g.restore();
+}
+// a pen stroke drawn from a to b (strike-through, underline)
+function stroke(g, x0, y0, x1, y1, k, o = {}) {
+  if (k <= 0) return; k = clamp(k);
+  g.save(); g.strokeStyle = o.c || RED; g.lineWidth = o.w || 9; g.lineCap = 'round'; g.globalAlpha *= o.a ?? 1;
+  g.beginPath(); g.moveTo(x0, y0);
+  const n = 16; for (let i = 1; i <= n * k; i++) { const t = i / n; g.lineTo(lerp(x0, x1, t) + Math.sin(t * 9) * 2, lerp(y0, y1, t) + Math.sin(t * 13) * 2); }
+  g.lineTo(lerp(x0, x1, k), lerp(y0, y1, k)); g.stroke(); g.restore();
+}
+// a dashed arrow that draws itself along a gentle curve
+function arrow(g, x0, y0, x1, y1, k, o = {}) {
+  if (k <= 0) return; k = clamp(k);
+  const cx = (x0 + x1) / 2 + (o.bend ?? 120), cy = (y0 + y1) / 2 - (o.bend ?? 120) * .3;
+  const P = t => [(1 - t) * (1 - t) * x0 + 2 * (1 - t) * t * cx + t * t * x1, (1 - t) * (1 - t) * y0 + 2 * (1 - t) * t * cy + t * t * y1];
+  g.save(); g.strokeStyle = o.c || PAPER; g.lineWidth = o.w || 7; g.lineCap = 'round'; g.setLineDash([22, 16]);
+  g.shadowColor = 'rgba(0,0,0,.5)'; g.shadowBlur = 8;
+  g.beginPath(); for (let i = 0; i <= 40 * k; i++) { const [x, y] = P(i / 40); i ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke();
+  if (k > .96) {
+    const [ax, ay] = P(1), [bx, by] = P(.94), an = Math.atan2(ay - by, ax - bx);
+    g.setLineDash([]); g.beginPath(); g.moveTo(ax - 34 * Math.cos(an - .5), ay - 34 * Math.sin(an - .5)); g.lineTo(ax, ay); g.lineTo(ax - 34 * Math.cos(an + .5), ay - 34 * Math.sin(an + .5)); g.stroke();
+  }
+  g.restore();
+}
+
+/* ---------------- images ---------------- */
+const SCENES = ['S1','S2','S3','S4','S5','S6','S7','S8','S9','S10','S11','S12','S13','S14','S15','S16','S17','S18','S19','S20','B1','B2','B3'];
+const PAGES = ['page-21','page-24','page-27','page-28','page-33','page-34','page-39','cover-top'];
+const CUTS = ['cover-brain',
+  ...[1,2,3,4,5,6,7,8].map(i => `E2-ticket-0${i}`),
+  ...[1,2,3,4,5,6,7,8,9,10,11,12].map(i => `E3-money-${String(i).padStart(2,'0')}`),
+  ...['02','03','05','09','10','12'].map(i => `E4-note-${i}`), ...['01','04','06','07','08','11','13','14'].map(i => `E4-pin-${i}`),
+  ...[1,2,3,4,5,6,7,8,9,10].map(i => `E5-paper-${String(i).padStart(2,'0')}`),
+  ...[1,2,3,4,5,6,7,8,9].map(i => `E6-home-0${i}`),
+  ...[1,2,3,4,5,6,7,8].map(i => `E7-photo-0${i}`),
+  ...[1,2,3,4,5,6,7,8,9,10].map(i => `E8-ball-${String(i).padStart(2,'0')}`),
+  ...[1,2,3,4,5,6,7,8,9,10].map(i => `E9-desk-${String(i).padStart(2,'0')}`)];
+const IMG = {};
+function load(n, ext) {
+  return new Promise(res => { const im = new Image(); im.decoding = 'async'; im.onload = () => { IMG[n] = im; res(); }; im.onerror = () => { console.warn('missing', n); res(); }; im.src = `web/${n}.${ext}`; });
+}
+// full-frame still with a camera: z = zoom, (fx, fy) = focus point in image fractions
+function still(g, n, z = 1, fx = .5, fy = .5, o = {}) {
+  const im = IMG[n]; if (!im) { g.fillStyle = '#222'; g.fillRect(0, 0, W, H); return; }
+  const s = Math.max(W / im.width, H / im.height) * z, sw = W / s, sh = H / s;
+  const sx = clamp(im.width * fx - sw / 2, 0, im.width - sw), sy = clamp(im.height * fy - sh / 2, 0, im.height - sh);
+  g.save(); if (o.filter) g.filter = o.filter; g.globalAlpha *= o.a ?? 1;
+  g.drawImage(im, sx, sy, sw, sh, (o.dx || 0), (o.dy || 0), W, H); g.restore();
+}
+// whole photo fitted at width w (no crop), centred on cx, cy
+function fit(g, n, cx, cy, w, o = {}) {
+  const im = IMG[n]; if (!im) return; const h = w * im.height / im.width;
+  g.save(); g.globalAlpha *= o.a ?? 1; if (o.filter) g.filter = o.filter;
+  g.shadowColor = 'rgba(0,0,0,.7)'; g.shadowBlur = 60; g.shadowOffsetY = 30;
+  g.drawImage(im, cx - w / 2, cy - h / 2, w, h); g.restore();
+}
+// a slow push across a scene's life: zoom z0→z1, focus drifts f0→f1
+function push(g, n, lt, d, z0, z1, f0 = [.5, .5], f1 = f0, o = {}) {
+  const k = ease(clamp(lt / d)); still(g, n, lerp(z0, z1, k), lerp(f0[0], f1[0], k), lerp(f0[1], f1[1], k), o);
+}
+// a cut-out centred at x,y, width w
+function cut(g, n, x, y, w, o = {}) {
+  const im = IMG[n]; if (!im || (o.a ?? 1) <= 0) return;
+  const h = w * im.height / im.width;
+  g.save(); g.globalAlpha *= o.a ?? 1; g.translate(x, y); if (o.rot) g.rotate(o.rot); if (o.s) g.scale(o.s, o.s);
+  if (o.shadow !== false) { g.shadowColor = o.shadow || 'rgba(0,0,0,.55)'; g.shadowBlur = o.sb ?? 26; g.shadowOffsetX = o.sx ?? 8; g.shadowOffsetY = o.sy ?? 16; }
+  if (o.filter) g.filter = o.filter;
+  g.drawImage(im, -w / 2, -h / 2, w, h); g.restore();
+}
+// a photographed page treated as evidence: print with border and shadow
+function doc(g, n, x, y, w, o = {}) {
+  const im = IMG[n]; if (!im || (o.a ?? 1) <= 0) return;
+  const cr = o.crop || [0, 0, 1, 1];
+  const sx = im.width * cr[0], sy = im.height * cr[1], sw = im.width * (cr[2] - cr[0]), sh = im.height * (cr[3] - cr[1]);
+  const h = w * sh / sw, b = o.border ?? 16;
+  g.save(); g.globalAlpha *= o.a ?? 1; g.translate(x, y); if (o.rot) g.rotate(o.rot); if (o.s) g.scale(o.s, o.s);
+  g.save(); g.shadowColor = 'rgba(0,0,0,.65)'; g.shadowBlur = 40; g.shadowOffsetX = 10; g.shadowOffsetY = 22;
+  g.fillStyle = '#efe7d6'; g.fillRect(-w / 2 - b, -h / 2 - b, w + 2 * b, h + 2 * b); g.restore();
+  g.filter = o.filter || 'sepia(.25) contrast(1.08) brightness(1.02)';
+  g.drawImage(im, sx, sy, sw, sh, -w / 2, -h / 2, w, h); g.restore();
+}
+// sticky note with a red pin; k = arrival (slides in from above + settles), text written on with kw
+function note(g, x, y, w, k, o = {}) {
+  if (k <= 0) return;
+  const a = easeBack(k), oy = (1 - easeOut(k)) * -260, rot = (o.rot ?? -.04) + (1 - a) * .25;
+  g.save(); g.globalAlpha *= Math.min(1, k * 3) * (o.a ?? 1); g.translate(x, y + oy); g.rotate(rot);
+  cut(g, o.n || 'E4-note-02', 0, 0, w, { sb: 30, sy: 20 });
+  for (const [s, yy, kw, extra] of o.lines || []) writeOn(g, s, 0, yy, kw, { size: o.size || 92, c: o.ink || INK, ...extra });
+  const pk = clamp((k - .55) / .3);
+  if (pk > 0) cut(g, o.pin || 'E4-pin-01', 0, -w * .42 - (1 - pk) * 40, w * .2, { a: pk, sb: 10, sy: 8, rot: -.3 });
+  g.restore();
+}
+// spotlight: darken around an ellipse of light, with a cone from above
+function spot(g, x, y, rx, ry, o = {}) {
+  const dark = o.dark ?? .82;
+  g.save();
+  const gr = g.createRadialGradient(x, y, Math.min(rx, ry) * .55, x, y, Math.max(rx, ry) * 1.25);
+  gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, `rgba(0,0,0,${dark})`);
+  g.setTransform(1, 0, 0, ry / rx, 0, y - y * ry / rx);
+  g.fillStyle = gr; g.fillRect(-W, -H * 2, W * 3, H * 5); g.restore();
+  if (o.cone) {
+    g.save(); g.globalCompositeOperation = 'screen';
+    const top = o.top ?? [x, -80], cg = g.createLinearGradient(top[0], top[1], x, y);
+    cg.addColorStop(0, `rgba(255,246,225,${.32 * o.cone})`); cg.addColorStop(1, `rgba(255,246,225,${.05 * o.cone})`);
+    g.fillStyle = cg; g.beginPath(); g.moveTo(top[0] - 40, top[1]); g.lineTo(top[0] + 40, top[1]); g.lineTo(x + rx * .95, y); g.lineTo(x - rx * .95, y); g.closePath(); g.fill(); g.restore();
+  }
+}
+// a sweeping beam (rotating spotlight) from a pivot
+function beam(g, px, py, ang, len, wid, a) {
+  g.save(); g.globalCompositeOperation = 'screen'; g.translate(px, py); g.rotate(ang);
+  const gr = g.createLinearGradient(0, 0, len, 0); gr.addColorStop(0, `rgba(255,250,235,${.5 * a})`); gr.addColorStop(1, 'rgba(255,250,235,0)');
+  g.fillStyle = gr; g.beginPath(); g.moveTo(0, -6); g.lineTo(len, -wid); g.lineTo(len, wid); g.lineTo(0, 6); g.closePath(); g.fill(); g.restore();
+}
+// huge glowing title (MagnatesMedia style), letters appear one by one
+function bigTitle(g, s, x, y, lt, t0, o = {}) {
+  if (lt < t0) return;
+  const chars = [...s], step = o.step ?? .07, n = Math.min(chars.length, Math.floor((lt - t0) / step) + 1);
+  const shown = o.ltr ? chars.slice(0, n).join('') : s;
+  const k = easeOut((lt - t0) / (o.dur ?? .5)), out = o.t1 == null ? 1 : 1 - smooth(o.t1, o.t1 + .3, lt);
+  const alpha = (o.ltr ? 1 : k) * out * (o.a ?? 1);
+  txt(g, o.ltr ? shown : s, x, y, { size: o.size || 300, font: o.font || NUM, w: o.w || 600, c: o.c || '#d9f3f0', glow: o.glow || 'rgba(120,230,220,.85)', blur: o.blur ?? 60, ltr: o.ltr, a: alpha, sc: o.ltr ? 1 : lerp(1.15, 1, k), max: o.max || W - 60 });
+}
+function rain(g, lt, a = 1, seed = 3) {
+  const R = mulberry32(seed); g.save(); g.strokeStyle = `rgba(220,235,245,${.35 * a})`; g.lineWidth = 2;
+  g.beginPath(); for (let i = 0; i < 160; i++) { const x = R() * W, sp = 1400 + R() * 900, y = (R() * H + lt * sp) % (H + 100) - 50; g.moveTo(x, y); g.lineTo(x - 10, y + 46); } g.stroke(); g.restore();
+}
+function dust(g, lt, x, y, w, h, a = 1, seed = 7) {
+  const R = mulberry32(seed); g.save(); g.globalCompositeOperation = 'screen';
+  for (let i = 0; i < 60; i++) { const px = x + R() * w + Math.sin(lt * .6 + i) * 18, py = y + ((R() * h + lt * (10 + R() * 25)) % h), r = 1 + R() * 2.6; g.fillStyle = `rgba(255,245,220,${a * (.15 + R() * .4)})`; g.beginPath(); g.arc(px, py, r, 0, TAU); g.fill(); }
+  g.restore();
+}
+function vignette(g, s = .6) {
+  const gr = g.createRadialGradient(W / 2, H * .48, H * .28, W / 2, H * .5, H * .75);
+  gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, `rgba(0,0,0,${s})`); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+}
+const GRAIN = [];
+function buildGrain() {
+  for (let k = 0; k < 6; k++) {
+    const c = document.createElement('canvas'); c.width = 360; c.height = 640; const gg = c.getContext('2d'), d = gg.createImageData(360, 640), R = mulberry32(k * 97 + 5);
+    for (let i = 0; i < d.data.length; i += 4) { const v = R() * 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; }
+    gg.putImageData(d, 0, 0); GRAIN.push(c);
+  }
+}
+function grain(g, T, s = .1) {
+  g.save(); g.globalCompositeOperation = 'overlay'; g.globalAlpha = s; g.imageSmoothingEnabled = false;
+  g.drawImage(GRAIN[Math.floor(T * 24) % GRAIN.length], 0, 0, W, H); g.restore();
+}
+function grade(g, c, a) { g.save(); g.globalCompositeOperation = 'soft-light'; g.globalAlpha = a; g.fillStyle = c; g.fillRect(0, 0, W, H); g.restore(); }
+
+/* =====================================================================
+   scenes — each fn(g, lt, d): lt = seconds into the scene, d = its length
+   ===================================================================== */
+// PART 1 — the lottery puzzle
+function p1_kitchen(g, lt, d) {           // «في أمريكا…» the man under the kitchen lamp
+  push(g, 'S1', lt, d, 1.0, 1.22, [.5, .45], [.47, .58]);
+  dust(g, lt, 300, 200, 500, 700, .6);
+  spot(g, 560, 1000, 520, 760, { dark: .55 });
+}
+function p1_hand(g, lt, d) {              // «تنفق الأسر الأقل دخلًا…» the scratching hand
+  push(g, 'S6', lt, d, 1.08, 1.25, [.45, .62], [.5, .62]);
+  const R = mulberry32(11);
+  g.save(); for (let i = 0; i < 26; i++) { const t = (lt * 1.6 + R()) % 1, x = 560 + (R() - .3) * 200 + t * (R() * 260), y = 1120 - t * 140 + t * t * 420; g.globalAlpha = (1 - t) * .9; g.fillStyle = '#cfd3d6'; g.fillRect(x, y, 5 + R() * 6, 2 + R() * 3); } g.restore();
+}
+function p1_412(g, lt, d) {               // «قرابة 412 دولارًا في السنة… على تذاكر اليانصيب»
+  push(g, 'B1', lt, d, 1.05, 1.12, [.5, .5], [.52, .48], { filter: 'brightness(.72) sepia(.2)' });
+  doc(g, 'page-33', 560, 760, 620, { crop: [.12, .08, .92, .62], rot: .03, a: smooth(0, .35, lt), s: lerp(1.08, 1, easeOut(lt / .6)) });
+  spot(g, 560, 900, 560, 880, { dark: .6 });
+  arrow(g, 420, 520, 330, 1180, (lt - .9) / .6, { bend: -160 });
+  note(g, 560, 1420, 560, clamp((lt - .6) / .7), { rot: -.05, lines: [['412$', -40, (lt - 1.2) / .7, { ltr: true, size: 150, font: HAND }], ['في السنة', 110, (lt - 2.0) / .6, { size: 64 }]] });
+  E2fly(g, lt, 2.6, d);
+}
+function E2fly(g, lt, t0, d) {
+  if (lt < t0) return;
+  [[1, 160, 1650, -.4], [3, 930, 1560, .35], [6, 900, 300, -.2], [8, 170, 380, .3]].forEach(([i, x, y, r], j) => {
+    const k = easeOut((lt - t0 - j * .12) / .6); cut(g, `E2-ticket-0${i}`, x + (1 - k) * (x < 540 ? -300 : 300), y, 300, { rot: r, a: k * .95 });
+  });
+}
+function p1_four(g, lt, d) {              // «أربعة أضعاف ما ينفقه الأعلى دخلًا»
+  push(g, 'B2', lt, d, 1.0, 1.08);
+  spot(g, 540, 980, 520, 760, { dark: .7 });
+  const piles = [[300, 0], [300, 1], [300, 2], [300, 3]];
+  for (let c = 0; c < 4; c++) for (let s = 0; s < 4; s++) {
+    const k = easeOut((lt - .15 - c * .18 - s * .05) / .45); if (k <= 0) continue;
+    cut(g, `E2-ticket-0${(c * 2 + s) % 8 + 1}`, 250 + (c % 2) * 230, 700 + Math.floor(c / 2) * 360 - s * 14 - (1 - k) * 300, 250, { rot: (s - 1.5) * .06 + c * .05, a: k, sb: 14 });
+  }
+  const k1 = easeOut((lt - 1.1) / .45);
+  if (k1 > 0) cut(g, 'E2-ticket-05', 820, 880 - (1 - k1) * 300, 250, { rot: -.08, a: k1 });
+  txt(g, 'الأقل دخلًا', 365, 1250, { size: 58, font: KUFI, c: PAPER, a: life(lt, .8, null), sh: 'rgba(0,0,0,.8)' });
+  txt(g, 'الأعلى دخلًا', 820, 1250, { size: 58, font: KUFI, c: PAPER, a: life(lt, 1.3, null), sh: 'rgba(0,0,0,.8)' });
+  note(g, 540, 1620, 380, clamp((lt - 1.6) / .6), { n: 'E4-note-05', pin: 'E4-pin-04', rot: .04, lines: [['×4', 0, (lt - 2.0) / .5, { ltr: true, size: 150, c: RED }]] });
+}
+function p1_bills(g, lt, d) {             // «والغريب؟ أربعون بالمئة…»
+  push(g, 'S8', lt, d, 1.05, 1.3, [.5, .5], [.42, .55]);
+  spot(g, 520, 1000, 560, 820, { dark: .55 });
+  const k = (lt - .7) / .8;
+  if (k > 0) { g.save(); g.strokeStyle = RED; g.lineWidth = 10; g.lineCap = 'round'; g.beginPath(); g.ellipse(540, 900, 300, 170, -.08, -Math.PI / 2, -Math.PI / 2 + TAU * clamp(k)); g.stroke(); g.restore(); }
+  writeOn(g, '40%', 540, 900, (lt - .4) / .6, { ltr: true, size: 210, c: '#f4efe6', font: NUM, w: 600, sh: 'rgba(0,0,0,.9)' });
+  txt(g, 'من الأمريكيين', 540, 1100, { size: 64, font: KUFI, c: PAPER, a: life(lt, 1.0, null), sh: 'rgba(0,0,0,.9)' });
+}
+function p1_car(g, lt, d) {               // «لا يستطيعون دفع 400 دولار في حالة طارئة»
+  push(g, 'S9', lt, d, 1.02, 1.14, [.5, .55], [.45, .6]);
+  bigTitle(g, '400$', 540, 400, lt, .3, { size: 330, ltr: true, c: '#ffe2b8', glow: 'rgba(255,150,60,.85)', step: .12 });
+  txt(g, 'في حالةٍ طارئة', 540, 620, { size: 70, font: KUFI, c: PAPER, a: life(lt, 1.2, null), sh: 'rgba(0,0,0,.8)' });
+  const blink = (Math.sin(lt * 9) > 0 ? 1 : 0) * .55;
+  g.save(); g.globalCompositeOperation = 'screen'; for (const [x, y] of [[520, 1240], [860, 1250]]) { const gr = g.createRadialGradient(x, y, 0, x, y, 160); gr.addColorStop(0, `rgba(255,150,40,${blink})`); gr.addColorStop(1, 'rgba(255,150,40,0)'); g.fillStyle = gr; g.fillRect(x - 160, y - 160, 320, 320); } g.restore();
+}
+function p1_store(g, lt, d) {             // «وهم أنفسهم… من يشترون التذاكر»
+  push(g, 'S7', lt, d, 1.05, 1.35, [.55, .45], [.35, .58]);
+  spot(g, 430, 1050, 520, 700, { dark: .5 });
+  note(g, 300, 520, 360, clamp((lt - .5) / .6), { n: 'E4-note-09', pin: 'E4-pin-06', rot: -.07, lines: [['هم أنفسهم', 0, (lt - .9) / .7, { size: 66 }]] });
+}
+function p1_boat(g, lt, d) {              // «يضحّون بقارب نجاتهم… مقابل»
+  const swap = smooth(d - 1.1, d - .4, lt);
+  push(g, 'S10', lt, d, 1.0, 1.15, [.5, .55], [.5, .62]);
+  rain(g, lt, 1);
+  const by = 1230 + Math.sin(lt * 2.2) * 14;
+  if (swap > 0) {
+    g.save(); g.globalAlpha = swap; g.fillStyle = 'rgba(8,16,18,.9)'; g.beginPath(); g.ellipse(540, by + 10, 330, 150, -.15, 0, TAU); g.fill(); g.restore();
+    cut(g, 'E2-ticket-02', 540, by, 420, { rot: -.12 + Math.sin(lt * 2.2) * .04, a: swap, filter: 'brightness(1.05)' });
+  }
+  writeOn(g, 'قارب النجاة', 540, 360, (lt - .4) / .8, { size: 96, c: PAPER, sh: 'rgba(0,0,0,.8)' });
+  if (swap > .2) stroke(g, 760, 365, 320, 355, (lt - (d - .9)) / .5);
+}
+function p1_balls(g, lt, d) {             // «مقابل احتمال واحد من ملايين»
+  push(g, 'S11', lt, d, 1.12, 1.0, [.5, .5]);
+  const R = mulberry32(5);
+  for (let i = 0; i < 10; i++) {
+    const t0 = .3 + i * .1, k = clamp((lt - t0) / 1.6); if (k <= 0) continue;
+    const ang = -Math.PI / 2 + (R() - .5) * 2.6, sp = 900 + R() * 600;
+    const x = 540 + Math.cos(ang) * sp * k, y = 1060 + Math.sin(ang) * sp * k + 900 * k * k;
+    cut(g, `E8-ball-${String(i + 1).padStart(2, '0')}`, x, y, 110 + R() * 60, { rot: k * 6 * (R() - .5), a: 1, sb: 12 });
+  }
+  bigTitle(g, 'ملايين', 540, 470, lt, 1.0, { size: 210, font: KUFI, w: 700, c: '#fff6e0', glow: 'rgba(255,240,200,.8)' });
+  txt(g, 'احتمال واحد من', 540, 300, { size: 62, font: KUFI, c: '#d9d2c4', a: life(lt, .5, null) });
+}
+function p1_eye(g, lt, d) {               // «يبدو هذا… جنونًا»
+  push(g, 'S2', lt, d, 1.0, 1.25, [.5, .5], [.505, .5]);
+  if (lt > d * .45) {
+    const k = easeBack(clamp((lt - d * .45) / .4));
+    txt(g, 'جنونًا', 540, 1560, { size: 250, font: KUFI, w: 700, c: RED, sc: lerp(1.6, 1, k), a: smooth(d * .45, d * .45 + .12, lt), sh: 'rgba(0,0,0,.9)', blur: 30 });
+  }
+  txt(g, 'يبدو هذا…', 540, 300, { size: 72, font: KUFI, c: '#e6e1d8', a: life(lt, .2, null) });
+}
+
+// PART 2 — the reveal
+function p2_disc(g, lt, d) {              // «لكن تخيّل…» eye → disc with the money brain
+  const inK = easeIn(clamp(lt / .9));
+  if (lt < .9) { still(g, 'S2', lerp(1.25, 9, inK), .505, .497); g.fillStyle = `rgba(0,0,0,${inK})`; g.fillRect(0, 0, W, H); return; }
+  const lt2 = lt - .9;
+  push(g, 'B3', lt2, d - .9, 1.08, 1.0, [.5, .6]);
+  const cx = 540, cy = 1220;
+  g.save(); g.fillStyle = 'rgba(215,212,204,.92)'; g.beginPath(); g.ellipse(cx, cy, 330, 330 * .32, 0, 0, TAU); g.fill(); g.restore();
+  cut(g, 'cover-brain', cx, cy - 210, 400, { a: smooth(0, .4, lt2), filter: 'grayscale(.4) contrast(1.1)', sy: 30, sb: 40 });
+  beam(g, 540, -60, Math.PI / 2 + Math.sin(lt2 * 1.3) * .5, 1500, 170, smooth(.2, .8, lt2));
+  g.fillStyle = `rgba(0,0,0,${1 - smooth(0, .5, lt2)})`; g.fillRect(0, 0, W, H);
+  txt(g, 'لكن تخيّل…', 540, 360, { size: 90, font: KUFI, c: '#efe9df', a: life(lt2, .3, null), sh: 'rgba(0,0,0,.8)' });
+}
+function p2_vacation(g, lt, d) {          // «لا نملك ترف التفكير في الإجازات»
+  push(g, 'S12', lt, d, 1.05, 1.25, [.4, .45], [.32, .42]);
+  spot(g, 420, 820, 520, 640, { dark: .5 });
+  note(g, 760, 1440, 400, clamp((lt - .5) / .6), { n: 'E4-note-10', pin: 'E4-pin-07', rot: .06, lines: [['إجازة', 0, (lt - .9) / .5, { size: 92 }]] });
+  stroke(g, 640, 1450, 880, 1430, (lt - 1.7) / .4);
+}
+function p2_house(g, lt, d) {             // «ولا في بيوت آمنة»
+  push(g, 'S13', lt, d, 1.0, 1.15, [.45, .5], [.42, .48]);
+  note(g, 280, 1500, 380, clamp((lt - .3) / .6), { n: 'E4-note-12', pin: 'E4-pin-08', rot: -.06, lines: [['بيت آمن', 0, (lt - .7) / .5, { size: 82 }]] });
+  stroke(g, 160, 1505, 400, 1490, (lt - 1.4) / .4);
+}
+function p2_dream(g, lt, d) {             // «تذكرة اليانصيب… الشيء الوحيد الذي يجعلنا نحلم»
+  push(g, 'S14', lt, d, 1.05, 1.32, [.5, .45], [.66, .4]);
+  dust(g, lt, 500, 500, 500, 900, 1, 9);
+  const k = smooth(d * .5, d * .8, lt);
+  g.save(); g.globalCompositeOperation = 'screen'; const gr = g.createRadialGradient(780, 770, 0, 780, 770, 520); gr.addColorStop(0, `rgba(255,210,130,${.55 * k})`); gr.addColorStop(1, 'rgba(255,210,130,0)'); g.fillStyle = gr; g.fillRect(0, 0, W, H); g.restore();
+  bigTitle(g, 'نحلم', 540, 1580, lt, d * .55, { size: 230, font: KUFI, w: 700, c: '#fff1d6', glow: 'rgba(255,190,90,.9)' });
+}
+function p2_pay(g, lt, d) {               // «ندفع مالنا… مقابل حلم»
+  push(g, 'B2', lt, d, 1.1, 1.0);
+  spot(g, 540, 1020, 460, 620, { dark: .78, cone: smooth(0, .4, lt) });
+  cut(g, 'E2-ticket-01', 540, 1060, 400, { rot: -.06 });
+  const R = mulberry32(21), coins = [2, 3, 4, 6, 7, 8, 10, 11, 12, 1, 5, 9];
+  coins.forEach((c, i) => {
+    const t0 = .2 + i * .14, k = clamp((lt - t0) / .55); if (k <= 0) return;
+    const x = 400 + R() * 280, y1 = 900 + R() * 320;
+    cut(g, `E3-money-${String(c).padStart(2, '0')}`, x, lerp(-200, y1, easeIn(k) * .6 + easeOut(k) * .4), [1, 5, 9].includes(c) ? 260 : 120, { rot: R() * 2 - 1, sb: 10 });
+  });
+  writeOn(g, 'ندفع مالنا…', 540, 380, (lt - .3) / .7, { size: 96, c: PAPER, sh: 'rgba(0,0,0,.8)' });
+  writeOn(g, 'مقابل حلم', 540, 1620, (lt - 1.4) / .7, { size: 130, c: '#ffd98f', sh: 'rgba(0,0,0,.8)' });
+}
+function p2_views(g, lt, d) {             // «يبدو جنونًا من وجهة نظري… لكنني أتفهّم»
+  push(g, 'S15', lt, d, 1.12, 1.0, [.5, .45]);
+  const k = smooth(d * .5, d * .75, lt);
+  g.save(); g.globalCompositeOperation = 'soft-light'; g.globalAlpha = .55 * k; g.fillStyle = '#ffb35c'; g.fillRect(0, 0, W, H); g.restore();
+  writeOn(g, 'جنون؟', 820, 330, (lt - .5) / .5, { size: 110, c: '#bfd6ff', sh: 'rgba(0,0,0,.8)' });
+  writeOn(g, 'أتفهّم', 270, 330, (lt - d * .55) / .5, { size: 110, c: '#ffd59a', sh: 'rgba(0,0,0,.8)' });
+}
+function p2_cover(g, lt, d) {             // «ولهذا… سمّى مورغان هاوسل الفصل الأول» — pull back to the cover
+  const k = ease(clamp((lt - .2) / 2.2));
+  g.fillStyle = '#0d0b09'; g.fillRect(0, 0, W, H);
+  const w = lerp(3000, 880, k), cy = lerp(960 + 3000 * .05, 900, k);   // starts close on the brain, pulls back to the whole cover
+  fit(g, 'cover-top', 540 - (w - 880) * .04, cy, w, { filter: 'contrast(1.05)' });
+  spot(g, 540, 920, lerp(420, 640, k), lerp(420, 900, k), { dark: .8 });
+}
+function p2_title(g, lt, d) {             // «لا أحدَ مجنون»
+  push(g, 'B3', lt, d, 1.0, 1.06, [.5, .55]);
+  bigTitle(g, 'لا أحد مجنون', 540, 520, lt, .2, { size: 170, font: KUFI, w: 700, c: '#ffffff', glow: 'rgba(255,255,240,.85)', max: 1000 });
+  doc(g, 'page-21', 540, 1180, 520, { crop: [.08, .05, .95, .72], rot: -.02, a: smooth(.4, .8, lt), s: lerp(1.1, 1, easeOut((lt - .4) / .7)) });
+  spot(g, 540, 1180, 480, 640, { dark: .6, cone: 1, top: [540, -60] });
+}
+
+// PART 3 — why: the year you were born
+function p3_crowd(g, lt, d) {             // «كلُّ واحدٍ منّا… يرى المال من تجربته»
+  push(g, 'S16', lt, d, 1.0, 1.35, [.5, .5], [.5, .49]);
+  spot(g, 560, 1000, 260, 300, { dark: smooth(.3, 1.2, lt) * .7 });
+  note(g, 760, 400, 360, clamp((lt - 1.0) / .6), { n: 'E4-note-03', pin: 'E4-pin-11', rot: .05, lines: [['تجربتك', 0, (lt - 1.4) / .6, { size: 80 }]] });
+}
+function p3_1950(g, lt, d) {              // «من وُلد عام 1950…»
+  push(g, 'S3', lt, d, 1.0, 1.12, [.5, .55], [.5, .6]);
+  bigTitle(g, '1950', 540, 560, lt, .2, { size: 340, ltr: true, step: .14 });
+}
+function p3_flat(g, lt, d) {              // «رأى سوق الأسهم… واقفًا في مكانه»
+  push(g, 'S17', lt, d, 1.0, 1.15, [.5, .55], [.55, .6], { filter: 'contrast(1.1)' });
+  note(g, 540, 1480, 520, clamp((lt - .4) / .6), { n: 'E4-note-02', pin: 'E4-pin-13', rot: -.03, lines: [['واقف مكانه', -20, (lt - .8) / .8, { size: 88 }]] });
+  stroke(g, 330, 1570, 750, 1570, (lt - 1.6) / .6, { c: RED });
+}
+function p3_1970(g, lt, d) {              // «ومن وُلد عام سبعين…»
+  push(g, 'S4', lt, d, 1.0, 1.12, [.5, .55], [.5, .62]);
+  bigTitle(g, '1970', 540, 520, lt, .2, { size: 340, ltr: true, step: .14, c: '#fff0c8', glow: 'rgba(255,190,80,.85)' });
+}
+function p3_board(g, lt, d) {             // «رآه يتضاعف عشر مرّات» — cork board, red pen lines
+  if (lt > d - 1.2 && lt < d - .3) { push(g, 'S18', lt - (d - 1.2), .9, 1.25, 1.4, [.45, .6]); return; }   // flash of the 80s floor
+  push(g, 'S5', lt, d, 1.0, 1.08, [.5, .5]);
+  doc(g, 'page-28', 530, 700, 600, { crop: [.12, .35, .98, .78], rot: -.03, a: smooth(0, .3, lt), border: 12, s: lerp(1.06, 1, easeOut(lt / .8)) });
+  cut(g, 'E7-photo-02', 300, 1360, 300, { rot: -.08, a: smooth(.2, .5, lt) });
+  cut(g, 'E7-photo-06', 760, 1380, 320, { rot: .06, a: smooth(.4, .7, lt) });
+  cut(g, 'E4-pin-01', 300, 1240, 60, { sb: 6 }); cut(g, 'E4-pin-14', 760, 1255, 60, { sb: 6 });
+  // red pen on the book's own chart: underline the flat 1950 line, ring the 1970 climb
+  stroke(g, 330, 790, 700, 770, (lt - .5) / .7, { c: '#2a2520', w: 8 });
+  const kr = clamp((lt - 1.3) / .8);
+  if (kr > 0) { g.save(); g.strokeStyle = RED; g.lineWidth = 9; g.lineCap = 'round'; g.beginPath(); g.ellipse(700, 640, 80, 120, .2, Math.PI * .6, Math.PI * .6 + TAU * kr); g.stroke(); g.restore(); }
+  txt(g, '1950', 250, 1020, { size: 50, font: NUM, ltr: true, c: '#2a2520', a: life(lt, .9, null) });
+  txt(g, '1970', 730, 462, { size: 50, font: NUM, ltr: true, c: RED, a: life(lt, 1.8, null) });
+  note(g, 740, 1060, 250, clamp((lt - 2.2) / .5), { n: 'E4-note-05', pin: 'E4-pin-04', rot: .05, lines: [['×10', 0, (lt - 2.5) / .4, { ltr: true, size: 120, c: RED }]] });
+}
+function p3_world(g, lt, d) {             // «تجاربك… جزء ضئيل جدًا مما حدث في العالم»
+  push(g, 'S20', lt, d, 1.0, 1.15, [.5, .6], [.5, .7]);
+  note(g, 540, 380, 560, clamp((lt - 1.0) / .6), { n: 'E4-note-09', pin: 'E4-pin-06', rot: -.03, lines: [['0.00000001%', 0, (lt - 1.4) / .9, { ltr: true, size: 74, font: NUM, w: 600 }]] });
+}
+function p3_eighty(g, lt, d) {            // «لكنها تصنع ثمانين بالمئة من نظرتك إليه»
+  push(g, 'S19', lt, d, 1.0, 1.25, [.4, .55], [.33, .5]);
+  bigTitle(g, '80%', 540, 330, lt, .3, { size: 330, ltr: true, step: .14, c: '#fff1d6', glow: 'rgba(255,190,90,.85)' });
+  txt(g, 'من نظرتك للمال', 540, 560, { size: 66, font: KUFI, c: PAPER, a: life(lt, 1.0, null), sh: 'rgba(0,0,0,.9)' });
+}
+function p3_question(g, lt, d) {          // «فما الذي يبدو لك جنونًا… وهو منطقيٌّ تمامًا لغيرك؟»
+  push(g, 'B2', lt, d, 1.0, 1.05);
+  doc(g, 'page-39', 540, 900, 640, { crop: [.08, .05, .95, .5], rot: .02, s: lerp(1.15, 1, ease(lt / d)) });
+  spot(g, 540, 900, 520, 520, { dark: .85, cone: 1, top: [540, -60] });
+  writeOn(g, 'جنون؟', 540, 1420, (lt - .8) / .5, { size: 120, c: '#bfd6ff', sh: 'rgba(0,0,0,.8)' });
+  writeOn(g, 'أم منطق؟', 540, 1600, (lt - 2.0) / .6, { size: 120, c: '#ffd59a', sh: 'rgba(0,0,0,.8)' });
+}
+function p3_end(g, lt, d) {               // «بصيرة.. نرى ما وراء الحكاية»
+  const k = ease(clamp(lt / 3));
+  push(g, 'B3', lt, d, 1.05, 1.0, [.5, .55], [.5, .55], { filter: 'brightness(.6)' });
+  fit(g, 'cover-top', 540, lerp(820, 700, k), lerp(700, 560, k), { filter: `brightness(${lerp(1, .75, k)})` });
+  spot(g, 540, 720, 420, 560, { dark: .75, cone: 1, top: [540, -60] });
+  if (lt > .8) {
+    const kk = easeBack(clamp((lt - .8) / .6));
+    txt(g, 'بصيرة', 540, 1380, { size: 190, font: KUFI, w: 700, c: '#ffffff', sc: lerp(.8, 1, kk), a: smooth(.8, 1.0, lt), glow: 'rgba(255,255,255,.5)', blur: 30 });
+  }
+  txt(g, 'نرى ما وراء الحكاية', 540, 1560, { size: 66, font: KUFI, w: 500, c: '#e6dfd2', a: life(lt, 1.6, null) });
+}
+
+/* =====================================================================
+   timeline — provisional starts (s); re-timed to the narration later
+   ===================================================================== */
+const SC = [
+  // part 1
+  { t: 0,    fn: p1_kitchen, cap: 'في أمريكا…' },
+  { t: 2.4,  fn: p1_hand,    cap: 'تنفقُ الأُسَرُ الأقلُّ دخلًا' },
+  { t: 4.6,  fn: p1_412,     cap: 'قرابةَ أربعمئةٍ واثني عشر دولارًا في السنة… على تذاكر اليانصيب' },
+  { t: 9.6,  fn: p1_four,    cap: 'أربعةُ أضعافِ ما ينفقه الأعلى دخلًا' },
+  { t: 12.4, fn: p1_bills,   cap: 'والغريب؟ أربعون بالمئة من الأمريكيين…' },
+  { t: 15.0, fn: p1_car,     cap: 'لا يستطيعون دفعَ أربعمئةِ دولار في حالةٍ طارئة' },
+  { t: 18.0, fn: p1_store,   cap: 'وهم أنفسُهم… من يشترون التذاكر' },
+  { t: 20.2, fn: p1_boat,    cap: 'يضحّون بقاربِ نجاتهم… مقابلَ' },
+  { t: 23.0, fn: p1_balls,   cap: 'احتمالٍ واحدٍ من ملايين' },
+  { t: 25.2, fn: p1_eye,     cap: 'يبدو هذا… جنونًا' },
+  // part 2
+  { t: 28.0, fn: p2_disc,    cap: 'لكن تخيّلْ… أنك تسمعهم يقولون:' },
+  { t: 31.2, fn: p2_vacation, cap: 'نحن لا نملكُ ترفَ التفكير في الإجازات' },
+  { t: 33.8, fn: p2_house,   cap: 'ولا في بيوتٍ آمنة' },
+  { t: 35.6, fn: p2_dream,   cap: 'تذكرةُ اليانصيب… هي الشيءُ الوحيد الذي يجعلنا نحلم' },
+  { t: 39.6, fn: p2_pay,     cap: 'ندفعُ مالَنا… مقابلَ حلم' },
+  { t: 42.4, fn: p2_views,   cap: 'ما تفعلُه يبدو جنونًا من وجهة نظري… لكنني أتفهّم ما يدفعك إليه' },
+  { t: 46.8, fn: p2_cover,   cap: 'ولهذا… سمّى مورغان هاوسل الفصلَ الأول من كتابه:' },
+  { t: 50.0, fn: p2_title,   cap: 'لا أحدَ مجنون' },
+  // part 3
+  { t: 53.0, fn: p3_crowd,   cap: 'كلُّ واحدٍ منّا… يرى المالَ من تجربته' },
+  { t: 56.0, fn: p3_1950,    cap: 'من وُلد في أمريكا عام ألفٍ وتسعمئةٍ وخمسين…' },
+  { t: 59.0, fn: p3_flat,    cap: 'رأى سوقَ الأسهم، بعد حساب التضخم، واقفًا في مكانه طوال مراهقته وعشريناته' },
+  { t: 64.0, fn: p3_1970,    cap: 'ومن وُلد عام سبعين…' },
+  { t: 66.2, fn: p3_board,   cap: 'رآه يتضاعف عشرَ مرّات' },
+  { t: 70.0, fn: p3_world,   cap: 'تجاربُك مع المال… ربما جزءٌ ضئيلٌ جدًّا مما حدث في العالم' },
+  { t: 74.0, fn: p3_eighty,  cap: 'لكنها تصنع ثمانين بالمئة من نظرتك إليه' },
+  { t: 77.2, fn: p3_question, cap: 'فما الذي يبدو لك جنونًا… وهو منطقيٌّ تمامًا لغيرك؟' },
+  { t: 81.8, fn: p3_end,     cap: 'بصيرة.. نرى ما وراء الحكاية' },
+];
+const TOTAL = 86;
+SC.forEach((s, i) => s.d = (SC[i + 1] ? SC[i + 1].t : TOTAL) - s.t);
+// hard cuts by default; these scene indices cross-dissolve instead
+const DISSOLVE = { 17: .5, 26: .8 };
+const sceneAt = T => { for (let i = SC.length - 1; i >= 0; i--) if (T >= SC[i].t) return i; return 0; };
+function drawScene(g, i, t) { g.save(); reset(g); SC[i].fn(g, t, SC[i].d); g.restore(); reset(g); }
+let CAPS = true;
+function caption(g, T) {
+  const i = sceneAt(T), s = SC[i]; if (!s.cap || s.fn === p3_end) return;
+  g.save(); g.font = `500 38px ${SANS}`; const w = Math.min(W - 80, g.measureText(s.cap).width + 50); g.restore();
+  g.save(); g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(W / 2 - w / 2, H - 150, w, 70); g.restore();
+  txt(g, s.cap, W / 2, H - 115, { size: 38, font: SANS, w: 500, c: '#f3efe8', max: W - 100 });
+}
+function renderFrame(T) {
+  const i = sceneAt(T), lt = T - SC[i].t, f = DISSOLVE[i] || 0;
+  if (i > 0 && f > 0 && lt < f) {
+    drawScene(ctx, i - 1, T - SC[i - 1].t); drawScene(bctx, i, lt);
+    ctx.globalAlpha = ease(lt / f); ctx.drawImage(BUF, 0, 0); ctx.globalAlpha = 1;
+  } else drawScene(ctx, i, lt);
+  // a two-frame flash of white on hard cuts that land on a key word
+  if (i > 0 && !f && lt < .07 && [5, 9, 19, 21].includes(i)) { ctx.fillStyle = 'rgba(255,255,255,.25)'; ctx.fillRect(0, 0, W, H); }
+  grade(ctx, '#6b4a2a', .12);
+  vignette(ctx, .55);
+  grain(ctx, T, .12);
+  if (CAPS) caption(ctx, T);
+  const fo = smooth(TOTAL - 1.2, TOTAL, T); if (fo > 0) { ctx.fillStyle = `rgba(0,0,0,${fo})`; ctx.fillRect(0, 0, W, H); }
+  const fi = 1 - smooth(0, .5, T); if (fi > 0) { ctx.fillStyle = `rgba(0,0,0,${fi})`; ctx.fillRect(0, 0, W, H); }
+}
+// sound cues for tools/sound.py (seconds)
+const at = (i, dt = 0) => SC[i].t + dt;
+window.__CUES = {
+  total: TOTAL, cuts: SC.map(s => s.t),
+  pin: [at(2, 1.15), at(3, 2.15), at(6, .95), at(11, .95), at(12, .75), at(18, 1.45), at(20, .85), at(22, 2.55), at(23, 1.45)],
+  pen: [[at(2, 1.2), .7], [at(2, 2.0), .6], [at(3, 2.0), .5], [at(4, .4), 1.1], [at(6, .9), .7], [at(7, .4), .8], [at(7, 2.0), .5], [at(11, .9), .5], [at(11, 1.7), .4], [at(12, .7), .5], [at(12, 1.4), .4],
+        [at(14, .3), .7], [at(14, 1.4), .7], [at(15, .5), .5], [at(18, 1.4), .6], [at(20, .8), .8], [at(20, 1.6), .6], [at(22, .6), 1.0], [at(22, 1.2), 1.3], [at(22, 2.5), .4], [at(23, 1.4), .9], [at(25, .8), .5], [at(25, 2.0), .6]],
+  scratch: [[at(0, 1.0), 1.3], [at(1), 2.2]],
+  paper: [at(2), at(3, .2), at(3, .5), at(3, .8), at(3, 1.1), at(17, .4), at(22, .1), at(25)],
+  coins: [at(14, .3), at(14, .8), at(14, 1.3), at(14, 1.8)],
+  balls: [at(8, .3), 1.6],
+  rain: [at(7), SC[7].d],
+  hit: [at(5, .3), at(9, 1.0), at(17, .2), at(19, .2), at(21, .2), at(24, .3), at(26, .8)],
+  spot: [at(10, .9), at(17), at(25)],
+  boom: [at(10, .9)],
+  whoosh: SC.map(s => s.t).filter((t, i) => i > 0),
+};
+
+/* =====================================================================
+   PLAYER
+   ===================================================================== */
+const stage = document.getElementById('stage'), controls = document.getElementById('controls');
+const pp = document.getElementById('pp'), rp = document.getElementById('rp'), snd = document.getElementById('snd'), cc = document.getElementById('cc'), bar = document.getElementById('bar'), fill = document.getElementById('fill'), timeEl = document.getElementById('time');
+const music = document.getElementById('music');
+function layout() { const aw = innerWidth - 32, ah = innerHeight - 24 - 52, w = Math.max(160, Math.min(aw, ah * 9 / 16)); stage.style.width = w + 'px'; stage.style.height = (w * 16 / 9) + 'px'; controls.style.width = Math.max(w, Math.min(aw, 360)) + 'px'; }
+addEventListener('resize', layout); layout();
+const q = new URLSearchParams(location.search);
+const CAPTURE = q.has('capture');
+if (q.has('nocap') || CAPTURE) { CAPS = false; cc.setAttribute('aria-pressed', 'false'); }
+let T = 0, playing = false, ended = false, last = 0, ready = false, sound = false;
+const fmt = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+function setPlaying(p) { playing = p; pp.textContent = p ? '❚❚' : '▶'; pp.setAttribute('aria-label', p ? 'إيقاف مؤقت' : 'تشغيل'); syncAudio(true); }
+function syncAudio(force) {
+  if (!sound || !playing || ended) { if (!music.paused) music.pause(); return; }
+  if (music.paused) { music.currentTime = T; music.play().catch(() => {}); }
+  else if (force || Math.abs(music.currentTime - T) > .25) music.currentTime = T;
+}
+function tick(now) {
+  const dt = Math.min(.1, (now - last) / 1000 || 0); last = now;
+  if (ready && !CAPTURE) {
+    if (playing && !ended) { T += dt; if (T >= TOTAL) { T = TOTAL; ended = true; setPlaying(false); } }
+    renderFrame(Math.min(T, TOTAL - .001));
+    syncAudio(false);
+    fill.style.width = (Math.min(T, TOTAL) / TOTAL * 100) + '%'; timeEl.textContent = `${fmt(Math.min(T, TOTAL))} / ${fmt(TOTAL)}`;
+  }
+  requestAnimationFrame(tick);
+}
+function replay() { T = 0; ended = false; setPlaying(true); }
+pp.addEventListener('click', () => { if (ended) { replay(); return; } setPlaying(!playing); });
+rp.addEventListener('click', replay);
+snd.addEventListener('click', () => { sound = !sound; snd.setAttribute('aria-pressed', String(sound)); syncAudio(true); });
+cc.addEventListener('click', () => { CAPS = !CAPS; cc.setAttribute('aria-pressed', String(CAPS)); });
+addEventListener('keydown', e => { if (e.code === 'Space') { e.preventDefault(); pp.click(); } if (e.key === 'm' || e.key === 'M') snd.click(); if (e.key === 'c' || e.key === 'C') cc.click(); });
+function seek(x) { const r = bar.getBoundingClientRect(); T = clamp((x - r.left) / r.width) * TOTAL; ended = T >= TOTAL; syncAudio(true); }
+bar.addEventListener('pointerdown', e => { bar.setPointerCapture(e.pointerId); seek(e.clientX); });
+bar.addEventListener('pointermove', e => { if (e.buttons) seek(e.clientX); });
+window.__frame = (t, type = 'image/jpeg') => { renderFrame(t); return art.toDataURL(type, .9); };
+window.__TOTAL = TOTAL;
+
+buildGrain();
+const fontLoads = [`700 80px "Reem Kufi"`, `500 80px "Reem Kufi"`, `700 80px "Aref Ruqaa"`, `500 40px "Tajawal"`, `600 40px "Oswald"`].map(f => document.fonts.load(f, 'لا أحد مجنون 1950'));
+Promise.all([
+  Promise.race([Promise.all(fontLoads).catch(() => {}), new Promise(r => setTimeout(r, 4000))]),
+  ...SCENES.map(n => load(n, 'jpg')), ...PAGES.map(n => load(n, 'jpg')), ...CUTS.map(n => load(n, 'webp')),
+]).then(() => {
+  ready = true; document.getElementById('loading').remove(); window.__ready = true;
+  if (q.has('t')) T = +q.get('t');
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!CAPTURE) { if (still && !q.has('t')) T = 84; setPlaying(!still); }
+});
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>
