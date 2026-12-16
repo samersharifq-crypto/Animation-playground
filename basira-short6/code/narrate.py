@@ -7,7 +7,9 @@ Usage (from basira-short6/):
 
 BASE is short6_3d_full_ai_sfx.mp4: the picture with the AI-generated sound
 effects, put together on vidIQ (the effects live only inside that video).
-Each recording starts 0.15 s after its scene's start in scenes/scenes.txt.
+Recordings are cleaned first by code/voice.py. Each starts LEAD s after its scene's
+start in scenes/scenes.txt, or later if the previous line is still playing; if the
+last line runs past the end, the final (black) frame is held.
 Output: short6_3d_final.mp4
 """
 import glob, os, subprocess, sys
@@ -30,23 +32,50 @@ def cut():
         print(name)
 
 
-def narrate(folder):
-    inputs, parts, mix = ["-i", BASE], [], ["[0:a]volume=0.8[fx]"]
-    labels = ["[fx]"]
+LEAD = 0.25    # a recording starts this long after its scene starts...
+GAP = 0.2      # ...but never sooner than this after the previous recording's (trimmed) end
+TAIL = 0.29    # silence kept at the end of each cleaned file (code/voice.py)
+END_PAD = 1.2  # picture held (black) after the last word
+
+
+def layout(folder):
+    """[(file, video_start, length)]: one cleaned recording per scene, laid in order."""
+    out, prev_end = [], 0.0
     for name, t0, _ in scenes():
         hit = sorted(glob.glob(os.path.join(folder, name + ".*")))
         if not hit:
             continue
-        inputs += ["-i", hit[0]]
-        k = len(labels)
-        ms = int((t0 + 0.15) * 1000)
+        d = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration",
+                                  "-of", "csv=p=0", hit[0]], capture_output=True, text=True).stdout)
+        at = max(t0 + LEAD, prev_end + GAP)
+        out.append((hit[0], at, d))
+        prev_end = at + d - TAIL
+    return out
+
+
+def narrate(folder):
+    lay = layout(folder)
+    vdur = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration",
+                                 "-of", "csv=p=0", BASE], capture_output=True, text=True).stdout)
+    total = max(vdur, lay[-1][1] + lay[-1][2] - TAIL + END_PAD)
+    pad = total - vdur
+    inputs, mix, labels = ["-i", BASE], [f"[0:a]volume=0.8,apad=whole_dur={total:.3f}[fx]"], ["[fx]"]
+    for k, (f, at, d) in enumerate(lay, 1):
+        inputs += ["-i", f]
+        ms = int(at * 1000)
         mix.append(f"[{k}:a]aformat=sample_rates=48000:channel_layouts=stereo,adelay={ms}|{ms}[n{k}]")
         labels.append(f"[n{k}]")
-    mix.append(f"{''.join(labels)}amix=inputs={len(labels)}:normalize=0,alimiter=limit=0.95[a]")
+        print(f"{os.path.basename(f)}  {at:6.2f} -> {at + d - TAIL:6.2f}")
+    mix.append(f"{''.join(labels)}amix=inputs={len(labels)}:normalize=0:duration=first,alimiter=limit=0.95[a]")
+    vmap, vcodec = ["-map", "0:v"], ["-c:v", "copy"]
+    if pad > 0.01:  # the video ends on black: hold that frame so the last line fits
+        mix.append(f"[0:v]tpad=stop_mode=clone:stop_duration={pad:.3f}[v]")
+        vmap, vcodec = ["-map", "[v]"], ["-c:v", "libx264", "-crf", "18", "-preset", "medium", "-pix_fmt", "yuv420p"]
+        print(f"picture held {pad:.2f} s longer at the end")
     subprocess.run(["ffmpeg", "-loglevel", "error", "-y", *inputs, "-filter_complex", ";".join(mix),
-                    "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k",
-                    "-shortest", "-movflags", "+faststart", OUT], check=True)
-    print(OUT, len(labels) - 1, "recordings")
+                    *vmap, "-map", "[a]", *vcodec, "-c:a", "aac", "-b:a", "192k",
+                    "-t", f"{total:.3f}", "-movflags", "+faststart", OUT], check=True)
+    print(OUT, len(lay), "recordings", f"{total:.2f} s")
 
 
 if __name__ == "__main__":
