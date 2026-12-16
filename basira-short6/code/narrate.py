@@ -35,7 +35,10 @@ def cut():
 LEAD = 0.25    # a recording starts this long after its scene starts...
 GAP = 0.2      # ...but never sooner than this after the previous recording's (trimmed) end
 TAIL = 0.29    # silence kept at the end of each cleaned file (code/voice.py)
-END_PAD = 1.2  # picture held (black) after the last word
+END_PAD = 2.0  # end card held after the last word
+CARD_AT = 100.1  # the end card (code/endcard.py) fades in over the final black from here
+CARD_FADE = 0.4
+SQUEAK = "sfx/squeak.wav"  # when the mouse runs out on the end card
 FX_DB = -13    # sound effects level (the AI-SFX video is mixed as loud as the voice)
 DUCK = True    # effects dip a further ~6 dB while the voice speaks
 
@@ -74,11 +77,19 @@ def narrate(folder):
     else:
         mix.append("[key]anullsink;[fx]anull[fxd]")
     mix.append("[vo][fxd]amix=inputs=2:normalize=0:duration=first,alimiter=limit=0.95[a]")
-    vmap, vcodec = ["-map", "0:v"], ["-c:v", "copy"]
-    if pad > 0.01:  # the video ends on black: hold that frame so the last line fits
-        mix.append(f"[0:v]tpad=stop_mode=clone:stop_duration={pad:.3f}[v]")
-        vmap, vcodec = ["-map", "[v]"], ["-c:v", "libx264", "-crf", "18", "-preset", "medium", "-pix_fmt", "yuv420p"]
-        print(f"picture held {pad:.2f} s longer at the end")
+    # end card: the mark, the scientists on the letter, the mouse running out (code/endcard.py)
+    card = total - CARD_AT
+    subprocess.run([sys.executable, "code/endcard.py", f"{card:.3f}"], check=True)
+    sys.path.insert(0, "code"); import endcard
+    inputs += ["-i", "endcard/endcard.mp4", "-i", SQUEAK]
+    kc, ks = len(lay) + 1, len(lay) + 2
+    sq = int((CARD_AT + endcard.MOUSE_IN + 0.15) * 1000)
+    mix.append(f"[{ks}:a]aformat=sample_rates=48000:channel_layouts=stereo,volume=0.5,adelay={sq}|{sq}[sq]")
+    mix[-2] = mix[-2].replace("[vo][fxd]amix=inputs=2", "[vo][fxd][sq]amix=inputs=3")
+    mix.append(f"[0:v]settb=AVTB,fps=30[v0];[{kc}:v]settb=AVTB,fps=30[v1];"
+               f"[v0][v1]xfade=transition=fade:duration={CARD_FADE}:offset={CARD_AT}[v]")
+    vmap, vcodec = ["-map", "[v]"], ["-c:v", "libx264", "-crf", "18", "-preset", "medium", "-pix_fmt", "yuv420p"]
+    print(f"end card {card:.2f} s from {CARD_AT} s")
     subprocess.run(["ffmpeg", "-loglevel", "error", "-y", *inputs, "-filter_complex", ";".join(mix),
                     *vmap, "-map", "[a]", *vcodec, "-c:a", "aac", "-b:a", "192k",
                     "-t", f"{total:.3f}", "-movflags", "+faststart", OUT], check=True)
