@@ -13,7 +13,7 @@ SCALE = 1080 / 1600
 BAR_TOP = ICON_Y + int(836 * SCALE)    # the letter's horizontal stroke, top edge
 BAR_BOTTOM = ICON_Y + int(960 * SCALE)
 SCI_IN, MOUSE_IN, MOUSE_RUN = 0.25, 1.3, 2.3   # seconds into the card
-LOGO_IN, LOGO_FADE, LOGO_HOLD = MOUSE_IN + MOUSE_RUN + 0.15, 0.7, 2.6  # then the full logo (endcard/banner_src.png)
+LOGO_IN, LOGO_FADE, LOGO_HOLD = MOUSE_IN + MOUSE_RUN + 0.15, 0.7, 3.2  # then the full logo (endcard/banner_src.png)
 MIN_DUR = LOGO_IN + LOGO_FADE + LOGO_HOLD
 
 
@@ -43,6 +43,24 @@ def clean_alpha(im, green=False):
     return img.crop(img.getbbox())
 
 
+def sponsor(img, bg_col):
+    """Official sponsor under the full logo: label, the CHARTEX mark (white made into the cream), link."""
+    from PIL import ImageDraw, ImageFont, ImageChops
+    ink = (24, 32, 43); grey = (110, 108, 102)
+    d = ImageDraw.Draw(img)
+    d.line([(390, 1150), (690, 1150)], fill=(205, 198, 186), width=2)
+    f = ImageFont.truetype("font/NotoKufiArabic-VF.ttf", 34)
+    f.set_variation_by_axes([600])
+    d.text((W // 2, 1205), "الراعي الرسمي", font=f, fill=ink, anchor="mm", direction="rtl", language="ar")
+    sp = Image.open("endcard/sponsor_chartex.jpg").convert("RGB").crop((395, 222, 1180, 1131))
+    sw = 250; sp = sp.resize((sw, int(sp.height * sw / sp.width)), Image.LANCZOS)
+    tile = Image.new("RGB", sp.size, bg_col)
+    sp = ImageChops.multiply(sp, tile)  # white paper -> cream, black stays black
+    img.paste(sp, ((W - sw) // 2, 1260))
+    fl = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 30)
+    d.text((W // 2, 1260 + sp.height + 45), "chartex.sa", font=fl, fill=grey, anchor="mm")
+
+
 def ease_out_back(t):
     c = 1.70158; t -= 1
     return 1 + (c + 1) * t ** 3 + c * t ** 2
@@ -67,7 +85,8 @@ def main(dur):
     # the full logo: mark + wordmark + tagline, cut from the user's banner and centred
     ban = Image.open("endcard/banner_src.png").convert("RGB").crop((1800, 1100, 3310, 1800))
     lw = 960; ban = ban.resize((lw, int(ban.height * lw / ban.width)), Image.LANCZOS)
-    logo = Image.new("RGB", (W, H), bg_col); logo.paste(ban, ((W - lw) // 2, 960 - ban.height // 2))
+    logo = Image.new("RGB", (W, H), bg_col); logo.paste(ban, ((W - lw) // 2, 820 - ban.height // 2))
+    sponsor(logo, bg_col)
 
     p = subprocess.Popen(["ffmpeg", "-loglevel", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24",
                           "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-crf", "17",
