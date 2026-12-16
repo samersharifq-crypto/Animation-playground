@@ -21,7 +21,7 @@ srv.listen(0, '127.0.0.1', async () => {
   fs.writeFileSync(cues, JSON.stringify(await pg.evaluate(() => window.__CUES)));
   const silent = path.join(dir, '.video-silent.mp4');
   const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(fps), '-i', '-',
-    '-c:v', 'libx264', '-preset', 'slow', '-crf', '24', '-pix_fmt', 'yuv420p', silent], { stdio: ['pipe', 'inherit', 'inherit'] });
+    '-c:v', 'libx264', '-preset', 'slow', '-crf', '29', '-pix_fmt', 'yuv420p', silent], { stdio: ['pipe', 'inherit', 'inherit'] });
   const n = Math.round(total * fps), i0 = Math.round((+process.env.START || 0) * fps), i1 = Math.min(n, Math.round((+process.env.END || total) * fps));
   for (let i = i0; i < i1; i++) {
     const url = await pg.evaluate(t => window.__frame(t), i / fps);
