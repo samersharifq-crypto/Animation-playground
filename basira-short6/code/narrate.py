@@ -36,6 +36,8 @@ LEAD = 0.25    # a recording starts this long after its scene starts...
 GAP = 0.2      # ...but never sooner than this after the previous recording's (trimmed) end
 TAIL = 0.29    # silence kept at the end of each cleaned file (code/voice.py)
 END_PAD = 1.2  # picture held (black) after the last word
+FX_DB = -13    # sound effects level (the AI-SFX video is mixed as loud as the voice)
+DUCK = True    # effects dip a further ~6 dB while the voice speaks
 
 
 def layout(folder):
@@ -59,14 +61,19 @@ def narrate(folder):
                                  "-of", "csv=p=0", BASE], capture_output=True, text=True).stdout)
     total = max(vdur, lay[-1][1] + lay[-1][2] - TAIL + END_PAD)
     pad = total - vdur
-    inputs, mix, labels = ["-i", BASE], [f"[0:a]volume=0.8,apad=whole_dur={total:.3f}[fx]"], ["[fx]"]
+    inputs, mix, labels = ["-i", BASE], [f"[0:a]volume={FX_DB}dB,apad=whole_dur={total:.3f}[fx]"], []
     for k, (f, at, d) in enumerate(lay, 1):
         inputs += ["-i", f]
         ms = int(at * 1000)
         mix.append(f"[{k}:a]aformat=sample_rates=48000:channel_layouts=stereo,adelay={ms}|{ms}[n{k}]")
         labels.append(f"[n{k}]")
         print(f"{os.path.basename(f)}  {at:6.2f} -> {at + d - TAIL:6.2f}")
-    mix.append(f"{''.join(labels)}amix=inputs={len(labels)}:normalize=0:duration=first,alimiter=limit=0.95[a]")
+    mix.append(f"{''.join(labels)}amix=inputs={len(labels)}:normalize=0,apad=whole_dur={total:.3f},asplit=2[vo][key]")
+    if DUCK:
+        mix.append("[fx][key]sidechaincompress=threshold=0.02:ratio=4:attack=30:release=400:makeup=1[fxd]")
+    else:
+        mix.append("[key]anullsink;[fx]anull[fxd]")
+    mix.append("[vo][fxd]amix=inputs=2:normalize=0:duration=first,alimiter=limit=0.95[a]")
     vmap, vcodec = ["-map", "0:v"], ["-c:v", "copy"]
     if pad > 0.01:  # the video ends on black: hold that frame so the last line fits
         mix.append(f"[0:v]tpad=stop_mode=clone:stop_duration={pad:.3f}[v]")
