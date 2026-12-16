@@ -62,7 +62,8 @@ def narrate(folder):
     lay = layout(folder)
     vdur = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration",
                                  "-of", "csv=p=0", BASE], capture_output=True, text=True).stdout)
-    total = max(vdur, lay[-1][1] + lay[-1][2] - TAIL + END_PAD)
+    sys.path.insert(0, "code"); import endcard
+    total = max(vdur, lay[-1][1] + lay[-1][2] - TAIL + END_PAD, CARD_AT + endcard.MIN_DUR)
     pad = total - vdur
     inputs, mix, labels = ["-i", BASE], [f"[0:a]volume={FX_DB}dB,apad=whole_dur={total:.3f}[fx]"], []
     for k, (f, at, d) in enumerate(lay, 1):
@@ -80,7 +81,6 @@ def narrate(folder):
     # end card: the mark, the scientists on the letter, the mouse running out (code/endcard.py)
     card = total - CARD_AT
     subprocess.run([sys.executable, "code/endcard.py", f"{card:.3f}"], check=True)
-    sys.path.insert(0, "code"); import endcard
     inputs += ["-i", "endcard/endcard.mp4", "-i", SQUEAK]
     kc, ks = len(lay) + 1, len(lay) + 2
     sq = int((CARD_AT + endcard.MOUSE_IN + 0.15) * 1000)

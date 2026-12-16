@@ -13,6 +13,8 @@ SCALE = 1080 / 1600
 BAR_TOP = ICON_Y + int(836 * SCALE)    # the letter's horizontal stroke, top edge
 BAR_BOTTOM = ICON_Y + int(960 * SCALE)
 SCI_IN, MOUSE_IN, MOUSE_RUN = 0.25, 1.3, 2.3   # seconds into the card
+LOGO_IN, LOGO_FADE, LOGO_HOLD = MOUSE_IN + MOUSE_RUN + 0.15, 0.7, 2.6  # then the full logo (endcard/banner_src.png)
+MIN_DUR = LOGO_IN + LOGO_FADE + LOGO_HOLD
 
 
 def clean_alpha(im, green=False):
@@ -62,6 +64,11 @@ def main(dur):
     sci_x = 500 - sci.width // 2
     mice = [clean_alpha(Image.open(p)) for p in sorted(glob.glob("endcard/mouse/f*.png"))]
 
+    # the full logo: mark + wordmark + tagline, cut from the user's banner and centred
+    ban = Image.open("endcard/banner_src.png").convert("RGB").crop((1800, 1100, 3310, 1800))
+    lw = 960; ban = ban.resize((lw, int(ban.height * lw / ban.width)), Image.LANCZOS)
+    logo = Image.new("RGB", (W, H), bg_col); logo.paste(ban, ((W - lw) // 2, 960 - ban.height // 2))
+
     p = subprocess.Popen(["ffmpeg", "-loglevel", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24",
                           "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-crf", "17",
                           "-preset", "medium", "-pix_fmt", "yuv420p", "endcard/endcard.mp4"], stdin=subprocess.PIPE)
@@ -88,7 +95,11 @@ def main(dur):
             s2 = sci.copy()
             if v < 1: s2.putalpha(s2.getchannel("A").point(lambda a: int(a * min(1, v * 2.5))))
             fr.alpha_composite(s2, (sci_x, int(y)))
-        p.stdin.write(fr.convert("RGB").tobytes())
+        fr = fr.convert("RGB")
+        if t >= LOGO_IN:
+            w = min(1, (t - LOGO_IN) / LOGO_FADE); w = w * w * (3 - 2 * w)
+            fr = Image.blend(fr, logo, w)
+        p.stdin.write(fr.tobytes())
     p.stdin.close(); p.wait()
     print("endcard/endcard.mp4", dur)
 
