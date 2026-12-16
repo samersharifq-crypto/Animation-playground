@@ -130,13 +130,28 @@ def door_creak():
     return fade(seg(CACHE["door"], 0.85, 3.7), 0.05, 0.3)
 
 
-def friction(dur, rough=1.0):
-    """Something hard sliding on wood (a phone pushed across a table)."""
+def friction(dur):
+    """A phone pushed across a wooden table. Real sliding is stick-slip: many
+    tiny catches, each ringing the table's wood, so the sound is a dense run
+    of soft wooden ticks (not hiss). Loudness follows the hand's speed:
+    a quick start, a smooth glide, a slow stop."""
     n = int(dur * SR)
-    nz = rng.standard_normal(n)
-    x = bp(nz, 350, 2600) * (1 + rough * 0.6 * bp(rng.standard_normal(n), 20, 90) * 6)
-    env = np.sin(np.pi * np.linspace(0, 1, n)) ** 0.6
-    return norm(x * env)
+    u = np.linspace(0, 1, n)
+    speed = np.sin(np.pi * np.minimum(1, u * 1.15)) ** 0.8 * (1 - 0.35 * u)
+    imp = np.zeros(n)
+    t = 0.0
+    while t < dur:
+        i = int(t * SR)
+        v = speed[min(i, n - 1)]
+        imp[i] += rng.uniform(0.3, 1.0) * v
+        t += rng.exponential(1.0 / (60 + 900 * v))   # faster = denser catches
+    th = CACHE["thud"]
+    ir = th[: int(0.035 * SR)] * np.exp(-np.arange(int(0.035 * SR)) / (0.008 * SR))
+    x = np.convolve(imp, ir)[:n]
+    x = bp(x, 120, 2400)
+    # a little smooth contact noise under the ticks, low and dark
+    x = norm(x) + 0.12 * norm(lp(rng.standard_normal(n), 900) * speed)
+    return fade(norm(x), 0.01, 0.15)
 
 
 def scrape(dur):
@@ -307,8 +322,8 @@ FOLEY = [
     (10, 2.0, "sigh", 1.3, -11),              # a squeaky sigh
     (10, 3.35, "hm", 1.7, -12),               # a muffled whimper under the pile
     # 5. 0:46 the phone pushed across the wooden table
-    (11, 0.35, "slide", 1.75, -14),
-    (11, 2.08, "tap", 0, -18),
+    (11, 0.35, "slide", 1.75, -17),
+    (11, 2.08, "tap", 0, -22),
     # 6. 0:52 creatures on the seesaw: giggles, popcorn, creaks
     (12, 0.3, "giggles", 3.3, -13),
     (12, 0.45, "seesaw_creak", 0.85, -14),
