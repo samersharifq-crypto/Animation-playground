@@ -17,6 +17,21 @@ TR=[(TREES[1],900,140,1470,0.55),(TREES[0],640,930,1440,0.85),(TREES[3],300,300,
 BX,BBASE=540,1480     # building centre x, base y
 BT0,BT1=1.75,2.05     # drop start / land
 FEET=1540
+def L(n): return Image.open(n+'.png')
+MAN=[sc(L('pp1'),500),sc(L('pp2'),500)]
+OLD=[sc(L('pp3'),465),sc(L('pp4'),465)]
+HOOD=[sc(L('pp5'),700),sc(L('pp6'),700)]
+CAR=sc(L('veh1'),400); BIKE=sc(L('veh2'),470)
+# (frames, t0, t1, x0, x1, base_y, seed, walk)
+BACKP=[(MAN,0.0,2.6,-260,1400,1478,71,True),([BIKE],0.3,1.6,-420,1500,1472,72,False),(OLD,0.0,4.3,250,1350,1488,73,True)]
+FRONTP=[(HOOD,1.3,2.35,-300,1400,1660,74,True),([CAR],0.55,1.15,-650,1700,1820,75,False)]
+def passers(c,t,f,lst):
+    for fr,t0,t1,x0,x1,base,seed,walk in lst:
+        if not (t0<=t<t1): continue
+        u=(t-t0)/(t1-t0); x=x0+(x1-x0)*u
+        im=fr[(f//2)%len(fr)] if walk else fr[0]
+        bob=(6 if f%2 else 0) if walk else (4 if f%2 else 0)
+        paste_base(c,im,x,base-bob,f,seed)
 def grow(im,h,t,t0):
     k=int((t-t0)*FPS)
     if k<0: return None
@@ -64,11 +79,13 @@ def world(t,f):
         if k>=0: sq={0:0.9,1:1.05,2:0.98}.get(k,1.0)
         im=BLD if sq==1 else BLD.resize((int(BLD.width*(2-sq)),int(BLD.height*sq)),Image.BILINEAR)
         paste_base(c,im,BX,base,f,41)
+    passers(c,t,f,BACKP)
     for im,h,x,base,t0 in TR:
         g=grow(im,h,t,t0)
         if g is not None: paste_base(c,g,x,base,f,int(x))
     dust(c,t,f)
     girl(c,t,f)
+    passers(c,t,f,FRONTP)
     return c
 def camera(img,t):
     z=1.0; cx,cy=540,960
