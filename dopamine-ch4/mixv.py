@@ -36,9 +36,9 @@ car=load('foley-car-pass-by-0811'); m.add(car,0.85,0.35,at=peak(car))
 m.add(seg('click-car-horn-tap-0820',L=0.45),0.72,0.5)
 m.add(seg('ding-bicycle-bell-lever-release-4633'),0.62,0.45)
 ris=load('whoosh-soft-air-riser-0001'); m.add(ris[-int(0.45*SR):],1.6,0.6)
-m.add(seg('boom-heavy-drawer-impact-01'),2.05,2.2)
+bd=load('boom-heavy-drawer-impact-01'); m.add(bd,2.05,1.3,at=peak(bd)-1500)
 m.add(seg('whoosh-fast-swipe-with-tick-0106'),3.2,0.7)
-m.add(ris,3.7,0.5,at=len(ris)-1)   # riser ends as we hit the wall
+m.add(ris,3.68,0.5,at=peak(ris))   # riser peaks as we hit the wall
 m.add(seg('pop-caption-vanish-suck-1020'),3.66,0.8)
 m.add(TEAR,3.8,0.8)
 m.save('sfx1.wav')
@@ -54,5 +54,5 @@ hb=load('horror-heartbeat-pulse-01'); o=onset(hb,0.3); beat=hb[max(0,o-200):o+in
 for i,b in enumerate([1.6,2.35,3.05,3.7,4.25]): m.add(beat,b,0.5+0.12*i)
 r=load('horror-tension-riser-with-rapid-pulses-0003'); m.add(r,4.1,0.55,at=len(r)-1)
 g=load('horror-glass-harmonics-tension-climb-1265'); m.add(g,4.1,0.35,at=len(g)-1)
-m.add(seg('boom-cinematic-impact-01',L=2.0,fade=0.6),4.35,1.8)
+bc=load('boom-cinematic-impact-01'); pk=peak(bc); y=bc[max(0,pk-int(0.6*SR)):pk+int(1.6*SR)].copy(); y[-int(0.6*SR):]*=np.linspace(1,0,int(0.6*SR)); m.add(y,4.35,1.3,at=int(0.6*SR))
 m.save('sfx.wav')
