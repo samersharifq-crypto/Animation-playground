@@ -26,14 +26,14 @@ def jit(f,seed,px=3,deg=0.7):
 
 # assets
 bg0=Image.open('clinic.png').convert('RGB').resize((W,H),Image.LANCZOS)
-BODIES=[Image.open(f'bodyc{i}.png') for i in range(1,7)]
-ARM4=Image.open('arm4.png')
+BODIES=[Image.open(f'bodyc{i}.png') for i in range(1,10)]
+ARM4=Image.open('arm4.png'); ARMS={3:ARM4,6:Image.open('arm7.png'),8:Image.open('arm9.png')}
 HEADS=[Image.open(f'head{i}.png') for i in range(1,7)]
 HS=0.65
 HEADS=[h.resize((int(h.width*HS),int(h.height*HS)),Image.LANCZOS) for h in HEADS]
 NECK=(650,483)  # where head piece bottom-centre sits on the body (body px)
 DSC=1180/2144; DH=int(BODIES[0].height*DSC)
-EXPR=[(0,0,0,0),(1.0,1,4,2),(1.35,2,0,1),(2.35,3,-2,3),(3.05,4,-4,4),(4.35,5,0,5)]  # time, head, tilt, body
+EXPR=[(0,0,0,0),(1.0,1,4,6),(1.35,2,0,4),(2.35,3,-2,3),(3.05,4,-4,7),(4.35,5,0,8)]  # time, head, tilt, body
 def puppet(t,f):
     idx,tilt,t0,bi=0,0,0,0
     for tt,i,ti,bb in EXPR:
@@ -51,7 +51,7 @@ def puppet(t,f):
     hh=hh.rotate(tilt+dr_,resample=Image.BICUBIC,expand=True)
     x=int(NECK[0]-hh.width/2+dx_); y=int(NECK[1]-hh.height+dy+dy_)
     sh=shadowed(hh); safe(c,sh,x+6,y+8); safe(c,hh,x,y)
-    if bi==3: c.alpha_composite(ARM4)
+    if bi in ARMS: c.alpha_composite(ARMS[bi])
     return c.resize((int(c.width*DSC),DH),Image.BILINEAR)
 clouds_sheet=Image.open('c_clouds.png')
 def pieces(im):
