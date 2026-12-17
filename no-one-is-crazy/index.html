@@ -132,6 +132,7 @@ function arrow(g, x0, y0, x1, y1, k, o = {}) {
 /* ---------------- images ---------------- */
 const SCENES = ['S1','S2','S3','S4','S5','S6','S7','S8','S9','S10','S11','S12','S13','S14','S15','S16','S17','S18','S19','S20','B1','B2','B3'];
 const CUTS = [
+  'logo-word',
   ...[1,2,3,4,5,6,7,8].map(i => `E2-ticket-0${i}`),
   ...[1,2,3,4,5,6,7,8,9,10,11,12].map(i => `E3-money-${String(i).padStart(2,'0')}`),
   ...['02','03','05','09','10','12'].map(i => `E4-note-${i}`), ...['01','04','06','07','08','11','13','14'].map(i => `E4-pin-${i}`),
@@ -398,22 +399,22 @@ function discMini(g, x, y, R, obj) {
 }
 function p1_bills(g, lt, d) {             // «والمفارقة؟ أربعون بالمئة من الأمريكيين…»
   cam(g, 'S8', { z: mv(lt, d, 1.15, 1.3), f: [mv(lt, d, .5, .42), mv(lt, d, .5, .55)], dolly: mv(lt, d, 0, .12), focus: .7, blur: .02 });
-  const k = (lt - .7) / .8;
+  const k = (lt - 1.4) / .8;
   if (k > 0) { g.save(); g.strokeStyle = RED; g.lineWidth = 10; g.lineCap = 'round'; g.beginPath(); g.ellipse(540, 900, 300, 170, -.08, -Math.PI / 2, -Math.PI / 2 + TAU * clamp(k)); g.stroke(); g.restore(); }
-  writeOn(g, '40%', 540, 900, (lt - .4) / .6, { ltr: true, size: 210, c: '#f4efe6', font: NUM, w: 600, sh: 'rgba(0,0,0,.9)' });
-  txt(g, 'من الأمريكيين', 540, 1100, { size: 64, font: KUFI, c: PAPER, a: life(lt, 1.0, null), sh: 'rgba(0,0,0,.9)' });
+  writeOn(g, '40%', 540, 900, (lt - 1.1) / .6, { ltr: true, size: 210, c: '#f4efe6', font: NUM, w: 600, sh: 'rgba(0,0,0,.9)' });
+  txt(g, 'من الأمريكيين', 540, 1100, { size: 64, font: KUFI, c: PAPER, a: life(lt, 2.4, null), sh: 'rgba(0,0,0,.9)' });
 }
 function p1_car(g, lt, d) {               // «لا يقدرون على تدبير 400 دولار لو وقعت لهم مصيبة» — the number stands behind him
   layered(g, 'S9', { z: mv(lt, d, 1.08, 1.2), f: [.47, mv(lt, d, .45, .5)], dolly: mv(lt, d, 0, .25), pan: [mv(lt, d, -.03, .03), 0], focus: .42, blur: .035, th: .3 }, () => {
-    bigTitle(g, '400$', 540, 760, lt, .25, { size: 400, ltr: true, c: '#ffe2b8', glow: 'rgba(255,150,60,.85)', step: .12 });
+    bigTitle(g, '400$', 540, 760, lt, 1.7, { size: 400, ltr: true, c: '#ffe2b8', glow: 'rgba(255,150,60,.85)', step: .12 });
   });
-  txt(g, 'لو وقعت مصيبة', 540, 420, { size: 70, font: KUFI, c: PAPER, a: life(lt, 1.2, null), sh: 'rgba(0,0,0,.8)' });
+  txt(g, 'لو وقعت مصيبة', 540, 420, { size: 70, font: KUFI, c: PAPER, a: life(lt, 3.2, null), sh: 'rgba(0,0,0,.8)' });
   const blink = (Math.sin(lt * 9) > 0 ? 1 : 0) * .45;
   g.save(); g.globalCompositeOperation = 'screen'; for (const [x, y] of [[560, 1270], [880, 1280]]) { const gr = g.createRadialGradient(x, y, 0, x, y, 170); gr.addColorStop(0, `rgba(255,150,40,${blink})`); gr.addColorStop(1, 'rgba(255,150,40,0)'); g.fillStyle = gr; g.fillRect(x - 170, y - 170, 340, 340); } g.restore();
 }
 function p1_store(g, lt, d) {             // «ومع ذلك… هم من يقفون في طابور التذاكر» — focus pulls from the clerk to him
   layered(g, 'S7', { z: mv(lt, d, 1.1, 1.22), f: [mv(lt, d, .55, .62), .45], dolly: mv(lt, d, 0, .2), focus: mv(lt, d, .9, .25), blur: .03, th: .2 },
-    () => bigTitle(g, 'هم أنفسهم', 470, 470, lt, .5, { size: 190, font: KUFI, w: 700, c: '#ffffff', glow: 'rgba(255,220,180,.6)' }));
+    () => bigTitle(g, 'هم أنفسهم', 470, 470, lt, 1.2, { size: 190, font: KUFI, w: 700, c: '#ffffff', glow: 'rgba(255,220,180,.6)' }));
 }
 function p1_boat(g, lt, d) {              // «يتركون قارب النجاة…» — the ticket takes the boat's place
   const swap = smooth(d - 1.1, d - .4, lt);
@@ -424,13 +425,13 @@ function p1_boat(g, lt, d) {              // «يتركون قارب النجا�
     g.save(); g.globalAlpha = swap; g.fillStyle = 'rgba(8,16,18,.9)'; g.beginPath(); g.ellipse(540, by + 10, 330, 150, -.15, 0, TAU); g.fill(); g.restore();
     cut(g, 'E2-ticket-02', 540, by, 420, { rot: -.12 + Math.sin(lt * 2.2) * .04, a: swap, filter: 'brightness(1.05)' });
   }
-  writeOn(g, 'قارب النجاة', 540, 360, (lt - .4) / .8, { size: 96, c: PAPER, sh: 'rgba(0,0,0,.8)' });
+  writeOn(g, 'قارب النجاة', 540, 360, (lt - 1.2) / .8, { size: 96, c: PAPER, sh: 'rgba(0,0,0,.8)' });
   if (swap > .2) stroke(g, 760, 365, 320, 355, (lt - (d - .9)) / .5);
 }
 function p1_balls(g, lt, d) {             // «ويراهنون على احتمال واحد من ملايين» — ends diving into the glass globe
   const dive = easeIn(clamp((lt - (d - .45)) / .45));
   layered(g, 'S11', { z: mv(lt, d, 1.2, 1.08) + dive * 3.5, f: [.5, lerp(.45, .3, dive)], dolly: mv(lt, d, .2, 0), focus: .3, blur: .03, th: .2 },
-    () => bigTitle(g, 'ملايين', 540, 470, lt, .9, { size: 230, font: KUFI, w: 700, c: '#fff6e0', glow: 'rgba(255,240,200,.8)', a: 1 - dive }));
+    () => bigTitle(g, 'ملايين', 540, 470, lt, 2.5, { size: 230, font: KUFI, w: 700, c: '#fff6e0', glow: 'rgba(255,240,200,.8)', a: 1 - dive }));
   const R = mulberry32(5);
   for (let i = 0; i < 10; i++) {
     const t0 = .3 + i * .1, k = clamp((lt - t0) / 1.6); if (k <= 0 || dive > .3) continue;
@@ -457,38 +458,38 @@ function p2_disc(g, lt, d) {              // «لكن… اقترب أكثر» �
 }
 function p2_vacation(g, lt, d) {          // «هذا الرجل لا يعرف الإجازات»
   cam(g, 'S12', { z: mv(lt, d, 1.1, 1.25), f: [mv(lt, d, .42, .35), .43], dolly: mv(lt, d, 0, .2), focus: .58, blur: .04 });
-  note(g, 760, 1440, 400, clamp((lt - .5) / .6), { n: 'E4-note-10', pin: 'E4-pin-07', rot: .06, lines: [['إجازات', 0, (lt - .9) / .5, { size: 88 }]] });
-  stroke(g, 630, 1450, 890, 1430, (lt - 1.7) / .4);
+  note(g, 760, 1440, 400, clamp((lt - .5) / .6), { n: 'E4-note-10', pin: 'E4-pin-07', rot: .06, lines: [['إجازات', 0, (lt - 1.2) / .5, { size: 88 }]] });
+  stroke(g, 630, 1450, 890, 1430, (lt - 2.0) / .4);
 }
 function p2_house(g, lt, d) {             // «ولا يحلم ببيت آمن» — the words sit between him and the house
   layered(g, 'S13', { z: mv(lt, d, 1.1, 1.18), f: [.52, .5], dolly: mv(lt, d, 0, .3), pan: [mv(lt, d, .03, -.03), 0], focus: .3, blur: .04, th: .2 }, () => {
-    bigTitle(g, 'بيت آمن', 540, 1080, lt, .2, { size: 210, font: KUFI, w: 700, c: '#ffe9c9', glow: 'rgba(255,190,110,.8)' });
-    stroke(g, 230, 1090, 860, 1070, (lt - 1.1) / .45, { w: 14 });
+    bigTitle(g, 'بيت آمن', 540, 1080, lt, .75, { size: 210, font: KUFI, w: 700, c: '#ffe9c9', glow: 'rgba(255,190,110,.8)' });
+    stroke(g, 230, 1090, 860, 1070, (lt - 1.7) / .45, { w: 14 });
   });
 }
 function p2_dream(g, lt, d) {             // «تلك الورقة الصغيرة… هي المكان الوحيد الذي يسمح فيه لنفسه أن يحلم» — focus moves from him to the ticket
   const k = smooth(d * .3, d * .65, lt);
   layered(g, 'S14', { z: mv(lt, d, 1.1, 1.3), f: [mv(lt, d, .45, .6), mv(lt, d, .45, .38)], dolly: mv(lt, d, 0, .25), focus: lerp(.5, .62, k), blur: .06, th: .45 }, () => {
     g.save(); g.globalCompositeOperation = 'screen'; const gr = g.createRadialGradient(780, 700, 0, 780, 700, 560); gr.addColorStop(0, `rgba(255,210,130,${.6 * k})`); gr.addColorStop(1, 'rgba(255,210,130,0)'); g.fillStyle = gr; g.fillRect(0, 0, W, H); g.restore();
-    bigTitle(g, 'يحلم', 760, 1250, lt, d * .55, { size: 260, font: KUFI, w: 700, c: '#fff1d6', glow: 'rgba(255,190,90,.9)' });
+    bigTitle(g, 'يحلم', 760, 1250, lt, 5.0, { size: 260, font: KUFI, w: 700, c: '#fff1d6', glow: 'rgba(255,190,90,.9)' });
   });
   dust(g, lt, 500, 400, 500, 900, 1, 9);
 }
 function p2_hope(g, lt, d) {              // «هو لا يشتري تذكرة… هو يشتري أملًا» — the beam swings from one word to the other
   const R = lerp(380, 430, easeOut(lt / .6));
-  const b = wedgeAt(lt, [[0, UP + 1.2, .02], [.6, UP + .38, .34], [1.3, UP + .38, .34], [1.9, UP - .38, .36], [d, UP - .4, .38]]);
-  const glow = smooth(1.7, 2.3, lt);
+  const b = wedgeAt(lt, [[0, UP + 1.2, .02], [.8, UP + .38, .34], [1.6, UP + .38, .34], [2.25, UP - .38, .36], [d, UP - .4, .38]]);
+  const glow = smooth(2.1, 2.7, lt);
   discStage(g, lt, { cx: 540, cy: 1100, R, obj: 'E2-ticket-01', objW: 1.05, rot: -.1, color: glow > .5, ...b, lines: .4,
     text: [{ s: 'تذكرة', x: 790, y: 470, size: 140 }, { s: 'أملًا', x: 290, y: 470, size: 160 }] });
-  if (lt < 1.75) stroke(g, 640, 480, 940, 460, (lt - .9) / .35, { w: 12 });
+  if (lt < 2.1) stroke(g, 640, 480, 940, 460, (lt - 1.2) / .35, { w: 12 });
   if (glow > 0) { g.save(); g.globalCompositeOperation = 'screen'; const gr = g.createRadialGradient(540, 1100, 0, 540, 1100, 700); gr.addColorStop(0, `rgba(255,205,120,${.45 * glow})`); gr.addColorStop(1, 'rgba(255,205,120,0)'); g.fillStyle = gr; g.fillRect(0, 0, W, H); g.restore(); }
 }
 function p2_views(g, lt, d) {             // «قد لا تفعل مثله أبدًا… لكنك الآن تفهمه» — the camera crosses from his side of the table to ours
   const k = smooth(d * .45, d * .8, lt);
   layered(g, 'S15', { z: mv(lt, d, 1.25, 1.12), f: [mv(lt, d, .62, .38), .48], dolly: mv(lt, d, .15, .05), pan: [mv(lt, d, .04, -.04), 0], focus: .34, blur: .03, th: .28,
     filter: `saturate(${lerp(.55, 1.1, k)}) hue-rotate(${lerp(-12, 0, k)}deg)` }, () => {
-    bigTitle(g, 'جنون؟', 540, 520, lt, .4, { size: 210, font: KUFI, w: 700, c: '#cfe0ff', glow: 'rgba(120,170,255,.8)', t1: d * .5 });
-    bigTitle(g, 'تفهمه', 540, 520, lt, d * .58, { size: 230, font: KUFI, w: 700, c: '#ffe2b0', glow: 'rgba(255,180,90,.85)' });
+    bigTitle(g, 'جنون؟', 540, 520, lt, .4, { size: 210, font: KUFI, w: 700, c: '#cfe0ff', glow: 'rgba(120,170,255,.8)', t1: 2.6 });
+    bigTitle(g, 'تفهمه', 540, 520, lt, 2.85, { size: 230, font: KUFI, w: 700, c: '#ffe2b0', glow: 'rgba(255,180,90,.85)' });
   });
 }
 function p2_title(g, lt, d) {             // «لأن الحقيقة البسيطة… لا أحدَ مجنون» — every life is its own disc
@@ -502,7 +503,7 @@ function p2_title(g, lt, d) {             // «لأن الحقيقة البسي�
     photoDisc(g, `E7-photo-0${p}`, x, y, 115 * kk);
   });
   g.restore();
-  bigTitle(g, 'لا أحد مجنون', 540, 470, lt, .5, { size: 175, font: KUFI, w: 700, c: '#ffffff', glow: 'rgba(255,255,255,.5)', max: 1000 });
+  bigTitle(g, 'لا أحد مجنون', 540, 470, lt, 2.4, { size: 175, font: KUFI, w: 700, c: '#ffffff', glow: 'rgba(255,255,255,.5)', max: 1000 });
 }
 function photoDisc(g, n, x, y, R) {
   const im = IMG[n]; if (!im) return;
@@ -515,29 +516,29 @@ function photoDisc(g, n, x, y, R) {
 function p3_crowd(g, lt, d) {             // «كلٌّ منّا… ينظر إلى المال من نافذته الخاصة»
   cam(g, 'S16', { z: mv(lt, d, 1.05, 1.45), f: [.5, mv(lt, d, .5, .49)], dolly: mv(lt, d, 0, .2), focus: .65, blur: .02 });
   spot(g, 560, 1000, 300, 330, { dark: smooth(.3, 1.4, lt) * .75 });
-  txt(g, 'من نافذته الخاصة', 540, 360, { size: 82, font: KUFI, c: '#f1ebe2', a: life(lt, 1.0, null), sh: 'rgba(0,0,0,.9)' });
+  txt(g, 'من نافذته الخاصة', 540, 360, { size: 82, font: KUFI, c: '#f1ebe2', a: life(lt, 2.3, null), sh: 'rgba(0,0,0,.9)' });
 }
 function p3_1950(g, lt, d) {              // «ولدٌ وُلد عام 1950…» — the year behind the boy
   layered(g, 'S3', { z: mv(lt, d, 1.08, 1.2), f: [.5, mv(lt, d, .55, .6)], dolly: mv(lt, d, 0, .3), focus: .67, blur: .035, th: .45 },
-    () => bigTitle(g, '1950', 540, 820, lt, .2, { size: 380, ltr: true, step: .14 }));
+    () => bigTitle(g, '1950', 540, 820, lt, 1.5, { size: 380, ltr: true, step: .14 }));
 }
 function p3_flat(g, lt, d) {              // «كبر وسوق الأسهم لا يتحرك تقريبًا» — one flat white line across the floor
   cam(g, 'S17', { z: mv(lt, d, 1.1, 1.25), f: [mv(lt, d, .45, .55), .55], dolly: mv(lt, d, 0, .2), pan: [mv(lt, d, .03, -.03), 0], focus: .3, blur: .03, filter: 'contrast(1.1) brightness(.85)' });
   g.save(); g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(0, 0, W, H); g.restore();
   penPath(g, [[0, 980], [180, 975], [360, 990], [540, 972], [720, 986], [900, 976], [W, 982]], (lt - .4) / 1.6, { c: '#f3f1ec', w: 7 });
-  writeOn(g, 'واقف مكانه', 540, 860, (lt - 1.6) / .8, { size: 110, c: '#f3f1ec', sh: 'rgba(0,0,0,.8)' });
-  txt(g, '1950 → 1970', 540, 1100, { size: 52, font: NUM, ltr: true, c: '#d9d5cc', a: life(lt, 2.2, null) });
+  writeOn(g, 'واقف مكانه', 540, 860, (lt - 1.9) / .8, { size: 110, c: '#f3f1ec', sh: 'rgba(0,0,0,.8)' });
+  txt(g, '1950 → 1970', 540, 1100, { size: 52, font: NUM, ltr: true, c: '#d9d5cc', a: life(lt, 2.8, null) });
 }
 function p3_1970(g, lt, d) {              // «وولدٌ وُلد بعده بعشرين سنة…»
   layered(g, 'S4', { z: mv(lt, d, 1.08, 1.2), f: [.5, mv(lt, d, .55, .6)], dolly: mv(lt, d, 0, .3), focus: .67, blur: .035, th: .45 },
-    () => bigTitle(g, '1970', 540, 820, lt, .2, { size: 380, ltr: true, step: .14, c: '#fff0c8', glow: 'rgba(255,190,80,.85)' }));
+    () => bigTitle(g, '1970', 540, 820, lt, 1.3, { size: 380, ltr: true, step: .14, c: '#fff0c8', glow: 'rgba(255,190,80,.85)' }));
 }
 function p3_board(g, lt, d) {             // «رأى السوق نفسه يتضاعف عشر مرّات» — the red line climbs through the 80s trading floor
   cam(g, 'S18', { z: mv(lt, d, 1.25, 1.1), f: [.5, .55], dolly: mv(lt, d, .2, 0), focus: .5, blur: .03, filter: 'brightness(.7) saturate(.9)' });
   g.save(); g.fillStyle = 'rgba(0,0,0,.3)'; g.fillRect(0, 0, W, H); g.restore();
   const LINE = [[0, 1560], [140, 1550], [280, 1525], [420, 1470], [560, 1380], [680, 1240], [780, 1060], [860, 860], [920, 660], [960, 470]];
-  penPath(g, LINE, (lt - .2) / 1.4, { c: '#ffffff', w: 26 }); penPath(g, LINE, (lt - .2) / 1.4, { c: RED, w: 14 });
-  bigTitle(g, '×10', 360, 700, lt, 1.5, { size: 320, font: NUM, ltr: true, c: '#ffffff', glow: 'rgba(255,80,80,.7)', step: .1 });
+  penPath(g, LINE, (lt - .9) / 1.4, { c: '#ffffff', w: 26 }); penPath(g, LINE, (lt - .9) / 1.4, { c: RED, w: 14 });
+  bigTitle(g, '×10', 360, 700, lt, 2.2, { size: 320, font: NUM, ltr: true, c: '#ffffff', glow: 'rgba(255,80,80,.7)', step: .1 });
 }
 function p3_split(g, lt, d) {             // «الأولُ يخاف… والثاني يغامر. وكلاهما على حق»
   const k = easeOut(lt / .7);
@@ -548,9 +549,9 @@ function p3_split(g, lt, d) {             // «الأولُ يخاف… والث
   g.fillStyle = '#0b0a09'; g.fillRect(W / 2 - 4, 0, 8, H);
   txt(g, '1950', W * .25, 330, { size: 120, font: NUM, ltr: true, c: '#d9f3f0', glow: 'rgba(120,230,220,.8)', a: life(lt, .3, null) });
   txt(g, '1970', W * .75, 330, { size: 120, font: NUM, ltr: true, c: '#fff0c8', glow: 'rgba(255,190,80,.8)', a: life(lt, .3, null) });
-  note(g, W * .25, 720, 330, clamp((lt - .5) / .6), { n: 'E4-note-10', pin: 'E4-pin-07', rot: -.05, lines: [['يخاف', 0, (lt - .9) / .5, { size: 100 }]] });
-  note(g, W * .75, 740, 330, clamp((lt - 1.3) / .6), { n: 'E4-note-12', pin: 'E4-pin-08', rot: .05, lines: [['يغامر', 0, (lt - 1.7) / .5, { size: 100, c: RED }]] });
-  if (lt > 2.4) txt(g, 'وكلاهما على حق', 540, 1780, { size: 84, font: KUFI, c: PAPER, a: life(lt, 2.4, null), sh: 'rgba(0,0,0,.9)' });
+  note(g, W * .25, 720, 330, clamp((lt - .4) / .6), { n: 'E4-note-10', pin: 'E4-pin-07', rot: -.05, lines: [['يخاف', 0, (lt - .7) / .5, { size: 100 }]] });
+  note(g, W * .75, 740, 330, clamp((lt - 1.5) / .6), { n: 'E4-note-12', pin: 'E4-pin-08', rot: .05, lines: [['يغامر', 0, (lt - 2.1) / .5, { size: 100, c: RED }]] });
+  if (lt > 3.15) txt(g, 'وكلاهما على حق', 540, 1780, { size: 84, font: KUFI, c: PAPER, a: life(lt, 3.15, null), sh: 'rgba(0,0,0,.9)' });
 }
 function p3_world(g, lt, d) {             // «ما عشتَه أنت… قطرة صغيرة من بحر ما حدث في العالم» — the camera pulls away from him
   cam(g, 'S20', { z: mv(lt, d, 2.4, 1.08), f: [.5, mv(lt, d, .8, .6)], dolly: mv(lt, d, .3, 0), focus: .25, blur: .03 });
@@ -564,62 +565,83 @@ function p3_world(g, lt, d) {             // «ما عشتَه أنت… قطر�
 }
 function p3_eighty(g, lt, d) {            // «لكنه يرسم معظم نظرتك إلى المال» — 80% sits behind him
   layered(g, 'S19', { z: mv(lt, d, 1.1, 1.25), f: [mv(lt, d, .4, .33), .5], dolly: mv(lt, d, 0, .25), focus: .7, blur: .04, th: .38 },
-    () => bigTitle(g, '80%', 470, 420, lt, .3, { size: 360, ltr: true, step: .14, c: '#fff1d6', glow: 'rgba(255,190,90,.85)' }));
-  txt(g, 'من نظرتك للمال', 540, 1760, { size: 66, font: KUFI, c: PAPER, a: life(lt, 1.0, null), sh: 'rgba(0,0,0,.9)' });
+    () => bigTitle(g, '80%', 470, 420, lt, 1.75, { size: 360, ltr: true, step: .14, c: '#fff1d6', glow: 'rgba(255,190,90,.85)' }));
+  txt(g, 'من نظرتك للمال', 540, 1760, { size: 66, font: KUFI, c: PAPER, a: life(lt, 2.3, null), sh: 'rgba(0,0,0,.9)' });
 }
 function p3_question(g, lt, d) {          // «فما الذي تراه أنت جنونًا… وهو عند غيرك منطق كامل؟» — back to the first man
   layered(g, 'S1', { z: mv(lt, d, 1.3, 1.08), f: [mv(lt, d, .42, .5), mv(lt, d, .55, .5)], dolly: mv(lt, d, .2, 0), focus: .55, blur: .035, th: .42, filter: 'saturate(.7)' }, () => {
-    bigTitle(g, 'جنون؟', 540, 470, lt, .6, { size: 200, font: KUFI, w: 700, c: '#cfe0ff', glow: 'rgba(120,170,255,.8)' });
-    bigTitle(g, 'أم منطق؟', 540, 700, lt, 1.9, { size: 170, font: KUFI, w: 700, c: '#ffe2b0', glow: 'rgba(255,180,90,.85)' });
+    bigTitle(g, 'جنون؟', 540, 470, lt, 1.7, { size: 200, font: KUFI, w: 700, c: '#cfe0ff', glow: 'rgba(120,170,255,.8)' });
+    bigTitle(g, 'أم منطق؟', 540, 700, lt, 4.0, { size: 170, font: KUFI, w: 700, c: '#ffe2b0', glow: 'rgba(255,180,90,.85)' });
   });
 }
-function p3_end(g, lt, d) {               // «بصيرة.. نرى ما وراء الحكاية» — the disc once more; the light becomes a thin line
-  const R = lt < .8 ? lerp(520, 400, easeOut(lt / .8)) : lerp(400, 130, ease((lt - 2.2) / (d - 2.4)));
-  const b = wedgeAt(lt, [[0, UP + 1.4, .02], [.9, UP, .42], [2.1, UP, .42], [d - .8, UP, .004]]);
-  discStage(g, lt, { cx: 540, cy: lerp(1150, 1250, ease((lt - 2.2) / 2)), R, obj: 'E2-ticket-01', objW: 1.05, rot: -.1, ...b, lines: smooth(2.2, d - .5, lt),
-    text: [{ s: 'بصيرة', y: 430, size: 220 }] });
-  txt(g, 'بصيرة', 540, 430, { size: 220, font: KUFI, w: 700, c: '#ffffff', a: smooth(2.4, 3.2, lt), glow: 'rgba(255,255,255,.35)', blur: 30 });
-  txt(g, 'نرى ما وراء الحكاية', 540, 600, { size: 66, font: KUFI, w: 500, c: '#e6dfd2', a: life(lt, 2.0, null) });
+function p3_end(g, lt, d) {               // «بصيرة.. نرى ما وراء الحكاية» — the disc becomes the eye of the channel's «ب»; the wordmark settles under it
+  const EY = 860, m = ease(clamp((lt - .9) / 1.3));
+  const R = lt < .8 ? lerp(520, 400, easeOut(lt / .8)) : lerp(400, 104, m);
+  const b = wedgeAt(lt, [[0, UP + 1.4, .02], [.8, UP, .85], [1.6, UP, .85], [2.5, UP, 0]]);
+  discStage(g, lt, { cx: 540, cy: lerp(1150, EY, m), R, obj: 'E2-ticket-01', objW: 1.05, rot: -.1, ...b, lines: smooth(.6, 1.6, lt) * (1 - smooth(2.0, 2.8, lt)), text: [] });
+  const e = smooth(1.9, 2.5, lt);                           // the disc hands over to the red eye
+  if (e > 0) { g.save(); g.globalAlpha = e; g.fillStyle = '#0c0c0c'; g.beginPath(); g.arc(540, EY, 140, 0, TAU); g.fill(); g.restore(); }
+  logoB(g, 540, EY, .95, clamp((lt - .3) / .9), smooth(1.5, 2.4, lt), e);
+  const wd = IMG['logo-word'];
+  if (wd) { const a = smooth(1.3, 2.1, lt), w = 600, h = w * wd.height / wd.width; g.save(); g.globalAlpha = a; g.drawImage(wd, 540 - w / 2, 1120 + (1 - easeOut(a)) * 40, w, h); g.restore(); }
+}
+// the channel mark, drawn from the logo's geometry (icon file is 1600 px, eye centre at 800,1158)
+function logoB(g, x, y, s, wipe, cream, eye) {
+  const P = ([px, py]) => [x + (px - 800) * s, y + (py - 1158) * s];
+  if (wipe > 0) {
+    const k = ease(wipe), x1 = P([1152, 0])[0], x0 = P([448, 0])[0];
+    g.save(); g.beginPath(); g.rect(lerp(x1, x0, k) - 4, 0, x1 - lerp(x1, x0, k) + 12, H); g.clip();
+    const c = [lerp(24, 241, cream), lerp(33, 235, cream), lerp(45, 224, cream)].map(Math.round);
+    g.fillStyle = `rgb(${c})`; g.beginPath();
+    [[448, 960], [522, 836], [1028, 836], [1028, 688], [1152, 660], [1152, 940], [1120, 960]].forEach((q, i) => { const [a, b2] = P(q); i ? g.lineTo(a, b2) : g.moveTo(a, b2); });
+    g.closePath(); g.fill(); g.restore();
+  }
+  if (eye > 0) {
+    g.save(); g.globalAlpha = eye; g.strokeStyle = '#c85232'; g.lineWidth = 12 * s;
+    g.beginPath(); g.arc(x, y, 104 * s, 0, TAU); g.stroke();
+    g.fillStyle = '#c85232'; g.beginPath(); g.arc(x, y, 56 * s * easeBack(eye), 0, TAU); g.fill();
+    g.fillStyle = '#f1ebe0'; g.beginPath(); g.arc(x + 18 * s, y - 18 * s, 16 * s * eye, 0, TAU); g.fill(); g.restore();
+  }
 }
 
 /* =====================================================================
-   timeline — provisional starts (s); re-timed to the narration later.
+   timeline — starts (s) synced to the narration (voice.wav).
    tr: how the scene arrives — 'push' (the camera drives through the last
    frame into the next, zoom blur + rack focus), 'cut' (a hard or match cut).
    ===================================================================== */
 const SC = [
   // part 1
   { t: 0,    fn: p1_kitchen, tr: 'cut',  cap: 'في أمريكا…' },
-  { t: 2.4,  fn: p1_hand,    tr: 'push', cap: 'الأسرُ الأقلُّ دخلًا' },
-  { t: 4.6,  fn: p1_412,     tr: 'cut',  cap: 'تصرفُ قرابةَ أربعمئةٍ واثني عشر دولارًا كلَّ سنة… على تذاكر اليانصيب' },
-  { t: 9.6,  fn: p1_four,    tr: 'cut',  cap: 'أربعةُ أضعافِ ما يصرفه الأغنياء' },
-  { t: 12.4, fn: p1_bills,   tr: 'push', cap: 'والمفارقة؟ أربعون بالمئة من الأمريكيين…' },
-  { t: 15.0, fn: p1_car,     tr: 'push', cap: 'لا يقدرون على تدبيرِ أربعمئةِ دولار لو وقعت لهم مصيبة' },
-  { t: 18.0, fn: p1_store,   tr: 'push', cap: 'ومع ذلك… هم من يقفون في طابور التذاكر' },
-  { t: 20.2, fn: p1_boat,    tr: 'push', cap: 'يتركون قاربَ النجاة…' },
-  { t: 23.0, fn: p1_balls,   tr: 'push', cap: 'ويراهنون على احتمالٍ واحدٍ من ملايين' },
-  { t: 25.2, fn: p1_eye,     tr: 'cut',  cap: 'منظرٌ… يبدو جنونًا' },
+  { t: 1.6,  fn: p1_hand,    tr: 'push', cap: 'الأسرُ الأقلُّ دخلًا' },
+  { t: 2.75,  fn: p1_412,     tr: 'cut',  cap: 'تصرفُ قرابةَ أربعمئةٍ واثني عشر دولارًا كلَّ سنة… على تذاكر اليانصيب' },
+  { t: 8.95,  fn: p1_four,    tr: 'cut',  cap: 'أربعةُ أضعافِ ما يصرفه الأغنياء' },
+  { t: 11.75, fn: p1_bills,   tr: 'push', cap: 'والمفارقة؟ أربعون بالمئة من الأمريكيين…' },
+  { t: 15.2, fn: p1_car,     tr: 'push', cap: 'لا يقدرون على تدبيرِ أربعمئةِ دولار لو وقعت لهم مصيبة' },
+  { t: 20.45, fn: p1_store,   tr: 'push', cap: 'ومع ذلك… هم من يقفون في طابور التذاكر' },
+  { t: 24.05, fn: p1_boat,    tr: 'push', cap: 'يتركون قاربَ النجاة…' },
+  { t: 26.6, fn: p1_balls,   tr: 'push', cap: 'ويراهنون على احتمالٍ واحدٍ من ملايين' },
+  { t: 30.1, fn: p1_eye,     tr: 'cut',  cap: 'منظرٌ… يبدو جنونًا' },
   // part 2
-  { t: 28.0, fn: p2_disc,    tr: 'cut',  cap: 'لكن… اقتربْ أكثر' },
-  { t: 31.2, fn: p2_vacation, tr: 'push', cap: 'هذا الرجل لا يعرف الإجازات' },
-  { t: 33.8, fn: p2_house,   tr: 'push', cap: 'ولا يحلم ببيتٍ آمن' },
-  { t: 35.6, fn: p2_dream,   tr: 'push', cap: 'تلك الورقةُ الصغيرة… هي المكانُ الوحيد الذي يسمح فيه لنفسه أن يحلم' },
-  { t: 39.6, fn: p2_hope,    tr: 'push', cap: 'هو لا يشتري تذكرة… هو يشتري أملًا' },
-  { t: 42.4, fn: p2_views,   tr: 'push', cap: 'قد لا تفعلُ مثله أبدًا… لكنك الآن تفهمه' },
-  { t: 47.6, fn: p2_title,   tr: 'push', cap: 'لأن الحقيقة البسيطة… لا أحدَ مجنون' },
+  { t: 33.0, fn: p2_disc,    tr: 'cut',  cap: 'لكن… اقتربْ أكثر' },
+  { t: 35.3, fn: p2_vacation, tr: 'push', cap: 'هذا الرجل لا يعرف الإجازات' },
+  { t: 37.45, fn: p2_house,   tr: 'push', cap: 'ولا يحلم ببيتٍ آمن' },
+  { t: 39.75, fn: p2_dream,   tr: 'push', cap: 'تلك الورقةُ الصغيرة… هي المكانُ الوحيد الذي يسمح فيه لنفسه أن يحلم' },
+  { t: 46.05, fn: p2_hope,    tr: 'push', cap: 'هو لا يشتري تذكرة… هو يشتري أملًا' },
+  { t: 49.2, fn: p2_views,   tr: 'push', cap: 'قد لا تفعلُ مثله أبدًا… لكنك الآن تفهمه' },
+  { t: 53.3, fn: p2_title,   tr: 'push', cap: 'لأن الحقيقة البسيطة… لا أحدَ مجنون' },
   // part 3
-  { t: 50.6, fn: p3_crowd,   tr: 'push', cap: 'كلٌّ منّا… ينظرُ إلى المال من نافذته الخاصة' },
-  { t: 53.6, fn: p3_1950,    tr: 'push', cap: 'ولدٌ وُلد عام ألفٍ وتسعمئةٍ وخمسين…' },
-  { t: 56.6, fn: p3_flat,    tr: 'push', cap: 'كبر وسوقُ الأسهم لا يتحرك تقريبًا' },
-  { t: 61.6, fn: p3_1970,    tr: 'push', cap: 'وولدٌ وُلد بعده بعشرين سنة…' },
-  { t: 63.8, fn: p3_board,   tr: 'push', cap: 'رأى السوقَ نفسَه يتضاعفُ عشرَ مرّات' },
-  { t: 67.6, fn: p3_split,   tr: 'push', cap: 'الأولُ يخاف… والثاني يغامر. وكلاهما على حق' },
-  { t: 71.2, fn: p3_world,   tr: 'push', cap: 'ما عشتَه أنت… قطرةٌ صغيرة من بحرِ ما حدث في العالم' },
-  { t: 75.2, fn: p3_eighty,  tr: 'push', cap: 'لكنه يرسمُ معظمَ نظرتك إلى المال' },
-  { t: 78.4, fn: p3_question, tr: 'push', cap: 'فما الذي تراه أنت جنونًا… وهو عند غيرك منطقٌ كامل؟' },
-  { t: 83.0, fn: p3_end,     tr: 'push', cap: 'بصيرة.. نرى ما وراء الحكاية' },
+  { t: 57.7, fn: p3_crowd,   tr: 'push', cap: 'كلٌّ منّا… ينظرُ إلى المال من نافذته الخاصة' },
+  { t: 61.4, fn: p3_1950,    tr: 'push', cap: 'ولدٌ وُلد عام ألفٍ وتسعمئةٍ وخمسين…' },
+  { t: 64.5, fn: p3_flat,    tr: 'push', cap: 'كبر وسوقُ الأسهم لا يتحرك تقريبًا' },
+  { t: 68.6, fn: p3_1970,    tr: 'push', cap: 'وولدٌ وُلد بعده بعشرين سنة…' },
+  { t: 71.85, fn: p3_board,   tr: 'push', cap: 'رأى السوقَ نفسَه يتضاعفُ عشرَ مرّات' },
+  { t: 75.05, fn: p3_split,   tr: 'push', cap: 'الأولُ يخاف… والثاني يغامر. وكلاهما على حق' },
+  { t: 80.55, fn: p3_world,   tr: 'push', cap: 'ما عشتَه أنت… قطرةٌ صغيرة من بحرِ ما حدث في العالم' },
+  { t: 85.4, fn: p3_eighty,  tr: 'push', cap: 'لكنه يرسمُ معظمَ نظرتك إلى المال' },
+  { t: 89.6, fn: p3_question, tr: 'push', cap: 'فما الذي تراه أنت جنونًا… وهو عند غيرك منطقٌ كامل؟' },
+  { t: 95.6, fn: p3_end,     tr: 'push', cap: 'بصيرة.. نرى ما وراء الحكاية' },
 ];
-const TOTAL = 87.2;
+const TOTAL = 101.2;
 SC.forEach((s, i) => s.d = (SC[i + 1] ? SC[i + 1].t : TOTAL) - s.t);
 const sceneAt = T => { for (let i = SC.length - 1; i >= 0; i--) if (T >= SC[i].t) return i; return 0; };
 const SA = document.createElement('canvas'); SA.width = W; SA.height = H; const sa = SA.getContext('2d');
@@ -669,17 +691,17 @@ const idx = fn => SC.findIndex(s => s.fn === fn);
 const at = (fn, dt = 0) => SC[idx(fn)].t + dt;
 window.__CUES = {
   total: TOTAL, cuts: SC.map(s => s.t),
-  pin: [at(p2_vacation, .95), at(p3_split, .95), at(p3_split, 1.75)],
-  pen: [[at(p1_bills, .4), 1.1], [at(p1_boat, .4), .8], [at(p1_boat, 2.0), .5], [at(p2_vacation, .9), .5], [at(p2_vacation, 1.7), .4], [at(p2_house, 1.1), .45], [at(p2_hope, .9), .35], [at(p3_flat, .4), 1.6], [at(p3_flat, 1.6), .8], [at(p3_board, .2), 1.4], [at(p3_split, .9), .5], [at(p3_split, 1.7), .5], [at(p1_four, 1.8), .5]],
+  pin: [at(p2_vacation, .95), at(p3_split, .85), at(p3_split, 1.95)],
+  pen: [[at(p1_bills, 1.1), 1.1], [at(p1_boat, 1.2), .8], [at(p1_boat, 1.65), .5], [at(p2_vacation, 1.2), .5], [at(p2_vacation, 2.0), .4], [at(p2_house, 1.7), .45], [at(p2_hope, 1.2), .35], [at(p3_flat, .4), 1.6], [at(p3_flat, 1.9), .8], [at(p3_board, .9), 1.4], [at(p3_split, .7), .5], [at(p3_split, 2.1), .5], [at(p1_four, 1.8), .5]],
   scratch: [[at(p1_kitchen, 1.0), 1.3], [at(p1_hand), 2.2]],
   paper: [],
   coins: [],
   balls: [at(p1_balls, .3), 1.6],
   rain: [at(p1_boat), SC[idx(p1_boat)].d],
-  hit: [at(p1_412, .05), at(p1_four, 1.6), at(p1_car, .3), at(p1_store, .5), at(p1_eye, 1.1), at(p2_disc, .05), at(p2_house, .2), at(p2_title, .5), at(p3_1950, .2), at(p3_1970, .2), at(p3_board, 1.5), at(p3_eighty, .3), at(p3_end, .9)],
+  hit: [at(p1_412, .05), at(p1_four, 1.6), at(p1_car, 1.7), at(p1_store, 1.2), at(p1_eye, 1.1), at(p2_disc, .05), at(p2_house, .75), at(p2_title, 2.4), at(p3_1950, 1.5), at(p3_1970, 1.3), at(p3_board, 2.2), at(p3_eighty, 1.75), at(p3_end, .9)],
   spot: [at(p1_412, .5), at(p2_disc, .2), at(p2_hope, 0), at(p3_end, 0)],
   boom: [at(p2_disc, .05)],
-  whoosh: [...SC.filter(s => s.tr === 'push').map(s => s.t), at(p1_412, .5), at(p1_412, 3.4), at(p2_disc, .2), at(p2_disc, 2.2), at(p2_hope, 1.3), at(p3_end, .2), at(p3_end, 2.2)],
+  whoosh: [...SC.filter(s => s.tr === 'push').map(s => s.t), at(p1_412, .5), at(p1_412, 3.4), at(p2_disc, .2), at(p2_disc, 2.2), at(p2_hope, 1.6), at(p3_end, .2), at(p3_end, 2.2)],
 };
 
 
@@ -735,7 +757,7 @@ Promise.all([
   ready = true; document.getElementById('loading').remove(); window.__ready = true;
   if (q.has('t')) T = +q.get('t');
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (!CAPTURE) { if (still && !q.has('t')) T = 85; setPlaying(!still); }
+  if (!CAPTURE) { if (still && !q.has('t')) T = 99; setPlaying(!still); }
 });
 requestAnimationFrame(tick);
 </script>

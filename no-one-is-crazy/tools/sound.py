@@ -1,7 +1,7 @@
 # Foley for «لا أحد مجنون» (no music, the documentary style in STYLE.md):
 # a low room tone, soft whooshes on cuts, pins pushed into cork, pen on paper,
 # the scratch-card, paper slides, coins, lottery balls, rain, spotlight clunks,
-# low hits on the key words. The narration is mixed over this later.
+# low hits on the key words, then the narration (audio/voice.m4a) on top, foley ducked under it.
 # usage: python3 sound.py cues.json out.wav
 import sys, json, wave, numpy as np
 from scipy.signal import lfilter, butter
@@ -83,5 +83,17 @@ mix[:, 0] += room; mix[:, 1] += np.roll(room, 2000)
 fade = np.clip((TOTAL - t) / 1.4, 0, 1) * np.clip(t / .3, 0, 1)
 mix *= fade[:, None]
 mix = np.tanh(mix / max(1e-6, np.abs(mix).max()) * 1.2) * .7
+
+# the narration (audio/voice.m4a: cleaned, breaths removed, already placed on the film's clock)
+import os, subprocess
+vpath = os.path.join(os.path.dirname(__file__), '..', 'audio', 'voice.m4a')
+if os.path.exists(vpath):
+    raw = subprocess.run(['ffmpeg', '-loglevel', 'error', '-i', vpath, '-f', 'f32le', '-ac', '1', '-ar', str(SR), '-'], capture_output=True, check=True).stdout
+    v = np.frombuffer(raw, np.float32)[:N]; v = np.pad(v, (0, N - len(v)))
+    k = int(.25 * SR); env = np.convolve(np.abs(v), np.ones(k) / k, mode='same')
+    duck = 1 - .55 * np.clip(env / .03, 0, 1)           # foley sits ~7 dB lower under the voice
+    mix *= (.5 * duck)[:, None]
+    mix += v[:, None] * .95
+    mix = np.tanh(mix / .98) * .98
 with wave.open(sys.argv[2], 'wb') as w:
     w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((mix * 32767).astype('<i2').tobytes())
