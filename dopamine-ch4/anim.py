@@ -26,8 +26,31 @@ def jit(f,seed,px=3,deg=0.7):
 
 # assets
 bg0=Image.open('clinic.png').convert('RGB').resize((W,H),Image.LANCZOS)
-dl=Image.open('c_delilah.png')
-DH=1180; dl=dl.resize((int(dl.width*DH/dl.height),DH),Image.LANCZOS)
+BODY=Image.open('body1.png')
+HEADS=[Image.open(f'head{i}.png') for i in range(1,7)]
+HS=0.65
+HEADS=[h.resize((int(h.width*HS),int(h.height*HS)),Image.LANCZOS) for h in HEADS]
+NECK=(395,461)  # where head piece bottom-centre sits on the body (body px)
+DH=1180; DSC=DH/BODY.height
+EXPR=[(0,0,0),(1.0,1,4),(1.35,2,0),(2.35,3,-2),(3.05,4,-4),(4.35,5,0)]  # time, head idx, tilt
+def puppet(t,f):
+    idx,tilt,t0=0,0,0
+    for tt,i,ti in EXPR:
+        if t>=tt: idx,tilt,t0=i,ti,tt
+    c=BODY.copy()
+    # breathing: shoulders bob
+    h=HEADS[idx]
+    s=pop(t,t0) if t0>0 else 1.0
+    s=1.0 if s is None else s
+    s=1+(s-1)*0.6
+    dy=8 if idx==4 else 0
+    dy+=int(2*math.sin(t*3.1))
+    hh=h.resize((int(h.width*s),int(h.height*s)),Image.BILINEAR)
+    dx_,dy_,dr_=jit(f//2*2,91,1.2,0.8)
+    hh=hh.rotate(tilt+dr_,resample=Image.BICUBIC,expand=True)
+    x=int(NECK[0]-hh.width/2+dx_); y=int(NECK[1]-hh.height+dy+dy_)
+    sh=shadowed(hh); safe(c,sh,x+6,y+8); safe(c,hh,x,y)
+    return c.resize((int(c.width*DSC),DH),Image.BILINEAR)
 clouds_sheet=Image.open('c_clouds.png')
 def pieces(im):
     a=np.asarray(im); m=a[...,3]>40
@@ -97,7 +120,7 @@ def world(t,f):
     s=pop(t,0.55)
     if s is not None:
         sway=math.sin(t*2.2)*1.2
-        paste(c,dl,540,1300,s=s,rot=sway,f=f,seed=11)
+        paste(c,puppet(t,f),540,1300,s=s,rot=sway,f=f,seed=11)
     # clouds over head
     for im,t0,x,y,sd in [(cl_small,1.6,330,560,21),(cl_med,2.35,760,470,22),(cl_big,3.05,540,330,23)]:
         s=pop(t,t0)

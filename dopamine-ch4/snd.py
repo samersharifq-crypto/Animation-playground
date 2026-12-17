@@ -21,7 +21,7 @@ def tear(t,L=0.5,g=0.35):
 def whoosh(t,L=0.35,g=0.3):
     x=noise(L,0.85); k=np.arange(len(x))/SR; add(x*np.sin(np.pi*k/L)**2,t,g*3)
 tear(0.0); tear(6.0)
-pop(0.55); [pop(x,0.45) for x in (1.6,2.35,3.05)]
+pop(0.55); [pop(x,0.45) for x in (1.6,2.35,3.05)]; [pop(x,0.35) for x in (1.0,1.35,4.35)]
 whoosh(0.9); whoosh(1.32,0.25); whoosh(4.3,0.3,0.4)
 for i,b in enumerate([1.6,2.35,3.05,3.7,4.25]): heartbeat(b,0.6+0.12*i)
 # drone rising 1.4 -> 4.1, cut to silence, hit at 4.35
