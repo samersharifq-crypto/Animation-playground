@@ -28,19 +28,28 @@ def jit(f,seed,px=3,deg=0.7):
 bg0=Image.open('clinic.png').convert('RGB').resize((W,H),Image.LANCZOS)
 BODIES=[Image.open(f'bodyc{i}.png') for i in range(1,10)]
 ARM4=Image.open('arm4.png'); ARMS={3:ARM4,6:Image.open('arm7.png'),8:Image.open('arm9.png')}
-HEADS=[Image.open(f'head{i}.png') for i in range(1,7)]
+HEADS=[Image.open(f'head{i}.png') for i in range(1,13)]
 HS=0.65
 HEADS=[h.resize((int(h.width*HS),int(h.height*HS)),Image.LANCZOS) for h in HEADS]
 NECK=(650,483)  # where head piece bottom-centre sits on the body (body px)
 DSC=1180/2144; DH=int(BODIES[0].height*DSC)
 EXPR=[(0,0,0,0),(1.0,1,4,6),(1.35,2,0,4),(2.35,3,-2,3),(3.05,4,-4,7),(4.35,5,0,8)]  # time, head, tilt, body
+TALK=[(0,0.7,1.0),(2,1.45,1.95)]; BLINK=[(2,2.1),(5,5.5),(5,6.1)]
+PAT=[1,1,0,1,1,0,0,1,0,1,1,0]
+def variant(idx,t,f):
+    for i,a,b in TALK:
+        if i==idx and a<=t<b: return {0:6,2:8}[i] if PAT[f%12] else i
+    for i,a in BLINK:
+        if i==idx and a<=t<a+2/FPS+1e-6: return {2:9,5:11}[i]
+    if idx==5 and t>=4.9: return 10
+    return idx
 def puppet(t,f):
     idx,tilt,t0,bi=0,0,0,0
     for tt,i,ti,bb in EXPR:
         if t>=tt: idx,tilt,t0,bi=i,ti,tt,bb
     c=BODIES[bi].copy()
     # breathing: shoulders bob
-    h=HEADS[idx]
+    h=HEADS[variant(idx,t,f)]
     s=pop(t,t0) if t0>0 else 1.0
     s=1.0 if s is None else s
     s=1+(s-1)*0.6
