@@ -13,7 +13,7 @@ BLD=Image.open('bld.png'); BLD=BLD.resize((int(BLD.width*BS),int(BLD.height*BS))
 DOOR=(592*BS,836*BS,769*BS,1235*BS)   # in building px
 TREES=[Image.open(f'tree{i}.png') for i in range(1,5)]
 # tree: (img, height, x, base_y, t_pop)
-TR=[(TREES[3],300,300,1530,1.1)]
+TR=[(TREES[1],900,140,1470,0.55),(TREES[0],640,930,1440,0.85),(TREES[3],300,300,1530,1.1),(TREES[2],560,905,1500,1.35)]
 BX,BBASE=540,1480     # building centre x, base y
 BT0,BT1=1.75,2.05     # drop start / land
 FEET=1540
@@ -79,10 +79,10 @@ def world(t,f):
         if k>=0: sq={0:0.9,1:1.05,2:0.98}.get(k,1.0)
         im=BLD if sq==1 else BLD.resize((int(BLD.width*(2-sq)),int(BLD.height*sq)),Image.BILINEAR)
         paste_base(c,im,BX,base,f,41)
-    passers(c,t,f,BACKP)
     for im,h,x,base,t0 in TR:
         g=grow(im,h,t,t0)
         if g is not None: paste_base(c,g,x,base,f,int(x))
+    passers(c,t,f,BACKP)
     dust(c,t,f)
     girl(c,t,f)
     passers(c,t,f,FRONTP)
