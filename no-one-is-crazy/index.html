@@ -341,17 +341,18 @@ function p1_eye(g, lt, d) {               // «يبدو هذا… جنونًا»
 }
 
 // PART 2 — the reveal
-function p2_disc(g, lt, d) {              // «لكن تخيّل…» eye → disc with the money brain
+function p2_disc(g, lt, d) {              // «لكن… اقترب أكثر» eye → the broken piggy bank under the stage light
   const inK = easeIn(clamp(lt / .9));
   if (lt < .9) { still(g, 'S2', lerp(1.25, 9, inK), .505, .497); g.fillStyle = `rgba(0,0,0,${inK})`; g.fillRect(0, 0, W, H); return; }
   const lt2 = lt - .9;
   push(g, 'B3', lt2, d - .9, 1.08, 1.0, [.5, .6]);
   const cx = 540, cy = 1220;
-  g.save(); g.fillStyle = 'rgba(215,212,204,.92)'; g.beginPath(); g.ellipse(cx, cy, 330, 330 * .32, 0, 0, TAU); g.fill(); g.restore();
-  cut(g, 'E6-home-06', cx, cy - 90, 560, { a: smooth(0, .4, lt2), filter: 'saturate(.7) contrast(1.1)', sy: 24, sb: 40 });
-  beam(g, 540, -60, Math.PI / 2 + Math.sin(lt2 * 1.3) * .5, 1500, 170, smooth(.2, .8, lt2));
+  // a soft contact shadow, then the broken piggy bank standing in the stage light
+  g.save(); g.globalAlpha = smooth(0, .4, lt2) * .55; const sh = g.createRadialGradient(cx, cy + 40, 0, cx, cy + 40, 300);
+  sh.addColorStop(0, 'rgba(0,0,0,.9)'); sh.addColorStop(1, 'rgba(0,0,0,0)'); g.setTransform(1, 0, 0, .25, 0, (cy + 40) * .75); g.fillStyle = sh; g.fillRect(cx - 320, cy - 300, 640, 700); g.restore();
+  cut(g, 'E6-home-06', cx, cy - 70, 520, { a: smooth(0, .4, lt2), filter: 'saturate(.75) contrast(1.08) brightness(.95)', sy: 14, sb: 24, s: lerp(1.04, 1, ease(lt2 / (d - .9))) });
   g.fillStyle = `rgba(0,0,0,${1 - smooth(0, .5, lt2)})`; g.fillRect(0, 0, W, H);
-  txt(g, 'لكن تخيّل…', 540, 360, { size: 90, font: KUFI, c: '#efe9df', a: life(lt2, .3, null), sh: 'rgba(0,0,0,.8)' });
+  txt(g, 'لكن… اقترب أكثر', 540, 360, { size: 90, font: KUFI, c: '#efe9df', a: life(lt2, .3, null), sh: 'rgba(0,0,0,.8)' });
 }
 function p2_vacation(g, lt, d) {          // «لا نملك ترف التفكير في الإجازات»
   push(g, 'S12', lt, d, 1.05, 1.25, [.4, .45], [.32, .42]);
@@ -427,18 +428,18 @@ function p3_board(g, lt, d) {             // «رآه يتضاعف عشر مرّ
   // our own hand-drawn chart on a sheet pinned to the board
   cut(g, 'E5-paper-07', 530, 720, 620, { rot: -.02, a: smooth(0, .3, lt) });
   cut(g, 'E4-pin-13', 530, 420, 60, { sb: 6 });
-  penPath(g, [[290, 560], [290, 930], [780, 930]], (lt - .1) / .5, { c: INK, w: 6 });
+  penPath(g, [[290, 560], [290, 930], [780, 930]], lt / .3, { c: INK, w: 6 });
   cut(g, 'E7-photo-02', 300, 1360, 300, { rot: -.08, a: smooth(.2, .5, lt) });
   cut(g, 'E7-photo-06', 760, 1380, 320, { rot: .06, a: smooth(.4, .7, lt) });
   cut(g, 'E4-pin-01', 300, 1240, 60, { sb: 6 }); cut(g, 'E4-pin-14', 760, 1255, 60, { sb: 6 });
   // 1950: flat for twenty years; 1970: ten times
-  penPath(g, [[300, 870], [380, 860], [450, 875], [520, 855], [600, 870], [680, 858], [760, 866]], (lt - .5) / .8, { c: INK, w: 8 });
-  penPath(g, [[300, 875], [400, 855], [480, 830], [560, 790], [630, 730], [690, 650], [740, 560], [770, 500]], (lt - 1.3) / .9, { c: RED, w: 10 });
-  const kr = clamp((lt - 2.0) / .6);
+  penPath(g, [[300, 870], [380, 860], [450, 875], [520, 855], [600, 870], [680, 858], [760, 866]], (lt - .25) / .6, { c: INK, w: 8 });
+  penPath(g, [[300, 875], [400, 855], [480, 830], [560, 790], [630, 730], [690, 650], [740, 560], [770, 500]], (lt - .7) / .8, { c: RED, w: 10 });
+  const kr = clamp((lt - 1.5) / .4);
   if (kr > 0) { g.save(); g.strokeStyle = RED; g.lineWidth = 7; g.beginPath(); g.ellipse(755, 530, 60, 80, .3, Math.PI * .6, Math.PI * .6 + TAU * kr); g.stroke(); g.restore(); }
-  txt(g, '1950', 700, 905, { size: 44, font: NUM, ltr: true, c: '#2a2520', a: life(lt, .9, null) });
-  txt(g, '1970', 640, 520, { size: 44, font: NUM, ltr: true, c: RED, a: life(lt, 1.8, null) });
-  note(g, 740, 1060, 250, clamp((lt - 2.2) / .5), { n: 'E4-note-05', pin: 'E4-pin-04', rot: .05, lines: [['×10', 0, (lt - 2.5) / .4, { ltr: true, size: 120, c: RED }]] });
+  txt(g, '1950', 700, 905, { size: 44, font: NUM, ltr: true, c: '#2a2520', a: life(lt, .5, null) });
+  txt(g, '1970', 640, 520, { size: 44, font: NUM, ltr: true, c: RED, a: life(lt, 1.4, null) });
+  note(g, 740, 1060, 250, clamp((lt - 1.5) / .5), { n: 'E4-note-05', pin: 'E4-pin-04', rot: .05, lines: [['×10', 0, (lt - 1.8) / .4, { ltr: true, size: 120, c: RED }]] });
 }
 function p3_split(g, lt, d) {             // «الأول يخاف… والثاني يغامر. وكلاهما على حق»
   const k = easeOut(lt / .7);
