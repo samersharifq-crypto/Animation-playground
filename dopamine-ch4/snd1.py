@@ -27,6 +27,8 @@ t=np.arange(int(0.3*SR))/SR; add(np.sin(2*np.pi*(1400-900*t/0.3)*t)*0.15*np.sin(
 add(thump(42)*1.8,2.05); add(noise(0.4,0.5)*env(0.4,0.002,0.15)*0.7,2.05)   # landing
 for k in range(30,38,3): add(noise(0.05,0.3)*env(0.05,0.002,0.015),k/12,0.2)
 whoosh(3.15,0.6,0.5); add(thump(50)*1.2,3.68,0.8); tear(3.8,0.5,0.4)
+pop(0.3,0.4); tt2=np.arange(int(0.5*SR))/SR; add(np.sin(2*np.pi*(600+500*tt2)*tt2)*np.exp(-tt2*6)*0.12,0.3)  # sun shimmer
+add(thump(48)*0.5,2.5); add(noise(0.8,0.9)*env(0.8,0.2,0.4)*0.5,2.3)  # distant rumble
 whoosh(0.6,0.5,0.45)
 tt=np.arange(int(0.12*SR))/SR
 for st in (0.75,0.92): add((np.sign(np.sin(2*np.pi*420*tt))+np.sign(np.sin(2*np.pi*530*tt)))*0.05*np.minimum(1,(0.12-tt)*40),st)  # car beep

@@ -4,6 +4,36 @@ import anim as A
 from anim import W,H,FPS,ease,pop,paste,safe,shadowed,jit,plain,tear
 S1=4.3
 street=Image.open('street.png').convert('RGB').resize((W,H),Image.LANCZOS)
+HZ=961
+SKY=Image.open('sky_src.jpg').convert('RGB'); SKY=SKY.resize((1250,int(SKY.height*1250/SKY.width)),Image.LANCZOS)
+def _skymask(f):
+    r=np.random.default_rng(300+(f//2)%3)
+    m=Image.new('L',(W,H),0)
+    pts=[(x,HZ+4+r.normal(0,3)) for x in range(-10,W+20,18)]
+    ImageDraw.Draw(m).polygon([(-10,-10),(W+10,-10)]+pts[::-1][:0]+[(W+10,pts[-1][1])]+pts[::-1],fill=255)
+    return m,pts
+SUN=Image.open('sun.png'); SUN=SUN.resize((400,int(SUN.height*400/SUN.width)),Image.LANCZOS)
+import anim as _A
+GCL=_A.sc(_A.CL[1],520)
+def backdrop(t,f):
+    c=street.copy()
+    ox=int(40+round(t*6)*4)                       # stepped slow drift
+    sky=SKY.crop((ox,230,ox+W,230+H))
+    m,pts=_skymask(f); c.paste(sky,(0,0),m)
+    ImageDraw.Draw(c).line(pts,fill=(244,236,220),width=6)
+    c=c.convert('RGBA')
+    k=int((t-0.3)*FPS)
+    if k>=0:
+        s={0:0.4,1:1.15,2:0.94,3:1.04}.get(k,1.0)
+        rot=-(f//2)*1.5
+        im=SUN.rotate(rot,resample=Image.BICUBIC,expand=True)
+        if s!=1: im=im.resize((int(im.width*s),int(im.height*s)),Image.BILINEAR)
+        dx,dy,_=jit(f//2,57,2,0)
+        safe(c,shadowed(im),int(850-im.width/2+10+dx),int(250-im.height/2+14+dy)); safe(c,im,int(850-im.width/2+dx),int(250-im.height/2+dy))
+    if t>=2.3:                                     # grey cloud slides over the sun (hint of anxiety)
+        u=ease(t,2.3,3.1); x=1400+(850-1400)*u
+        paste_base(c,GCL,x,250+GCL.height/2+30,f,58)
+    return c
 def sc(im,h): return im.resize((max(1,int(im.width*h/im.height)),int(h)),Image.LANCZOS)
 GH=600
 WALK=[sc(Image.open(f'walk{i}.png'),GH) for i in range(1,7)]
@@ -69,7 +99,7 @@ def girl(c,t,f):
     X=int(540-im.width/2); Y=int(y-im.height)
     safe(c,im,X,Y)
 def world(t,f):
-    c=street.copy().convert('RGBA')
+    c=backdrop(t,f)
     # building (behind trees)
     if t>=BT0:
         u=min(1,((t-BT0)/(BT1-BT0))**2)
