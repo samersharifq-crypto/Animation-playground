@@ -30,7 +30,7 @@ def backdrop(t,f):
         if s!=1: im=im.resize((int(im.width*s),int(im.height*s)),Image.BILINEAR)
         dx,dy,_=jit(f//2,57,2,0)
         safe(c,shadowed(im),int(850-im.width/2+10+dx),int(250-im.height/2+14+dy)); safe(c,im,int(850-im.width/2+dx),int(250-im.height/2+dy))
-    if t>=2.3:                                     # grey cloud slides over the sun (hint of anxiety)
+    if False:                                      # grey cloud removed; was slides over the sun (hint of anxiety)
         u=ease(t,2.3,3.1); x=1400+(850-1400)*u
         paste_base(c,GCL,x,250+GCL.height/2+30,f,58)
     return c

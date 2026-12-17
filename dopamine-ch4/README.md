@@ -6,4 +6,4 @@
 - `scene1.py a b` renders the street scene into `fr1/` (52 frames, 4.3 s). It reads `fr/0006.png` for the hole transition.
 - `snd.py` -> sfx.wav (clinic), `snd1.py` -> sfx1.wav (street).
 - Join: fr1 0..51 then fr 6..77; audio = sfx1.wav + sfx.wav from 0.5 s.
-- Approved: `short1_scene1_test_v6.mp4`. Next: voice recording, then scene 2 (prompts in the project doc).
+- Approved: `short1_scene1_test_v8.mp4`. Next: voice recording, then scene 2 (prompts in the project doc).
