@@ -13,7 +13,7 @@ BLD=Image.open('bld.png'); BLD=BLD.resize((int(BLD.width*BS),int(BLD.height*BS))
 DOOR=(592*BS,836*BS,769*BS,1235*BS)   # in building px
 TREES=[Image.open(f'tree{i}.png') for i in range(1,5)]
 # tree: (img, height, x, base_y, t_pop)
-TR=[(TREES[1],900,140,1470,0.55),(TREES[0],640,930,1440,0.85),(TREES[3],300,300,1530,1.1),(TREES[2],560,905,1500,1.35)]
+TR=[(TREES[3],300,300,1530,1.1)]
 BX,BBASE=540,1480     # building centre x, base y
 BT0,BT1=1.75,2.05     # drop start / land
 FEET=1540

@@ -22,7 +22,7 @@ def whoosh(t,L=0.35,g=0.3):
     x=noise(L,0.85); k=np.arange(len(x))/SR; add(x*np.sin(np.pi*k/L)**2,t,g*3)
 tear(0.0)
 for k in range(3,30,3): add(noise(0.05,0.3)*env(0.05,0.002,0.015),k/12,0.35)   # footsteps
-for x in (0.55,0.85,1.1,1.35): pop(x,0.45); whoosh(x-0.08,0.15,0.15)
+pop(1.1,0.45); whoosh(1.02,0.15,0.15)
 t=np.arange(int(0.3*SR))/SR; add(np.sin(2*np.pi*(1400-900*t/0.3)*t)*0.15*np.sin(np.pi*t/0.3),1.75)  # falling whistle
 add(thump(42)*1.8,2.05); add(noise(0.4,0.5)*env(0.4,0.002,0.15)*0.7,2.05)   # landing
 for k in range(30,38,3): add(noise(0.05,0.3)*env(0.05,0.002,0.015),k/12,0.2)
