@@ -132,7 +132,7 @@ function arrow(g, x0, y0, x1, y1, k, o = {}) {
 /* ---------------- images ---------------- */
 const SCENES = ['S1','S2','S3','S4','S5','S6','S7','S8','S9','S10','S11','S12','S13','S14','S15','S16','S17','S18','S19','S20','B1','B2','B3'];
 const CUTS = [
-  'logo-word',
+  'logo-word', 'sponsor-chartex',
   ...[1,2,3,4,5,6,7,8].map(i => `E2-ticket-0${i}`),
   ...[1,2,3,4,5,6,7,8,9,10,11,12].map(i => `E3-money-${String(i).padStart(2,'0')}`),
   ...['02','03','05','09','10','12'].map(i => `E4-note-${i}`), ...['01','04','06','07','08','11','13','14'].map(i => `E4-pin-${i}`),
@@ -585,6 +585,19 @@ function p3_end(g, lt, d) {               // «بصيرة.. نرى ما وراء
   const wd = IMG['logo-word'];
   if (wd) { const a = smooth(1.3, 2.1, lt), w = 600, h = w * wd.height / wd.width; g.save(); g.globalAlpha = a; g.drawImage(wd, 540 - w / 2, 1120 + (1 - easeOut(a)) * 40, w, h); g.restore(); }
 }
+function p4_sponsor(g, lt, d) {           // the official sponsor — CHARTEX: the logo grows up from the floor like a bar chart
+  g.fillStyle = '#0c0c0c'; g.fillRect(0, 0, W, H);
+  const lg = g.createRadialGradient(540, 900, 0, 540, 900, 900); lg.addColorStop(0, 'rgba(255,255,255,.07)'); lg.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = lg; g.fillRect(0, 0, W, H);
+  txt(g, 'الراعي الرسمي', 540, 470, { size: 58, font: KUFI, w: 500, c: '#bdb8ae', a: life(lt, .2, null) });
+  g.save(); g.strokeStyle = `rgba(200,82,50,${smooth(.3, .9, lt)})`; g.lineWidth = 4; g.beginPath(); g.moveTo(540 - 90 * ease(clamp((lt - .3) / .6)), 530); g.lineTo(540 + 90 * ease(clamp((lt - .3) / .6)), 530); g.stroke(); g.restore();
+  const im = IMG['sponsor-chartex'];
+  if (im) {
+    const w = 520, h = w * im.height / im.width, x = 540 - w / 2, y = 620, k = ease(clamp((lt - .35) / 1.0));
+    g.save(); g.beginPath(); g.rect(0, y + h * (1 - k) - 2, W, h * k + 4); g.clip(); g.drawImage(im, x, y + (1 - k) * 30, w, h); g.restore();
+  }
+  txt(g, 'شوف أبعد من الأرقام', 540, 1330, { size: 76, font: KUFI, w: 700, c: '#f1ebe0', a: life(lt, 1.3, null) });
+  txt(g, 'chartex.sa', 540, 1440, { size: 52, font: NUM, ltr: true, c: '#c85232', a: life(lt, 1.7, null) });
+}
 // the channel mark, drawn from the logo's geometry (icon file is 1600 px, eye centre at 800,1158)
 function logoB(g, x, y, s, wipe, cream, eye) {
   const P = ([px, py]) => [x + (px - 800) * s, y + (py - 1158) * s];
@@ -599,8 +612,8 @@ function logoB(g, x, y, s, wipe, cream, eye) {
   if (eye > 0) {
     g.save(); g.globalAlpha = eye; g.strokeStyle = '#c85232'; g.lineWidth = 12 * s;
     g.beginPath(); g.arc(x, y, 104 * s, 0, TAU); g.stroke();
-    g.fillStyle = '#c85232'; g.beginPath(); g.arc(x, y, 56 * s * easeBack(eye), 0, TAU); g.fill();
-    g.fillStyle = '#f1ebe0'; g.beginPath(); g.arc(x + 18 * s, y - 18 * s, 16 * s * eye, 0, TAU); g.fill(); g.restore();
+    g.fillStyle = '#c85232'; g.beginPath(); g.arc(x, y, Math.max(0, 56 * s * easeBack(eye)), 0, TAU); g.fill();
+    g.fillStyle = '#f1ebe0'; g.beginPath(); g.arc(x + 18 * s, y - 18 * s, Math.max(0, 16 * s * eye), 0, TAU); g.fill(); g.restore();
   }
 }
 
@@ -640,8 +653,9 @@ const SC = [
   { t: 85.4, fn: p3_eighty,  tr: 'push', cap: 'لكنه يرسمُ معظمَ نظرتك إلى المال' },
   { t: 89.6, fn: p3_question, tr: 'push', cap: 'فما الذي تراه أنت جنونًا… وهو عند غيرك منطقٌ كامل؟' },
   { t: 95.6, fn: p3_end,     tr: 'push', cap: 'بصيرة.. نرى ما وراء الحكاية' },
+  { t: 100.6, fn: p4_sponsor, tr: 'push', cap: '' },
 ];
-const TOTAL = 101.2;
+const TOTAL = 104.8;
 SC.forEach((s, i) => s.d = (SC[i + 1] ? SC[i + 1].t : TOTAL) - s.t);
 const sceneAt = T => { for (let i = SC.length - 1; i >= 0; i--) if (T >= SC[i].t) return i; return 0; };
 const SA = document.createElement('canvas'); SA.width = W; SA.height = H; const sa = SA.getContext('2d');
@@ -666,7 +680,7 @@ function caption(g, T) {
   g.save(); g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(W / 2 - w / 2, H - 150, w, 70); g.restore();
   txt(g, s.cap, W / 2, H - 115, { size: 38, font: SANS, w: 500, c: '#f3efe8', max: W - 100 });
 }
-const DISC = new Set([p1_412, p1_four, p2_disc, p2_hope, p2_title, p3_end]);
+const DISC = new Set([p1_412, p1_four, p2_disc, p2_hope, p2_title, p3_end, p4_sponsor]);
 function renderFrame(T) {
   const i = sceneAt(T), s = SC[i], lt = T - s.t, nx = SC[i + 1];
   let cx = NOCX;
@@ -698,7 +712,7 @@ window.__CUES = {
   coins: [],
   balls: [at(p1_balls, .3), 1.6],
   rain: [at(p1_boat), SC[idx(p1_boat)].d],
-  hit: [at(p1_412, .05), at(p1_four, 1.6), at(p1_car, 1.7), at(p1_store, 1.2), at(p1_eye, 1.1), at(p2_disc, .05), at(p2_house, .75), at(p2_title, 2.4), at(p3_1950, 1.5), at(p3_1970, 1.3), at(p3_board, 2.2), at(p3_eighty, 1.75), at(p3_end, .9)],
+  hit: [at(p1_412, .05), at(p1_four, 1.6), at(p1_car, 1.7), at(p1_store, 1.2), at(p1_eye, 1.1), at(p2_disc, .05), at(p2_house, .75), at(p2_title, 2.4), at(p3_1950, 1.5), at(p3_1970, 1.3), at(p3_board, 2.2), at(p3_eighty, 1.75), at(p3_end, .9), at(p4_sponsor, .5)],
   spot: [at(p1_412, .5), at(p2_disc, .2), at(p2_hope, 0), at(p3_end, 0)],
   boom: [at(p2_disc, .05)],
   whoosh: [...SC.filter(s => s.tr === 'push').map(s => s.t), at(p1_412, .5), at(p1_412, 3.4), at(p2_disc, .2), at(p2_disc, 2.2), at(p2_hope, 1.6), at(p3_end, .2), at(p3_end, 2.2)],
@@ -757,7 +771,7 @@ Promise.all([
   ready = true; document.getElementById('loading').remove(); window.__ready = true;
   if (q.has('t')) T = +q.get('t');
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (!CAPTURE) { if (still && !q.has('t')) T = 99; setPlaying(!still); }
+  if (!CAPTURE) { if (still && !q.has('t')) T = 103; setPlaying(!still); }
 });
 requestAnimationFrame(tick);
 </script>
