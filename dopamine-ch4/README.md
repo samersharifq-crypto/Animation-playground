@@ -28,3 +28,11 @@ is in the project doc (style section).
 - The girl is now one full picture per expression (head and body together, no head swap), made with vidIQ from Delilah's reference: `assets/src/sit_src1-5.jpg`, cut to `assets/cut/sit1-5.png`.
 - 1 tense calm, 2 explaining calm, 3 explaining worried, 4 counting, 5 tense worried. Swapped at 0 / 0.9 / 1.6 / 3.9 / 4.8 s (`SITSCHED`).
 - All five share the same framing, so they swap in place without alignment.
+
+### Scene 3: bedroom, morning to night (5.2 s) — `scene3.py`
+- Line: «تدخّن من لحظة استيقاظها… حتى تنام». Palette: peach pink morning → navy/purple night, warm yellow lamp.
+- vidIQ images: `s3_bg` (bedroom), `s3_wake`, `s3_desk`, `s3_lie` (full-body poses), `s3_clock`, `s3_smoke` (6 paper wisps), `s3_moon` (moon and stars). `prep3.py` cuts them; the clock's hands are painted out and redrawn each frame.
+- 0 s wakes and stretches on the bed (yawn) → 1.7 s at the desk → 3.3 s lying awake. Sun crosses the window, then moon and stars; room grades to night and the lamp glows. Clock hands race. An unbroken paper smoke ribbon rises from her side the whole time (no smoking device shown).
+- Labels «من لحظة استيقاظها» (0.55–1.65) and «حتى تنام» (3.55–). Opens and closes with a paper tear from/to black.
+- Sound `sfx3.wav` in `mixv.py`: dawn birds → night insects, yawn, sped-up ticking, whooshes on pose changes, lamp click.
+- Join of scenes 1–3: fr1 0–51 + fr2 0–71 + fr3 0–61, audio sfx1+sfx2+sfx3 → `short1_scenes1_3_test_v1.mp4` (15.5 s).
