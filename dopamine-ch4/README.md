@@ -36,3 +36,12 @@ is in the project doc (style section).
 - Labels «من لحظة استيقاظها» (0.55–1.65) and «حتى تنام» (3.55–). Opens and closes with a paper tear from/to black.
 - Sound `sfx3.wav` in `mixv.py`: dawn birds → night insects, yawn, sped-up ticking, whooshes on pose changes, lamp click.
 - Join of scenes 1–3: fr1 0–51 + fr2 0–71 + fr3 0–61, audio sfx1+sfx2+sfx3 → `short1_scenes1_3_test_v1.mp4` (15.5 s).
+
+### Scenes 4, 5, 7, 8 and the full draft
+Backgrounds come from Gemini (made by the user); everything that moves comes from vidIQ.
+- **Scene 4** `scene4.py` (5.2 s), «ماذا يعطيكِ؟… يهدّئني». Olive/beige background `s4_bg.jpg`. Close-up `s4_tense` ↔ `s4_calm` (same framing, the calm one is an edit of the tense one). Doctor's hand writes (hand1/2 from scene 2), a smoke wisp rises, she closes her eyes at 2.2 s and the rain cloud fades, then the cloud and the tense face come back at 4.0 s.
+- **Scene 5** `scene5.py` (5.6 s), «وما ضررُه؟… لا شيء… والديّ دائمًا خلفي». Dining room `s5_bg.jpg`; the table, sideboard and curtain are a foreground layer cut from the background. Delilah laughs and shrugs; the mother slides out from the left (2.9 s) and the father from behind the curtain (3.15 s); both switch to wagging fingers (3.9 / 4.1 s).
+- **Scene 7** `scene7.py` (6.0 s), «سببُ ما تهربُ منه؟». Black paper with a notebook page: «الدخان» and «القلق» stickers, red pen arrows close a circle, smoke turns into a rain cloud over «القلق», a big yellow «؟» bounces onto the circle, and Delilah looks at the camera.
+- **Scene 8** `scene8.py` (2.6 s): logo «بصيرة» with the yellow dot, «نرى ما وراء الحكاية», «أمة الدوبامين — آنا ليمبكي».
+- Sounds in `mixv.py` → sfx4/5/7/8.wav.
+- **Full draft** `short1_full_draft_v1.mp4` (34.8 s): scenes 1, 2, 3, 4, 5, 7, 8 (frames fr1..fr8), audio trimmed to each scene's frames. Scene 6 (clinic expressions, `anim.py`) is left out until the voice decides where it goes.
