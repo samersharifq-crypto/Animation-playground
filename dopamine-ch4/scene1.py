@@ -139,7 +139,7 @@ def hole(t,f):
     blk=plain((14,14,16),f)
     u=ease(t,3.8,S1)
     if u<=0: return blk
-    inner=Image.open(f'fr/{INTERIOR_START:04d}.png').convert('RGBA')
+    inner=Image.open(os.environ.get('NEXT_FRAME',f'fr/{INTERIOR_START:04d}.png')).convert('RGBA')
     r=np.random.default_rng(700+f//2)
     R=40+1200*u
     pts=[(540+(R+r.normal(0,R*0.06+6))*math.cos(a),900+(R+r.normal(0,R*0.06+6))*math.sin(a)) for a in np.linspace(0,2*math.pi,70)]

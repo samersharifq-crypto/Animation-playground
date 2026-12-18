@@ -13,3 +13,8 @@ Every new location gets its own colours, but they must stay in harmony with the 
 The thread tying them together: Delilah's mustard sweater stays in every scene; each place adds two
 main colours of its own; burnt orange comes back as a supporting colour. The per-scene palette table
 is in the project doc (style section).
+
+## Scene 2 (over the doctor's shoulder)
+- `scene2.py a b` renders into `fr2/` (72 frames, 6.0 s). Seated bodies normalised by `norm3.py` (seatc1-3).
+- Street -> scene 2 join: render scene1 with `NEXT_FRAME=fr2/0000.png` so the torn hole opens onto scene 2;
+  frames fr1 0..51 then fr2 0..71; audio sfx1.wav + sfx2.wav. Test: `short1_scene1_2_test_v1.mp4`.

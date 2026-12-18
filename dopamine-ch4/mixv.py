@@ -56,3 +56,19 @@ r=load('horror-tension-riser-with-rapid-pulses-0003'); m.add(r,4.1,0.55,at=len(r
 g=load('horror-glass-harmonics-tension-climb-1265'); m.add(g,4.1,0.35,at=len(g)-1)
 bc=load('boom-cinematic-impact-01'); pk=peak(bc); y=bc[max(0,pk-int(0.6*SR)):pk+int(1.6*SR)].copy(); y[-int(0.6*SR):]*=np.linspace(1,0,int(0.6*SR)); m.add(y,4.35,1.3,at=int(0.6*SR))
 m.save('sfx.wav')
+# ---- scene 2 (over the shoulder, 6.0 s)
+m=Mix(6.0)
+m.add(seg('foley-night-street-quiet-0855',start=3.0,L=6.0,fade=0.5),0,0.05)
+m.add(SW,0.05,0.4)                                    # doctor slides in
+for x in (0.9,3.9,4.8): m.add(SW,x-0.05,0.35); m.add(POP2,x,0.5)   # body changes
+m.add(POP,0.95,0.6); m.add(POP,1.6,0.7)               # label words
+m.add(beat,1.6,0.8); m.add(beat,2.2,0.6)
+for x in (1.6,1.8,2.0,2.2,2.4): m.add(POP,x,0.55)     # anxiety elements
+m.add(seg('ding-hollow-cathedral-shimmer-0045',L=0.8,fade=0.4),2.4,0.12)
+m.add(SW,2.62,0.5); m.add(POP,2.7,0.6)                 # insert panel
+pen=seg('foley-pencil-on-tracing-paper-short-underline-1960')
+for x in (2.8,3.0,3.25,3.45): m.add(pen,x,0.9)
+m.add(POP,3.9,0.6); m.add(seg('foley-desk-clock-ticking-bed-0897',start=2.0,L=2.1,fade=0.2),3.9,0.4)
+m.add(POP,4.8,0.6); m.add(POP,5.0,0.6)
+m.add(TEAR,5.5,0.8)
+m.save('sfx2.wav')
