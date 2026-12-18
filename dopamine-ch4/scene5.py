@@ -3,7 +3,7 @@ from PIL import Image, ImageDraw, ImageFilter, ImageOps
 from scipy import ndimage
 import anim as A
 from anim import W,H,FPS,ease,pop,safe,shadowed,jit,plain,tear,label,YEL,BLACK
-DUR=5.6
+DUR=5.7
 os.makedirs('fr5',exist_ok=True)
 def L(n): return Image.open(n).convert('RGBA')
 def sch(im,h): return im.resize((int(im.width*h/im.height),int(h)),Image.LANCZOS)
@@ -32,15 +32,15 @@ def parent(c,ims,t,f,t_in,t_wag,x_from,x_to,y_bottom,seed):
     safe(c,shadowed(im),X+10,Y+14); safe(c,im,X,Y)
 def world(t,f):
     c=BG.convert('RGBA')
-    parent(c,MOM,t,f,2.9,3.9,-260,215,1560,61)
-    parent(c,DAD,t,f,3.15,4.1,1300,850,1490,62)
+    parent(c,MOM,t,f,2.9,3.8,-260,215,1560,61)
+    parent(c,DAD,t,f,3.1,4.3,1300,850,1490,62)
     # Delilah laughing, shoulders shaking
-    shake=(6 if (f//2)%2 else -2) if 0.4<=t<2.0 else 0
+    shake=(6 if (f//2)%2 else -2) if 1.7<=t<2.9 else 0
     dx,dy,dr=jit(f//2*2,63,1.5,0.4)
     im=GIRL.rotate(dr,resample=Image.BICUBIC,expand=True)
     X=int(W/2-im.width/2+dx); Y=int(1465-im.height*0.49+dy+shake)
     safe(c,shadowed(im),X+12,Y+16); safe(c,im,X,Y)
-    c.alpha_composite(FG if t<3.6 else FG2)
+    c.alpha_composite(FG if t<3.8 else FG2)
     return c
 def camera(img,t):
     z=1.05+0.06*round(ease(t,0,DUR)*10)/10
@@ -50,9 +50,9 @@ def camera(img,t):
 def frame(f):
     t=f/FPS
     cur=camera(world(t,f),t)
-    label(cur,t,f,['وما','ضررُه؟'],[(255,255,255),YEL],[0.5,0.85],130,230,1.85)
-    label(cur,t,f,['لا','شيء…'],[(255,255,255),YEL],[1.95,2.25],150,230,2.85)
-    label(cur,t,f,['والديّ','دائمًا','خلفي'],[YEL,(255,255,255),YEL],[2.95,3.3,3.65],130,230,DUR-0.5)
+    label(cur,t,f,['وما','ضررُه؟'],[(255,255,255),YEL],[0.5,0.75],130,230,1.7)
+    label(cur,t,f,['لا','شيء…'],[(255,255,255),YEL],[1.76,2.0],150,230,2.9)
+    label(cur,t,f,['والديّ','دائمًا','خلفي'],[YEL,(255,255,255),YEL],[3.0,3.78,4.3],130,230,DUR-0.5)
     if t<0.45: cur=tear(plain(BLACK,f),cur,t/0.45,f)
     if t>=DUR-0.5: cur=tear(cur,plain(BLACK,f),(t-(DUR-0.5))/0.5,f)
     arr=np.asarray(cur.convert('RGB')).astype(float)+np.random.default_rng(f).normal(0,5,(H,W,1))

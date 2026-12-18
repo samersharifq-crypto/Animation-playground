@@ -2,7 +2,7 @@ import sys, math, os, numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 import anim as A
 from anim import W,H,FPS,ease,pop,safe,shadowed,jit,plain,tear,label,strip,font,YEL,BLACK,CREAM
-DUR=6.0
+DUR=13.1
 os.makedirs('fr7',exist_ok=True)
 def L(n): return Image.open(n).convert('RGBA')
 def scw(im,w): return im.resize((int(w),int(im.height*w/im.width)),Image.LANCZOS)
@@ -49,41 +49,41 @@ def world(t,f):
     k=pop(t,0.3) or 1.0; pg=PAGE if k==1 else PAGE.resize((int(PAGE.width*k),int(PAGE.height*k)),Image.BILINEAR)
     dx,dy,dr=jit(f//2*2,71,1.5,0.3); pg=pg.rotate(-1.5+dr,resample=Image.BICUBIC,expand=True)
     safe(c,shadowed(pg),int(W/2-pg.width/2+14),int(1000-pg.height/2+18)); safe(c,pg,int(W/2-pg.width/2+dx),int(1000-pg.height/2+dy))
-    for im,p,t0,sd in ((W1,P1,0.6,72),(W2,P2,1.0,73)):
+    for im,p,t0,sd in ((W1,P1,5.25,72),(W2,P2,1.75,73)):
         if t<t0: continue
         s=pop(t,t0) or 1.0; w=im if s==1 else im.resize((int(im.width*s),int(im.height*s)),Image.BILINEAR)
         j=jit(f//2*2,sd,1.5,0.6); w=w.rotate(j[2],resample=Image.BICUBIC,expand=True)
         safe(c,shadowed(w),int(p[0]-w.width/2+10),int(p[1]-w.height/2+12)); safe(c,w,int(p[0]-w.width/2+j[0]),int(p[1]-w.height/2+j[1]))
     # arrows: smoke -> anxiety, then anxiety -> smoke, closing the circle (drawn like pen strokes)
     gap=0.32
-    draw_arrow(c,A1+gap,A2-gap+2*math.pi if A2-gap<A1+gap else A2-gap,ease(t,1.4,2.2),(230,90,70),f)
-    draw_arrow(c,A2+gap,A1-gap+2*math.pi if A1-gap<A2+gap else A1-gap,ease(t,2.4,3.2),(230,90,70),f)
+    draw_arrow(c,A1+gap,A2-gap+2*math.pi if A2-gap<A1+gap else A2-gap,ease(t,5.9,6.7),(230,90,70),f)
+    draw_arrow(c,A2+gap,A1-gap+2*math.pi if A1-gap<A2+gap else A1-gap,ease(t,7.44,8.2),(230,90,70),f)
     # smoke rises from «الدخان» and becomes a rain cloud over «القلق»
-    if 1.4<=t<2.6:
-        age=t-1.4; p=scw(SMOKE,180+age*80); al=min(1,age/0.2)*(1-max(0,age-0.9)/0.3)
+    if 5.9<=t<7.1:
+        age=t-5.9; p=scw(SMOKE,180+age*80); al=min(1,age/0.2)*(1-max(0,age-0.9)/0.3)
         p.putalpha(p.getchannel('A').point(lambda v:int(v*max(0,al)*0.9)))
         x=P1[0]+(P2[0]-P1[0])*age/1.2; y=P1[1]-120+(P2[1]-260-P1[1]+120)*age/1.2
         safe(c,p,int(x-p.width/2),int(y-p.height/2))
-    if t>=2.4:
-        s=pop(t,2.4) or 1.0; cl=CLOUD if s==1 else CLOUD.resize((int(CLOUD.width*s),int(CLOUD.height*s)),Image.BILINEAR)
+    if t>=7.7:
+        s=pop(t,7.7) or 1.0; cl=CLOUD if s==1 else CLOUD.resize((int(CLOUD.width*s),int(CLOUD.height*s)),Image.BILINEAR)
         j=jit(f//2*2,74,3,0); safe(c,cl,int(P2[0]-cl.width/2+j[0]),int(P2[1]-250-cl.height/2+j[1]+6*math.sin(t*3)))
     # big question mark bounces onto the circle
-    if t>=3.9:
-        k=t-3.9; bounce=abs(math.cos(k*7))*max(0,1-k/0.8)*260
+    if t>=9.86:
+        k=t-9.86; bounce=abs(math.cos(k*7))*max(0,1-k/0.8)*260
         q=QM
         j=jit(f//2*2,75,2,1)
         q=q.rotate(-6+j[2]+(8 if (f//3)%2 and k>0.8 else 0),resample=Image.BICUBIC,expand=True)
         safe(c,shadowed(q),int(C[0]-q.width/2+16),int(C[1]-q.height/2-bounce+20)); safe(c,q,int(C[0]-q.width/2+j[0]),int(C[1]-q.height/2-bounce+j[1]))
     # Delilah looks at the camera
-    if t>=4.5:
-        s=pop(t,4.5) or 1.0; fc=FACE if s==1 else FACE.resize((int(FACE.width*s),int(FACE.height*s)),Image.BILINEAR)
+    if t>=11.67:
+        s=pop(t,11.67) or 1.0; fc=FACE if s==1 else FACE.resize((int(FACE.width*s),int(FACE.height*s)),Image.BILINEAR)
         j=jit(f//2*2,76,1.5,0.4); fc=fc.rotate(4+j[2],resample=Image.BICUBIC,expand=True)
         safe(c,shadowed(fc),int(800-fc.width/2+12),int(1560-fc.height/2+14)); safe(c,fc,int(800-fc.width/2+j[0]),int(1560-fc.height/2+j[1]))
     return c
 def frame(f):
     t=f/FPS
     cur=world(t,f)
-    label(cur,t,f,['سببُ','ما','تهربُ','منه؟'],[YEL,(255,255,255),(255,255,255),(255,255,255)],[2.4,2.7,2.95,3.2],120,230,DUR-0.5)
+    label(cur,t,f,['سببُ','ما','تهربُ','منه؟'],[YEL,(255,255,255),(255,255,255),(255,255,255)],[7.7,8.04,8.24,8.7],120,230,DUR-0.5)
     if t<0.45: cur=tear(plain(BLACK,f),cur,t/0.45,f)
     if t>=DUR-0.5: cur=tear(cur,plain(BLACK,f),(t-(DUR-0.5))/0.5,f)
     arr=np.asarray(cur.convert('RGB')).astype(float)+np.random.default_rng(f).normal(0,5,(H,W,1))

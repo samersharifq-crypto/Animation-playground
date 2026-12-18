@@ -2,7 +2,7 @@ import sys, math, os, numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 import anim as A
 from anim import W,H,FPS,ease,pop,safe,shadowed,jit,plain,tear,label,YEL,BLACK
-DUR=5.2
+DUR=4.2
 os.makedirs('fr3',exist_ok=True)
 def L(n): return Image.open(n).convert('RGBA')
 def sch(im,h): return im.resize((int(im.width*h/im.height),int(h)),Image.LANCZOS)
@@ -23,8 +23,8 @@ SUN=scw(L('sun.png'),230)
 MOON=scw(L('s3_moon0.png'),190); STARS=[scw(L('s3_moon2.png'),260),scw(L('s3_moon3.png'),110)]
 LAMP=(473,1078)
 # poses: (t0, index, centre x, bottom y, smoke source (dx,dy) relative to centre-bottom)
-SCHED=[(0.0,0,330,1760,(260,-330)),(1.7,1,840,1880,(-230,-700)),(3.3,2,500,1830,(-250,-830))]
-def tod(t): return round(min(1,max(0,(t-0.3)/3.9))*24)/24   # time of day 0 morning .. 1 night, stepped
+SCHED=[(0.0,0,330,1760,(260,-330)),(1.85,1,840,1880,(-230,-700)),(2.75,2,500,1830,(-250,-830))]
+def tod(t): return round(min(1,max(0,(t-0.2)/2.8))*24)/24   # time of day 0 morning .. 1 night, stepped
 def lerpc(cs,u):
     for (u0,c0),(u1,c1) in zip(cs,cs[1:]):
         if u<=u1:
@@ -104,8 +104,8 @@ def frame(f):
     t=f/FPS
     c,u=world(t,f)
     cur=camera(grade(c,u),t)
-    label(cur,t,f,['من','لحظة','استيقاظها'],[(255,255,255),(255,255,255),YEL],[0.55,0.85,1.15],130,260,1.65)
-    label(cur,t,f,['حتى','تنام'],[(255,255,255),YEL],[3.55,3.95],150,260,DUR-0.5)
+    label(cur,t,f,['من','لحظة','استيقاظها'],[(255,255,255),(255,255,255),YEL],[0.8,1.0,1.4],130,260,2.05)
+    label(cur,t,f,['حتى','تنام'],[(255,255,255),YEL],[2.2,2.75],150,260,DUR-0.5)
     if t<0.45: cur=tear(plain(BLACK,f),cur,t/0.45,f)
     if t>=DUR-0.5: cur=tear(cur,plain(BLACK,f),(t-(DUR-0.5))/0.5,f)
     arr=np.asarray(cur.convert('RGB')).astype(float)+np.random.default_rng(f).normal(0,5,(H,W,1))

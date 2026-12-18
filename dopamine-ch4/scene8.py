@@ -2,7 +2,7 @@ import sys, math, os, numpy as np
 from PIL import Image, ImageDraw
 import anim as A
 from anim import W,H,FPS,ease,pop,safe,jit,plain,tear,font,BLACK
-DUR=3.0
+DUR=4.3
 os.makedirs('fr8',exist_ok=True)
 BGC=np.array([241,235,223]); DARK=np.array([25,33,45]); ORG=np.array([180,74,44])
 def layer(src,box,which=('dark','org')):
@@ -47,15 +47,15 @@ def frame(f):
     if t>=0.95:
         s=pop(t,0.95) or 1.0; pu=scaled(PUPIL,s)
         look=0
-        if 1.3<=t<1.6: look=-14
-        elif 1.6<=t<1.9: look=14
-        if 2.15<=t<2.15+2/FPS: pu=pu.resize((pu.width,max(1,int(pu.height*0.12))))
+        if 2.0<=t<2.3: look=-14
+        elif 2.3<=t<2.6: look=14
+        if 3.0<=t<3.0+2/FPS: pu=pu.resize((pu.width,max(1,int(pu.height*0.12))))
         safe(c,pu,int(ex-pu.width/2+look),int(ey-pu.height/2))
-    if t>=1.25:
-        s=pop(t,1.25) or 1.0; wd=scaled(WORD,s)
+    if t>=1.65:
+        s=pop(t,1.65) or 1.0; wd=scaled(WORD,s)
         safe(c,wd,int(W/2-wd.width/2),int(1160-wd.height/2))
-    if t>=1.7:
-        s=pop(t,1.7) or 1.0; cr=scaled(CRED,s); safe(c,cr,int(W/2-cr.width/2),int(1500-cr.height/2))
+    if t>=2.4:
+        s=pop(t,2.4) or 1.0; cr=scaled(CRED,s); safe(c,cr,int(W/2-cr.width/2),int(1500-cr.height/2))
     if t<0.45: c=tear(plain(BLACK,f),c,t/0.45,f)
     arr=np.asarray(c.convert('RGB')).astype(float)+np.random.default_rng(f).normal(0,4,(H,W,1))
     Image.fromarray(np.clip(arr,0,255).astype(np.uint8)).save(f'fr8/{f:04d}.png')

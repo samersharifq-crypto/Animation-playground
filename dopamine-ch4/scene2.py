@@ -2,7 +2,7 @@ import sys, math, os, numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageChops
 import anim as A
 from anim import W,H,FPS,ease,pop,safe,shadowed,jit,plain,tear,label,YEL,BLACK
-DUR=6.0
+DUR=10.8
 os.makedirs('fr2',exist_ok=True)
 def L(n): return Image.open(n).convert('RGBA')
 def scw(im,w): return im.resize((int(w),int(im.height*w/im.width)),Image.LANCZOS)
@@ -106,7 +106,7 @@ def head_idx(e,t,f):
 # full seated images from vidIQ (head + body in one picture), swapped stop-motion style
 SIT=[L(f'sit{i}.png') for i in range(1,6)]   # 1 tense calm, 2 explain calm, 3 explain worried, 4 counting, 5 tense worried
 SITSC=0.51; SIT=[im.resize((int(im.width*SITSC),int(im.height*SITSC)),Image.LANCZOS) for im in SIT]
-SITSCHED=[(0,0),(0.9,1),(1.6,2),(3.9,3),(4.8,4)]
+SITSCHED=[(0,0),(5.34,1),(7.75,2),(8.48,3),(9.85,4)]
 def puppet(t,f):
     k,t0=0,0
     for tt,kk in SITSCHED:
@@ -119,8 +119,8 @@ def put(c,im,cx,cy,f,seed,rot=0,s=1.0,px=2):
     x,y=int(cx-im.width/2+dx),int(cy-im.height/2+dy)
     safe(c,shadowed(im),x+12,y+16); safe(c,im,x,y)
 # anxiety elements: (index, width, x, y, t_in, t_out, spin deg/step)
-ELS=[(0,280,600,430,1.6,4.2,-6),(2,130,640,640,1.8,4.2,0),(1,330,190,840,2.0,4.2,0),(4,150,210,470,2.2,4.2,0),
-     (7,210,760,610,2.4,4.2,9),(3,240,190,1170,3.9,6.0,0),(6,170,220,450,4.8,6.0,0),(5,110,640,440,5.0,6.0,0)]
+ELS=[(0,280,600,430,7.75,9.85,-6),(2,130,640,640,7.95,9.85,0),(1,330,190,840,8.15,9.85,0),(4,150,210,470,8.35,9.85,0),
+     (7,210,760,610,8.55,9.85,9),(3,240,190,1170,9.85,10.8,0),(6,170,220,450,10.0,10.8,0),(5,110,640,440,10.15,10.8,0)]
 def world(t,f):
     c=backdrop(t,f)
     put(c,CHAIR,420,640+CHAIR.height/2,f,31,px=1)
@@ -136,22 +136,22 @@ def world(t,f):
     u=ease(t,0.0,0.45); dy=(1-u)*420+3*math.sin(t*1.7)
     put(c,DOC,800,900+DOC.height/2+dy,f,51,px=1.2)
     # insert: doctor's hand writing / underlining "القلق"
-    if 2.7<=t<3.85:
-        k=pop(t,2.7) or 1.0
-        if t>=3.7: k=max(0.05,1-(t-3.7)/0.15)
-        im=HANDS[2] if t>=3.2 else HANDS[(f//2)%2]
+    if 1.8<=t<2.95:
+        k=pop(t,1.8) or 1.0
+        if t>=2.8: k=max(0.05,1-(t-2.8)/0.15)
+        im=HANDS[2] if t>=2.3 else HANDS[(f//2)%2]
         put(c,im,540,1180,f,61,rot=-3,s=k)
     return c
 def camera(img,t):
-    bump=0.03 if 0<=(t-1.6)<0.17 else 0
-    z=1.14+0.08*round(ease(t,0,6.0)*12)/12+bump
+    bump=0.03 if 0<=(t-7.75)<0.17 else 0
+    z=1.14+0.08*round(ease(t,0,DUR)*12)/12+bump
     cx,cy=480,860; w,h=W/z,H/z
     x=min(max(cx-w/2,0),W-w); y=min(max(cy-h/2,0),H-h)
     return img.crop((int(x),int(y),int(x+w),int(y+h))).resize((W,H),Image.BILINEAR)
 def frame(f):
     t=f/FPS
     cur=camera(world(t,f),t)
-    label(cur,t,f,['مشكلتي','القلق'],[(255,255,255),YEL],[0.95,1.6],150,250,4.2)
+    label(cur,t,f,['مشكلتي','القلق'],[(255,255,255),YEL],[7.15,7.75],150,250,10.3)
     if t>=DUR-0.5: cur=tear(cur,plain(BLACK,f),(t-(DUR-0.5))/0.5,f)
     arr=np.asarray(cur.convert('RGB')).astype(float)+np.random.default_rng(f).normal(0,5,(H,W,1))
     Image.fromarray(np.clip(arr,0,255).astype(np.uint8)).save(f'fr2/{f:04d}.png')
