@@ -103,24 +103,15 @@ def head_idx(e,t,f):
     for i,a in BLINK:
         if i==e and a<=t<a+2/FPS+1e-6: return {0:7,2:9}[i]
     return e
+# full seated images from vidIQ (head + body in one picture), swapped stop-motion style
+SIT=[L(f'sit{i}.png') for i in range(1,6)]   # 1 tense calm, 2 explain calm, 3 explain worried, 4 counting, 5 tense worried
+SITSC=0.51; SIT=[im.resize((int(im.width*SITSC),int(im.height*SITSC)),Image.LANCZOS) for im in SIT]
+SITSCHED=[(0,0),(0.9,1),(1.6,2),(3.9,3),(4.8,4)]
 def puppet(t,f):
-    bi,e,t0=2,0,0
-    for tt,b,ee in SCHED:
-        if t>=tt: bi,e,t0=b,ee,tt
-    c=SEAT[bi].copy()
-    h=HEADS[head_idx(e,t,f)]
-    s=pop(t,t0) if t0>0 else 1.0; s=1.0 if s is None else 1+(s-1)*0.6
-    s*=HSCALE
-    hh=h.resize((int(h.width*s),int(h.height*s)),Image.BILINEAR)
-    dx,dy,dr=jit(f//2*2,91,1.2,0.8)
-    tilt=0
-    hh=hh.rotate(tilt+dr,resample=Image.BICUBIC,expand=True)
-    by=int(2*math.sin(t*3.1))
-    x=int(NECK[0]-hh.width/2+dx); y=int(NECK[1]+HDROP-hh.height+dy+by)
-    safe(c,shadowed(hh),x+6,y+8); safe(c,hh,x,y)
-    c.alpha_composite(FRONT[bi])
-    c=c.resize((int(c.width*DSC),int(c.height*DSC)),Image.BILINEAR)
-    return c,t0
+    k,t0=0,0
+    for tt,kk in SITSCHED:
+        if t>=tt: k,t0=kk,tt
+    return SIT[k],t0
 def put(c,im,cx,cy,f,seed,rot=0,s=1.0,px=2):
     if s!=1: im=im.resize((max(1,int(im.width*s)),max(1,int(im.height*s))),Image.BILINEAR)
     dx,dy,dr=jit(f//2*2,seed,px,0.6)
@@ -135,7 +126,7 @@ def world(t,f):
     put(c,CHAIR,420,640+CHAIR.height/2,f,31,px=1)
     pc,t0=puppet(t,f)
     s=pop(t,t0) if t0>0 else 1.0; s=1.0 if s is None else 1+(s-1)*0.25
-    put(c,pc,420,1500-pc.height*(1904/2176)+pc.height/2,f,11,rot=math.sin(t*2.0)*0.8,s=s,px=1.5)
+    put(c,pc,420,1500-pc.height*(2015/2048)+pc.height/2,f,11,rot=math.sin(t*2.0)*0.8,s=s,px=1.5)
     for i,w,x,y,a,b,spin in ELS:
         if not (a<=t<b): continue
         k=pop(t,a); im=scw(EL[i],w)

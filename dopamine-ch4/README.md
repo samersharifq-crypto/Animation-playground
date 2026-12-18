@@ -23,3 +23,8 @@ is in the project doc (style section).
 ### Scene 2 update (v2)
 - Head fit: the head is scaled ×1.08, sits 40 px lower and straight (no tilt); the sweater (from the collar down) is drawn over the head so the neck tucks into the collar.
 - Background: a big window behind Delilah (sky + rotating sun + clouds), cream torn frame with a cross mullion, sill, burnt-orange curtains, and a paper plant on the bookshelf. All built in `backdrop()` in scene2.py.
+
+### Scene 2 update (v3): full seated images
+- The girl is now one full picture per expression (head and body together, no head swap), made with vidIQ from Delilah's reference: `assets/src/sit_src1-5.jpg`, cut to `assets/cut/sit1-5.png`.
+- 1 tense calm, 2 explaining calm, 3 explaining worried, 4 counting, 5 tense worried. Swapped at 0 / 0.9 / 1.6 / 3.9 / 4.8 s (`SITSCHED`).
+- All five share the same framing, so they swap in place without alignment.
