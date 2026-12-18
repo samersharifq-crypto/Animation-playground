@@ -18,3 +18,8 @@ is in the project doc (style section).
 - `scene2.py a b` renders into `fr2/` (72 frames, 6.0 s). Seated bodies normalised by `norm3.py` (seatc1-3).
 - Street -> scene 2 join: render scene1 with `NEXT_FRAME=fr2/0000.png` so the torn hole opens onto scene 2;
   frames fr1 0..51 then fr2 0..71; audio sfx1.wav + sfx2.wav. Test: `short1_scene1_2_test_v1.mp4`.
+
+
+### Scene 2 update (v2)
+- Head fit: the head is scaled ×1.08, sits 40 px lower and straight (no tilt); the sweater (from the collar down) is drawn over the head so the neck tucks into the collar.
+- Background: a big window behind Delilah (sky + rotating sun + clouds), cream torn frame with a cross mullion, sill, burnt-orange curtains, and a paper plant on the bookshelf. All built in `backdrop()` in scene2.py.
