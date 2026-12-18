@@ -29,7 +29,7 @@ from scipy.io import wavfile
 hb=load('horror-heartbeat-pulse-01'); o=onset(hb,0.3); beat=hb[max(0,o-200):o+int(0.55*SR)].copy(); beat[-2000:]*=np.linspace(1,0,2000)
 pen=seg('foley-pencil-on-tracing-paper-short-underline-1960')
 SH=seg('ding-hollow-cathedral-shimmer-0045',L=1.4,fade=0.6)
-FR={1:52,2:130,3:50,4:71,5:68,7:157,8:52}
+FR={1:52,2:130,3:50,4:71,5:68,7:157,8:52,9:36}
 parts={}
 # scene 1 = the existing street mix (unchanged timing)
 import subprocess
@@ -99,12 +99,18 @@ m.add(POP,0.8,0.6); m.add(POP,0.95,0.5); m.add(POP2,1.65,0.7); m.add(POP,2.4,0.5
 m.add(seg('click-pen-click-0552',L=0.3,fade=0.1),3.0,0.5)
 m.add(seg('ding-hollow-cathedral-shimmer-0045',L=2.2,fade=0.8),1.65,0.35)
 parts[8]=m
+# ---- scene 9 (sponsor card, 3.0 s)
+m=Mix(FR[9]/12)
+m.add(TEAR,0.0,0.7); m.add(POP,0.45,0.6); m.add(SW,0.75,0.4)
+bd=load('boom-heavy-drawer-impact-01'); m.add(bd,0.95,0.35,at=peak(bd)-1500)
+m.add(POP2,1.5,0.7); m.add(seg('ding-hollow-cathedral-shimmer-0045',L=1.4,fade=0.6),1.5,0.3)
+parts[9]=m
 # scene 1 from the existing file
 raw=subprocess.run(['ffmpeg','-v','error','-i','sfx1.wav','-ac','1','-ar',str(SR),'-f','f32le','-'],capture_output=True).stdout
 s1=np.frombuffer(raw,np.float32).astype(float)
 s1=np.pad(s1,(0,max(0,int(52/12*SR)-len(s1))))[:int(52/12*SR)]
 seq=[s1/np.abs(s1).max()*0.89]
-for k in (2,3,4,5,7,8):
+for k in (2,3,4,5,7,8,9):
     o=parts[k].o; seq.append(o/np.abs(o).max()*0.89)
 sfx=np.concatenate(seq)
 # voice
