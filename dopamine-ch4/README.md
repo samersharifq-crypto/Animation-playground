@@ -45,3 +45,6 @@ Backgrounds come from Gemini (made by the user); everything that moves comes fro
 - **Scene 8** `scene8.py` (2.6 s): logo «بصيرة» with the yellow dot, «نرى ما وراء الحكاية», «أمة الدوبامين — آنا ليمبكي».
 - Sounds in `mixv.py` → sfx4/5/7/8.wav.
 - **Full draft** `short1_full_draft_v1.mp4` (34.8 s): scenes 1, 2, 3, 4, 5, 7, 8 (frames fr1..fr8), audio trimmed to each scene's frames. Scene 6 (clinic expressions, `anim.py`) is left out until the voice decides where it goes.
+
+### Scene 8 — channel logo ending (v2)
+Uses the real بصيرة logo (`assets/logo/`): cream paper, the ب bar slides in from the right, the orange eye pops under it, looks left/right and blinks, then the wordmark block («بصيرة» + slogan + categories) and the book credit pop in. 3.0 s (36 frames).
