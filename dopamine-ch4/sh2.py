@@ -5,7 +5,13 @@ from PIL import Image, ImageDraw, ImageFilter
 import anim as A
 from anim import W,H,FPS,ease,pop,safe,shadowed,jit,plain,label,font,YEL,BLACK,CREAM
 WHITE=(255,255,255); PINK=(255,120,180); GREY=(160,160,166); MINT=(150,230,190)
-DURS={1:3.0,2:7.0,3:5.0,4:7.0,5:5.0,6:6.0,7:4.0,8:5.0,9:4.0}
+DURS={1:3.0,2:7.0,3:5.0,4:7.0,5:5.0,6:6.0,7:4.0,8:5.0,9:4.0}   # designed lengths (the silent draft)
+# ---- timed to the narration (assets/voice/short2/voice2_clean.wav, word times from whisper) ----
+B=[0,41,149,207,292,319,413,474,567,650]          # scene n runs frames B[n-1]..B[n] of the voice timeline; logo after
+NF={n:B[n]-B[n-1] for n in range(1,10)}
+WARP={1:([0,3.42],[0,3.0]),2:([0,9.0],[0,7.0]),3:([0,4.83],[0,5.0]),4:([0,6.2,7.08],[0,4.6,6.3]),
+      5:([0,2.25],[0,4.7]),6:([0,3.9,5.0,5.6,7.83],[0,1.4,2.6,3.6,6.0]),7:([0,2.4,5.08],[0,1.2,4.0]),
+      8:([0,7.75],[0,5.0]),9:([0,3.07,6.92],[0,2.2,4.0])}
 def L(n): return Image.open(n).convert('RGBA')
 def sch(im,h): return im.resize((max(1,int(im.width*h/im.height)),int(h)),Image.LANCZOS)
 def scw(im,w): return im.resize((int(w),max(1,int(im.height*w/im.width))),Image.LANCZOS)
@@ -101,7 +107,6 @@ def s1(t,f):
             gx,gy=560+(xs[i]+40-450)*math.cos(math.radians(5)),1560+(xs[i]+40-450)*math.sin(math.radians(5))
             for rr,a in ((190-k*20,60),(120,90)): gd.ellipse((gx-rr,gy-rr,gx+rr,gy+rr),fill=YEL+(a-k*15,))
             c.alpha_composite(g.filter(ImageFilter.GaussianBlur(30)))
-    label(c,t,f,['لماذا','لا','نرى','الضرر؟'],[WHITE,WHITE,WHITE,YEL],[0.3,0.55,0.8,1.1],140,300,3.0)
     return c
 
 # ---------- 2: graph paper, the neuroscientist and his ants ----------
@@ -134,8 +139,6 @@ def s2(t,f):
     put(c,sc,830,800+(1-ease(t,0,0.4))*900+4*math.sin(t*1.6),f,231,rot=math.sin(t*1.3)*1.2,px=1.2)
     scraps(c,t,f,[(160,200,150),(204,120,80),(246,240,224)],240,n=5,speed=110)
     c=cam(c,z,540,960)
-    label(c,t,f,['غنيٌّ','بالإحساس'],[WHITE,PINK],[2.2,2.5],170,260,7.0)
-    label(c,t,f,['فقيرٌ','بالسبب'],[GREY,GREY],[4.2,4.5],95,450,7.0)
     return c
 
 # ---------- 3: the pink world, the donut, a happy man ----------
@@ -172,8 +175,6 @@ def s3(t,f):
     burst(c,t,0.3,650,760,f,310)
     floaters(c,t,f,[0,1,5,9,6,3],320)
     c=cam(c,1.0+0.05*ease(step(t),0,5),540,900)
-    label(c,t,f,['خذ','الدونات'],[WHITE,PINK],[0.3,0.6],150,250,2.3)
-    label(c,t,f,['هذا','إحساس'],[WHITE,YEL],[2.6,3.1],180,1700,5.0)
     return c
 
 # ---------- 4: thirty days of donuts, the waist tape grows, the button flies ----------
@@ -211,8 +212,6 @@ def s4(t,f):
         for hx,hy in ((45,45),(75,45),(45,75),(75,75)): bd.ellipse((hx-7,hy-7,hx+7,hy+7),fill=(110,90,60,255))
         put(c,bt,620+u*-180,1150-u*500,f,440,rot=(f//2)*50,s=0.5+u*3.5)
     c=cam(c,1.0,540,960)
-    label(c,t,f,['كلَّ','يوم','لمدة','شهر'],[WHITE,WHITE,WHITE,YEL],[0.3,0.6,0.9,1.2],130,1800,3.4)
-    label(c,t,f,['كيلوين'],[YEL],[4.6],170,1800,7.0)
     return c
 
 # ---------- 5: underground, the ants carry the cause away ----------
@@ -245,8 +244,6 @@ def s5(t,f):
         put(c,scw(DUST[3+(j%2)*10],50),200+j*160,(300+j*277+step(t)*90)%1900,f,540+j,rot=(f//2)*20,px=1)
     z=1.55-0.2*ease(step(t),0,4.6); cy=500+900*ease(step(t),0.2,4.4)
     c=cam(c,z,520,cy)
-    label(c,t,f,['وهذا','سبب'],[WHITE,YEL],[0.4,0.8],150,1700,2.6)
-    label(c,t,f,['لا','تراه'],[WHITE,YEL],[2.8,3.2],170,1700,5.0)
     return c
 
 # ---------- 6: the price comes late, in disguise ----------
@@ -273,8 +270,6 @@ def s6(t,f):
     for j in range(6):   # hearts and stars falling softly
         put(c,scw(DUST[[2,4,7,9,12,14][j]],90),100+j*170,(step(t)*160+j*310)%2000-40,f,630+j,rot=(f//2)*8,px=1)
     c=cam(c,1.0+0.05*ease(step(t),0,6),540,960)
-    label(c,t,f,['كلُّ','متعةٍ','قوية'],[WHITE,WHITE,PINK],[0.2,0.5,0.8],140,250,2.4)
-    label(c,t,f,['الثمن','يأتي','متأخّرًا'],[WHITE,WHITE,YEL],[2.6,3.0,3.4],150,250,6.0)
     return c
 
 # ---------- 7: the young feel untouchable ----------
@@ -301,7 +296,6 @@ def s7(t,f):
         if 0.3<=tt<0.42:
             put(c,scw(DUST[4],140),tx,ty-60,f,730+j,s=1.4)
     c=cam(c,1.0,540,960)
-    label(c,t,f,['الشباب','محصّنون'],[WHITE,YEL],[0.2,0.7],160,250,4.0)
     return c
 
 # ---------- 8: middle age, worn out on the sofa ----------
@@ -316,8 +310,6 @@ def s8(t,f):
     k=0.35*ease(t,1.0,3.0); arr[...,:3]=arr[...,:3]*(1-k)+g*k
     c=Image.fromarray(arr.astype(np.uint8),'RGBA')
     c=cam(c,1.0+0.08*ease(step(t),0,5),540,1150)
-    label(c,t,f,['سئمتُ'],[YEL],[1.2],190,280,5.0)
-    label(c,t,f,['من','المرض','والتعب'],[WHITE,WHITE,WHITE],[2.2,2.5,2.8],120,470,5.0)
     return c
 
 # ---------- 9: the lens is handed to you, the ant stops and stares ----------
@@ -331,16 +323,32 @@ def s9(t,f):
     z=1.0+0.9*ease(t,0.9,2.0)
     cx,cy=330+(540-330)*0,600
     c=cam(c,z if t<2.2 else 1.0+0.9*(1-ease(t,2.2,2.5)),cx if t<2.2 else 540,cy if t<2.2 else 960)
-    label(c,t,f,['فكيف','ترى','السبب؟'],[WHITE,WHITE,YEL],[0.2,0.5,0.8],150,1750,2.2)
-    label(c,t,f,['طريقةٌ','واحدة'],[WHITE,YEL],[2.6,3.0],170,260,4.0)
     if 2.2<=t<2.45:   # stop! freeze flash
         arr=np.asarray(c).astype(float); arr[...,:3]=arr[...,:3]*0.6+255*0.4
         c=Image.fromarray(arr.astype(np.uint8),'RGBA')
     return c
 
+W_=(255,255,255); Y_=(255,214,10); P_=(255,120,180); G_=(160,160,166)
+# labels in absolute voice time: (words, colours, word onsets, size, y, hide)
+VL={1:[(['لماذا','لا','نرى','الضرر؟'],[W_,W_,W_,Y_],[0.25,0.9,1.28,1.72],140,300,3.42)],
+ 2:[(['عالمُ','أعصابٍ'],[W_,W_],[3.72,4.25],150,260,8.8),(['يدرسُ','النمل'],[W_,Y_],[4.9,5.75],120,450,8.8),
+    (['غنيٌّ','بالإحساس'],[W_,P_],[9.68,10.2],170,260,12.42),(['فقيرٌ','بالسبب'],[G_,G_],[10.95,11.62],95,450,12.42)],
+ 3:[(['خذ','الدونات'],[W_,P_],[12.65,13.1],150,250,14.4),(['طعمها','رائع'],[W_,P_],[14.55,15.0],150,250,15.7),
+    (['هذا','إحساس'],[W_,Y_],[15.8,16.42],180,1700,17.25)],
+ 4:[(['كلَّ','يوم','لمدة','شهر'],[W_,W_,W_,Y_],[19.35,19.65,20.12,20.62],130,1800,22.2),(['كيلوين'],[Y_],[23.52],170,1800,24.33)],
+ 5:[(['وهذا','سبب'],[W_,Y_],[24.55,25.05],150,1700,25.5),(['لا','تراه'],[W_,Y_],[25.55,25.85],170,1700,26.58)],
+ 6:[(['كلُّ','متعةٍ','قوية'],[W_,W_,P_],[27.42,27.66,28.16],140,250,30.8),
+    (['الثمن','يأتي','متأخّرًا'],[W_,W_,Y_],[30.96,31.72,32.22],140,250,34.42),(['ومتنكّرًا'],[P_],[32.96],140,450,34.42)],
+ 7:[(['الشباب'],[W_],[34.6],160,250,36.7),(['أقلُّ','من','يرى'],[W_,W_,Y_],[35.36,35.86,36.1],120,440,36.7),(['محصّنون'],[Y_],[38.2],170,250,39.5)],
+ 8:[(['منتصفُ','العمر'],[W_,Y_],[40.2,40.8],150,280,43.9),(['سئمتُ'],[Y_],[44.47],190,280,47.25),
+    (['من','المرض','والتعب'],[W_,W_,W_],[44.9,45.67,46.13],120,470,47.25)],
+ 9:[(['فكيف','ترى','السبب؟'],[W_,W_,Y_],[47.45,47.9,48.28],150,1750,50.2),(['طريقةٌ','واحدة'],[W_,Y_],[50.86,51.36],170,260,54.17),
+    (['في','الحلقة','القادمة'],[W_,W_,Y_],[52.06,52.74,53.14],120,450,54.17)]}
 SCN={1:s1,2:s2,3:s3,4:s4,5:s5,6:s6,7:s7,8:s8,9:s9}
 def frame(sn,f):
-    t=f/FPS; c=SCN[sn](t,f)
+    tl=f/FPS; t=float(np.interp(tl,*WARP[sn])); c=SCN[sn](t,f)
+    T=B[sn-1]/FPS+tl
+    for w,cl,tm,sz,y,hd in VL[sn]: label(c,T,f,w,cl,tm,sz,y,hd)
     arr=np.asarray(c.convert('RGB')).astype(float)+np.random.default_rng(f+sn*1000).normal(0,5,(H,W,1))
     Image.fromarray(np.clip(arr,0,255).astype(np.uint8)).save(f's2fr{sn}/{f:04d}.png')
 if __name__=='__main__':
