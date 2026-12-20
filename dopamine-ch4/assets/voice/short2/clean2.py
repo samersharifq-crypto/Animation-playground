@@ -12,7 +12,8 @@ x=wavfile.read(f"{out}/mono.wav")[1].astype(np.float32)
 LINES=[(2.25,5.20),(9.00,13.85),(15.75,18.80),(18.85,23.90),(58.45,65.15),(66.62,68.27),(68.80,76.08),
        (91.18,95.68),(96.30,100.45),(100.78,103.48),(105.62,108.05),(111.85,115.15),(115.80,119.00)]
 GAPS=[0,0.55,0.45,0.6,0.5,0.35,0.6,0.5,0.55,0.35,0.6,0.5,0.8]   # silence before each line
-MAXGAP=0.55   # pauses inside a line are kept, but no longer than this
+MAXGAP=0.55
+KEEP=[(114.6,115.0),(118.3,119.0)]   # quiet speech that must not be treated as a pause   # pauses inside a line are kept, but no longer than this
 def frames(x):
     n=(len(x)-WIN)//HOP; rms=np.zeros(n); voi=np.zeros(n)
     for k in range(n):
@@ -46,6 +47,19 @@ for i,((a,b),g) in enumerate(zip(LINES,GAPS),1):
             muted.append((i,round(a+p/100,2),round(a+q/100,2),round(float(db[p:q].max()),1))); continue
         gain[max(0,p*HOP-int(0.03*SR)):min(len(seg),q*HOP+WIN+int(0.08*SR))]=1.0
     near=reg
+    # pauses between words: a stretch under -44 dB for >=0.3s holds mouth noise, swallows, room tail.
+    # Its inside is silenced; 0.1s is left at each edge for the word's decay and attack.
+    # Not inside the whispered «في الحلقة القادمة» and the soft ending of «الحكاية».
+    lo=db<-44; k=0
+    while k<len(lo):
+        if lo[k]:
+            j=k
+            while j<len(lo) and lo[j]: j+=1
+            t0,t1=a+k/100,a+j/100
+            if j-k>=30 and j<len(lo)-5 and not any(t0<q and t1>p_ for p_,q in KEEP):
+                gain[(k+10 if k>0 else 0)*HOP:(j-10)*HOP]=0.0   # at the line start: everything before the first word; muted.append((i,round(t0+0.1,2),round(t1-0.1,2),'pause'))
+            k=j
+        else: k+=1
     f=int(0.02*SR); gain=np.convolve(gain,np.ones(f)/f,mode='same').astype(np.float32)
     seg*=gain
     # trim to first/last sound, cap long silent pauses inside the line
