@@ -75,8 +75,8 @@ sfx=o/np.abs(o).max()*0.89
 v=load(None,'voice2_clean.wav'); v*=0.89/np.abs(v).max()
 voice=np.zeros(len(sfx)); voice[:min(len(v),len(voice))]=v[:len(voice)]
 e=np.convolve(np.abs(voice),np.ones(int(0.2*SR))/int(0.2*SR),'same')
-duck=1-0.6*np.clip(e/0.03,0,1); sm=int(0.05*SR); duck=np.convolve(duck,np.ones(sm)/sm,'same')
-out=voice+sfx*0.34*duck; out=0.97*np.tanh(out/0.97)
+duck=1-0.7*np.clip(e/0.03,0,1); sm=int(0.05*SR); duck=np.convolve(duck,np.ones(sm)/sm,'same')
+out=voice+sfx*0.2*duck   # v2: effects lowered (user: a step under the voice); out=0.97*np.tanh(out/0.97)
 st=np.repeat((out*32767).astype(np.int16)[:,None],2,1)
 w=wave.open('mix2_voice.wav','wb'); w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes(st.tobytes()); w.close()
 print('len',len(out)/SR)

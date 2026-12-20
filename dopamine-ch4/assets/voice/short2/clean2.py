@@ -10,8 +10,8 @@ x=wavfile.read(f"{out}/mono.wav")[1].astype(np.float32)
 #  5: takes at 24.9, 38.0, 46.1, 58.5 -> 58.5 ;  6: 34.6, 55.6, 66.7 -> 66.7 ;  8: 78.2 (stutter), 84.9, 91.2 -> 91.2
 #  2: false starts «عالم… عالم ع…» cut, keeps 9.00 ; 12: «هناك طريقة واحدة» 108.8 and 111.9 -> 111.9 + «في الحلقة القادمة»
 LINES=[(2.25,5.20),(9.00,13.85),(15.75,18.80),(18.85,23.90),(58.45,65.15),(66.62,68.27),(68.80,76.08),
-       (91.18,95.68),(96.30,100.45),(100.78,103.48),(105.62,108.05),(111.85,115.15),(115.80,119.00)]
-GAPS=[0,0.55,0.45,0.6,0.5,0.35,0.6,0.5,0.55,0.35,0.6,0.5,0.8]   # silence before each line
+       (91.18,95.68),(96.30,100.45),(100.78,103.48),(105.62,108.05),(111.85,115.55),(115.80,119.00)]   # 12 ends 115.55: the decay of «القادمة» runs to ~115.3
+GAPS=[0,0.55,0.45,0.6,0.5,0.35,0.6,0.5,0.55,0.35,0.6,0.5,0.5]   # silence before each line
 MAXGAP=0.55
 KEEP=[(114.6,115.0),(118.3,119.0)]   # quiet speech that must not be treated as a pause   # pauses inside a line are kept, but no longer than this
 def frames(x):
@@ -72,6 +72,7 @@ for i,((a,b),g) in enumerate(zip(LINES,GAPS),1):
         else: line.append(seg[last:a2])
         line.append(seg[a2:b2+1]); last=b2+1
     line.append(seg[last:]); line=np.concatenate(line)
+    fo=int(0.15*SR); line[-fo:]*=np.linspace(1,0,fo)**2      # soft line ending, never a hard stop
     pieces+= [np.zeros(int(g*SR),np.float32),line]
     rep.append((i,round(len(line)/SR,2)))
 full=np.concatenate([np.zeros(int(0.25*SR),np.float32)]+pieces+[np.zeros(int(0.6*SR),np.float32)])
