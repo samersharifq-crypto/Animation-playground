@@ -10,7 +10,7 @@ x=wavfile.read(f"{out}/mono.wav")[1].astype(np.float32)
 #  5: takes at 24.9, 38.0, 46.1, 58.5 -> 58.5 ;  6: 34.6, 55.6, 66.7 -> 66.7 ;  8: 78.2 (stutter), 84.9, 91.2 -> 91.2
 #  2: false starts «عالم… عالم ع…» cut, keeps 9.00 ; 12: «هناك طريقة واحدة» 108.8 and 111.9 -> 111.9 + «في الحلقة القادمة»
 LINES=[(2.25,5.20),(9.00,13.85),(15.75,18.80),(18.85,23.90),(58.45,65.15),(66.62,68.27),(68.80,76.08),
-       (91.18,95.68),(96.30,100.45),(100.78,103.48),(105.62,108.05),(111.85,115.15),(115.80,118.42)]
+       (91.18,95.68),(96.30,100.45),(100.78,103.48),(105.62,108.05),(111.85,115.15),(115.80,119.00)]
 GAPS=[0,0.55,0.45,0.6,0.5,0.35,0.6,0.5,0.55,0.35,0.6,0.5,0.8]   # silence before each line
 MAXGAP=0.55   # pauses inside a line are kept, but no longer than this
 def frames(x):
@@ -20,28 +20,37 @@ def frames(x):
         f=f-f.mean(); ac=np.correlate(f,f,'full')[WIN-1:]
         voi[k]=ac[int(SR/350):int(SR/70)].max()/(ac[0]+1e-12)
     return 20*np.log10(rms),voi
-pieces=[]; rep=[]
+FLOOR=np.percentile(frames(x[::1][:SR*120])[0],5)   # room floor of the whole take (~-68 dB)
+SIL=FLOOR+14            # below this = silence (room noise only)
+pieces=[]; rep=[]; muted=[]
 for i,((a,b),g) in enumerate(zip(LINES,GAPS),1):
     seg=x[int(a*SR):int(b*SR)].copy(); db,voi=frames(seg)
-    floor=np.percentile(db,8); act=db>floor+11; v=(voi>0.4)&act
-    near=np.zeros_like(v)
-    for k in np.where(v)[0]: near[max(0,k-15):k+15]=True     # 0.15s around voicing is speech (final ش/ه/ة)
-    # breaths: active, unvoiced, away from voicing, >=0.12s -> muted
-    br=act&~near; gain=np.ones(len(seg),np.float32); k=0
-    while k<len(br):
-        if br[k]:
+    act=db>SIL; v=(voi>0.4)&act
+    # speech regions: hysteresis (start above SIL, continue while above FLOOR+7) and holes < 0.3s filled,
+    # so nothing inside a word or between syllables is ever muted
+    reg=np.zeros_like(act); k=0
+    while k<len(act):
+        if act[k]:
             j=k
-            while j<len(br) and br[j]: j+=1
-            if j-k>=12: gain[k*HOP:j*HOP+WIN]=0.0
-            k=j
+            while j<len(act) and db[j]>FLOOR+7: j+=1
+            p=k
+            while p>0 and db[p-1]>FLOOR+7: p-=1
+            reg[p:j]=True; k=j
         else: k+=1
-    quiet=~(act&near)                      # everything that is not speech is silenced too (room noise, clicks)
-    for k in np.where(quiet)[0]: gain[k*HOP:(k+1)*HOP]=0.0
+    from scipy import ndimage
+    reg=ndimage.binary_closing(np.pad(reg,40),structure=np.ones(30))[40:-40]   # padded: no erosion at the edges
+    lab,n=ndimage.label(reg); gain=np.zeros(len(seg),np.float32)
+    for r in range(1,n+1):
+        ks=np.where(lab==r)[0]; p,q=ks[0],ks[-1]+1
+        if v[p:q].sum()<5 and q-p>=15:      # a region with no voice in it = a breath or a click -> stays muted
+            muted.append((i,round(a+p/100,2),round(a+q/100,2),round(float(db[p:q].max()),1))); continue
+        gain[max(0,p*HOP-int(0.03*SR)):min(len(seg),q*HOP+WIN+int(0.08*SR))]=1.0
+    near=reg
     f=int(0.02*SR); gain=np.convolve(gain,np.ones(f)/f,mode='same').astype(np.float32)
     seg*=gain
-    # trim to first/last speech, cap silent pauses inside the line
-    sp=np.where(act&near)[0]; s0=max(0,sp[0]*HOP-int(0.05*SR)); s1=min(len(seg),sp[-1]*HOP+WIN+int(0.15*SR))
-    seg=seg[s0:s1]; e=np.abs(seg)>1e-4; line=[]; k=0; run=0; cap=int(MAXGAP*SR)
+    # trim to first/last sound, cap long silent pauses inside the line
+    sp=np.where(gain[::HOP]>0)[0]; s0=max(0,sp[0]*HOP-int(0.05*SR)); s1=min(len(seg),sp[-1]*HOP+WIN+int(0.2*SR))
+    seg=seg[s0:s1]; e=np.abs(seg)>1e-4; line=[]; cap=int(MAXGAP*SR)
     idx=np.where(e)[0]; last=0
     for a2,b2 in zip(np.r_[0,idx[np.where(np.diff(idx)>1)[0]+1]], np.r_[idx[np.where(np.diff(idx)>1)[0]],idx[-1]]):
         gap=a2-last
@@ -57,7 +66,7 @@ wavfile.write(f"{out}/gated.wav",SR,full)
 t=0.25; starts=[]
 for (i,ln),g in zip(rep,GAPS): t+=g; starts.append((i,round(t,2),round(t+ln,2))); t+=ln
 json.dump(starts,open(f"{out}/lines.json","w"))
-print(starts, "total", round(len(full)/SR,2))
+print(starts, "total", round(len(full)/SR,2)); print("floor",round(float(FLOOR),1),"muted breaths",muted)
 chain=("afftdn=nf=-50:nr=10,rubberband=pitch=0.944:formant=preserved,"
        "equalizer=f=160:t=q:w=1:g=3.5,equalizer=f=3600:t=q:w=1.2:g=-2,deesser=i=0.4,"
        "acompressor=threshold=0.12:ratio=2.5:attack=8:release=120:makeup=1.5,loudnorm=I=-16:TP=-1.5:LRA=9")
