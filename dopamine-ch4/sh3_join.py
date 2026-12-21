@@ -2,8 +2,8 @@
 import os, numpy as np
 from PIL import Image
 import anim as A
-from sh3 import DURS
-seq=[(f's3fr{s}',int(round(DURS[s]*12))) for s in range(1,9)]+[('fr8',52),('fr9b',36)]   # logo, then the sponsor card
+from sh3 import NF
+seq=[(f's3fr{s}',NF[s]) for s in range(1,9)]+[('fr8',52),('fr9b',36)]   # logo, then the sponsor card
 os.makedirs('s3join',exist_ok=True); n=0; prev=None
 for d,k in seq:
     for i in range(k):

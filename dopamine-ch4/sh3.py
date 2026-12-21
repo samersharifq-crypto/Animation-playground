@@ -5,7 +5,13 @@ from PIL import Image, ImageDraw, ImageFilter
 from anim import W,H,FPS,ease,pop,safe,shadowed,jit,plain,label,font,YEL,BLACK
 from sh2 import L,sch,scw,BG,put,popin,cam,step,torn,scraps,lab_paper,LET,LETS,NB
 WHITE=(255,255,255); SKY=(120,190,240); BLUE=(40,140,255); ORG=(196,98,52); INK=(40,48,70); CREAMC=(246,240,224)
-DURS={1:5.0,2:5.0,3:4.0,4:4.0,5:7.0,6:6.0,7:8.0,8:6.0}
+DURS={1:5.0,2:5.0,3:4.0,4:4.0,5:7.0,6:6.0,7:8.0,8:6.0}   # designed lengths (the silent draft)
+# ---- timed to the narration (assets/voice/short3/voice3_clean.wav, word times from whisper) ----
+B=[0,96,161,185,210,332,413,534,623]           # scene n runs frames B[n-1]..B[n] of the voice timeline; logo, then sponsor
+NF={n:B[n]-B[n-1] for n in range(1,9)}
+WARP={1:([0,2.3,3.6,5.4,8.0],[0,0.9,1.3,2.9,5.0]),2:([0,1.0,2.9,4.0,5.42],[0,0.4,2.0,2.2,3.6]),3:([0,1.0,2.0],[0,1.55,3.2]),
+      4:([0,1.2,2.08],[0,2.0,3.0]),5:([0,1.4,4.8,7.9,9.3,10.17],[0,0.3,3.0,3.2,4.2,4.8]),6:([0,6.75],[0,6.0]),
+      7:([0,8.08,10.08],[0,5.4,6.8]),8:([0,3.0,5.0,7.42],[0,0.45,3.0,6.0])}
 
 # ---------- assets ----------
 LAUGH=L('t3_laugh.png'); REFUSE=L('t3_refuse.png'); AGE24=L('t3_age24.png'); AGE30=L('t3_age30.png'); HANDS=L('t3_hands.png')
@@ -97,8 +103,6 @@ def s1(t,f):
         gx,gy=560+(xs[i]+40-450)*math.cos(math.radians(5)),1560+(xs[i]+40-450)*math.sin(math.radians(5))
         for rr,a in ((190-k*20,60),(120,90)): gd.ellipse((gx-rr,gy-rr,gx+rr,gy+rr),fill=SKY+(a-k*15,))
         c.alpha_composite(g.filter(ImageFilter.GaussianBlur(30)))
-    label(c,t,f,['توقّفي','شهرًا','واحدًا'],[WHITE,BLUE,WHITE],[0.3,0.8,1.3],128,300,2.8)
-    label(c,t,f,['لا','لستُ','مستعدّة'],[YEL,WHITE,WHITE],[3.0,3.4,3.8],150,300,5.0)
     return c
 
 # ---------- 2: ten years: the giant calendar flips forward, Delilah at thirty shakes her head ----------
@@ -115,8 +119,6 @@ def s2(t,f):
     scraps(c,t,f,FG,230,n=5,speed=120)
     c=cam(c,*CAM2)
     floats(c,t,f,240)
-    label(c,t,f,['بعد','عشر','سنوات؟'],[WHITE,BLUE,WHITE],[0.3,0.7,1.1],134,1800,2.2)
-    label(c,t,f,['مستحيل'],[YEL],[2.3],170,1800,5.0)
     return c
 S_SIT0=None
 def _sit0():
@@ -138,8 +140,6 @@ def s3(t,f):
     scraps(c,t,f,FG,330,n=5,speed=120)
     c=cam(c,*CAM2)
     floats(c,t,f,340)
-    label(c,t,f,['بعد','خمس؟'],[WHITE,BLUE],[0.3,0.7],160,1800,1.5)
-    label(c,t,f,['لا'],[YEL],[1.7],190,1800,4.0)
     return c
 
 # ---------- 4: one year: the pocket watch stops, everything holds still ----------
@@ -161,7 +161,6 @@ def s4(t,f):
     c=cam(c,*CAM2)
     if t>=2.0:
         arr=np.asarray(c).astype(float); arr[...,:3]*=0.82; c=Image.fromarray(arr.astype(np.uint8),'RGBA')
-    label(c,t,ff,['وبعد','سنة؟'],[WHITE,BLUE],[0.3,0.8],170,1800,4.0)
     return c
 
 # ---------- 5: she bursts out laughing; one page tears off: «الآن» ----------
@@ -182,9 +181,6 @@ def s5(t,f):
     floats(c,t,f,540,speed=1.6)
     if 4.2<=t<4.45:
         arr=np.asarray(c).astype(float); arr[...,:3]=arr[...,:3]*0.65+255*0.35; c=Image.fromarray(arr.astype(np.uint8),'RGBA')
-    label(c,t,f,['أظنّكِ','أمسكتِ','بي'],[WHITE,WHITE,YEL],[0.6,1.0,1.5],124,300,3.1)
-    label(c,t,f,['لماذا','لا','أتوقّف'],[WHITE,WHITE,WHITE],[3.3,3.6,3.9],140,300,7.0)
-    label(c,t,f,['الآن؟'],[BLUE],[4.3],190,1800,7.0)
     return c
 
 # ---------- 6: the road to the horizon: young and older self, hand in hand ----------
@@ -198,9 +194,6 @@ def s6(t,f):
     for j in range(5):     # stars and dots drifting up in the near layer
         put(c,scw(DOTS[[4,5,0,6,1][j]],120),100+j*220,(1900-step(t)*140-j*380)%2100-80,f,630+j,rot=(f//2)*8,px=1)
     c=cam(c,1.0+0.06*ease(step(t),0,6),540,1100)
-    label(c,t,f,['السرُّ','بسيط'],[WHITE,YEL],[0.3,0.7],150,300,2.3)
-    label(c,t,f,['بعيونِ','نفسِك'],[WHITE,SKY],[2.6,3.0],150,300,6.0)
-    label(c,t,f,['في','المستقبل'],[WHITE,YEL],[3.4,3.8],130,480,6.0)
     return c
 
 # ---------- 7: the camera turns to you: an empty calendar, a pen, the arrow points at you ----------
@@ -215,9 +208,6 @@ def s7(t,f):
     floats(c,t,f,710)
     scraps(c,t,f,FG,720,n=5,speed=110)
     c=cam(c,1.0+0.05*ease(step(t),0,8),540,960)
-    label(c,t,f,['جرّبه','الآن'],[WHITE,BLUE],[0.3,0.8],160,260,2.7)
-    label(c,t,f,['تريده','بعد','عشر','سنوات؟'],[WHITE,WHITE,BLUE,WHITE],[2.9,3.3,3.6,3.9],100,260,5.3)
-    label(c,t,f,['فمتى','تبدأ؟'],[WHITE,YEL],[5.5,6.0],170,260,8.0)
     return c
 
 # ---------- 8: why a month? a week gets crossed out, the other 23 days blink ----------
@@ -240,13 +230,31 @@ def s8(t,f):
     floats(c,t,f,810)
     scraps(c,t,f,FG,820,n=4,speed=110)
     c=cam(c,1.0,540,960)
-    label(c,t,f,['لماذا','شهرٌ','بالضبط؟'],[WHITE,BLUE,WHITE],[0.3,0.7,1.1],120,230,2.9)
-    label(c,t,f,['لا','يكفي','أسبوع؟'],[WHITE,WHITE,YEL],[3.1,3.5,3.9],150,230,6.0)
     return c
 
+W_=WHITE; Y_=YEL; B_=BLUE; S_=SKY
+# labels in absolute voice time: (words, colours, word onsets, size, y, hide)
+VL={1:[(['شيئًا','صعبًا'],[W_,Y_],[1.78,2.13],150,300,2.5),(['توقّفي','شهرًا','واحدًا'],[W_,B_,W_],[2.6,3.65,4.42],128,300,5.35),
+       (['لا','لستُ','مستعدّة'],[Y_,W_,W_],[5.5,5.85,6.12],150,300,8.0)],
+ 2:[(['بعد','عشر','سنوات؟'],[W_,B_,W_],[10.58,10.77,11.1],134,1800,12.1),(['مستحيل'],[Y_],[12.22],170,1800,13.42)],
+ 3:[(['بعد','خمس؟'],[W_,B_],[13.6,14.0],160,1800,14.45),(['لا'],[Y_],[14.5],190,1800,15.42)],
+ 4:[(['وبعد','سنة؟'],[W_,B_],[15.6,16.12],170,1800,17.5)],
+ 5:[(['سكتت…'],[W_],[17.7],160,300,19.1),(['كتمت','ضحكة'],[W_,Y_],[19.22,19.66],160,300,20.6),
+    (['أظنّكِ','أمسكتِ','بي'],[W_,W_,Y_],[20.75,21.6,21.85],124,300,22.2),(['إن','كنتُ','لا','أريده'],[W_,W_,W_,Y_],[22.3,23.08,23.42,23.66],120,300,24.15),
+    (['بعد','سنة'],[W_,B_],[24.2,24.4],160,300,25.3),(['لماذا','لا','أتوقّف'],[W_,W_,W_],[25.43,26.05,26.2],140,300,27.67),
+    (['الآن؟'],[B_],[26.8],190,1800,27.67)],
+ 6:[(['السرُّ','بسيط'],[W_,Y_],[27.95,28.75],150,300,29.15),(['ما','تفعله','اليوم'],[W_,W_,Y_],[30.05,30.3,31.0],130,300,31.7),
+    (['بعيونِ','نفسِك'],[W_,S_],[31.8,32.45],150,300,34.42),(['في','المستقبل'],[W_,Y_],[33.0,33.2],130,480,34.42)],
+ 7:[(['جرّبه','الآن'],[W_,B_],[34.6,35.22],160,260,36.3),(['لا','تستطيع','تركه'],[W_,W_,Y_],[36.86,36.98,37.5],140,260,38.5),
+    (['تريده','بعد','عشر','سنوات؟'],[W_,W_,B_,W_],[38.88,39.38,39.62,39.94],100,260,41.1),
+    (['إن','كان','الجواب','لا'],[W_,W_,W_,Y_],[41.15,41.5,41.7,42.25],120,260,42.45),(['فمتى','تبدأ؟'],[W_,Y_],[42.5,43.43],170,260,44.5)],
+ 8:[(['لماذا','شهرٌ','بالضبط؟'],[W_,B_,W_],[45.4,46.5,46.93],120,230,47.6),(['لا','يكفي','أسبوع؟'],[W_,W_,Y_],[48.45,48.57,48.97],150,230,49.45),
+    (['في','الحلقة','القادمة'],[W_,W_,Y_],[49.5,50.38,50.78],130,230,51.92)]}
 SCN={1:s1,2:s2,3:s3,4:s4,5:s5,6:s6,7:s7,8:s8}
 def frame(sn,f):
-    t=f/FPS; c=SCN[sn](t,f)
+    tl=f/FPS; t=float(np.interp(tl,*WARP[sn])); c=SCN[sn](t,f)
+    T=B[sn-1]/FPS+tl
+    for w,cl,tm,sz,y,hd in VL[sn]: label(c,T,f,w,cl,tm,sz,y,hd)
     arr=np.asarray(c.convert('RGB')).astype(float)+np.random.default_rng(f+sn*1000).normal(0,5,(H,W,1))
     Image.fromarray(np.clip(arr,0,255).astype(np.uint8)).save(f's3fr{sn}/{f:04d}.png')
 if __name__=='__main__':
