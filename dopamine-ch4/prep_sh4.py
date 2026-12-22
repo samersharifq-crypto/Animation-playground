@@ -51,3 +51,36 @@ for j,(x0,x1) in enumerate(((0,gap),(gap,im.width))):
 c=np.asarray(Image.open(O+'cal.png').convert('L')).astype(int)
 dark=c<110; print('cal',c.shape,'cols',[i for i in range(1,c.shape[1]) if dark[:,i].sum()>c.shape[0]*0.4 and not dark[:,i-1].sum()>c.shape[0]*0.4],
  'rows',[i for i in range(1,c.shape[0]) if dark[i].sum()>c.shape[1]*0.5 and not dark[i-1].sum()>c.shape[1]*0.5])
+# the felt creatures from the earlier short (a phone screenshot of the sheet): black felt balls, cut by colour
+def cutcreatures():
+    sh=Image.open(S+'creatures_screen.png').convert('RGB').crop((0,871,1206,1549))
+    a=np.asarray(sh).astype(int); sat=a.max(2)-a.min(2)
+    bg=(a.min(2)>120)&(sat<25)                     # white paper and its soft grey shadows
+    lab,n=ndimage.label(bg); edge=set(np.unique(np.concatenate([lab[0],lab[-1],lab[:,0],lab[:,-1]])))-{0}
+    fg=~np.isin(lab,list(edge)); fg=ndimage.binary_opening(fg,iterations=1)
+    # white left inside the outline is background (between the ladder rungs) unless the black felt wraps it (the eyes)
+    felt=ndimage.binary_fill_holes(ndimage.binary_closing(a.max(2)<90,iterations=2))
+    cand,cn=ndimage.label(bg&~felt&fg); dark=a.max(2)<90
+    for i in range(1,cn+1):
+        h=cand==i; ys,xs=np.where(h); bh,bw=np.ptp(ys)+1,np.ptp(xs)+1
+        eye=h.sum()<2200 and 0.65<bw/bh<1.5 and h.sum()/(bw*bh)>0.55   # eyes on the edge of the body are small and round
+        if not eye: fg[h]=False
+    g=ndimage.binary_dilation(fg,iterations=12); l2,k=ndimage.label(g); out=[]
+    for i in range(1,k+1):
+        m=fg&(l2==i)
+        if m.sum()<3000: continue
+        ys,xs=np.where(m); al=ndimage.gaussian_filter(m.astype(float),0.7)
+        p=Image.fromarray(np.dstack([a,(al*255).astype(int)]).astype(np.uint8),'RGBA').crop((xs.min(),ys.min(),xs.max()+1,ys.max()+1))
+        out.append(((ys.min()+ys.max())/2,(xs.min()+xs.max())/2,p))
+    out.sort(key=lambda q:(q[0]>339,q[1]))     # two rows of two
+    for j,q in enumerate(out): q[2].save(f'{O}fuzz{j}.png')
+    print('fuzz',[q[2].size for q in out])
+cutcreatures()
+# the climber's eye touches the open gap beside the ladder, so the cut above loses it: put it back by hand,
+# and clear the white left between the rungs
+f1=Image.open(O+'fuzz1.png'); A1=np.asarray(f1).copy(); rgb=A1[...,:3].astype(int)
+white=(rgb.min(2)>185)&((rgb.max(2)-rgb.min(2))<30)
+yy,xx=np.mgrid[:A1.shape[0],:A1.shape[1]]; ex,ey=104,70
+eye=white&(np.hypot(xx-ex,yy-ey)<19)
+A1[eye,3]=255; A1[white&~eye&(xx<150),3]=0
+Image.fromarray(A1,'RGBA').save(O+'fuzz1.png')

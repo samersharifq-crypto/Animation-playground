@@ -188,3 +188,5 @@
 - prep_sh4.py -> assets/cut/sh4 (sad0-9/happy0-9 same men same order; bed0-2; cloud0-9 (rain drops are drawn from dust8-11); sun0-3; bot0-5 + pill0/1; saw0 plank + saw1-8 creatures; dust0-15; cal (grid CX/RY in sh4.py), brain, tunnel). Copied to the work dir as t4_*.
 - sh4.py: 9 scenes, DURS {5,7,7,8,4,5,6,5,5}, WARP identity and labels in local time until the voice is recorded. sh4_join.py adds the logo (fr8) with the fixed warning strip. render4.sh renders all + encodes short4_full_draft_v1.mp4. No sponsor card yet (ask).
 - Ending must keep the fixed warning line «الكحول والمهدّئات: لا تتوقف فجأة بلا طبيب».
+- User feedback on draft v1 → changes: ward men now sit on the background's own beds (WARDMEN, wz()); scene 2 is one patient per shot with a push-in and a whip pan (SHOTS); doctor re-cut (cutwhite) so the white coat stays; see-saw uses the felt creatures from the earlier short (creatures_screen.png → fuzz0-3: cheering, ladder, walking, tag), not the Gemini cats.
+- Pending: the doctor scene should be in a doctor's office: waiting for a Gemini office background (bg_office). render4c.sh <scenes> re-renders scenes.

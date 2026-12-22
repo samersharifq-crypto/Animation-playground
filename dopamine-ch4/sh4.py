@@ -29,8 +29,8 @@ def wob(bg,t,z=1.12):
     return big.crop((x,y,x+W,y+H)).convert('RGBA')
 def tint(c,col,k):
     return Image.blend(c,Image.new('RGBA',c.size,col+(255,)),k)
-def put_feet(c,im,x,feet,f,seed,rot=0,s=1.0,px=1.5):
-    put(c,im,x,feet-im.height*(s or 1)/2,f,seed,rot=rot,s=s,px=px)
+def put_feet(c,im,x,feet,f,seed,rot=0,s=1.0,px=1.5,flip=False):
+    put(c,im,x,feet-im.height*(s or 1)/2,f,seed,rot=rot,s=s,px=px,flip=flip)
 def floats(c,t,f,seed,pieces,speed=1.0,w=100):
     spots=[(90,250),(990,330),(80,1660),(1000,1580),(70,980),(1010,1180)]
     for j,(im,(x,y)) in enumerate(zip(pieces,spots)):
@@ -98,13 +98,21 @@ def s1(t,f):
     floats(c,t,f,130,[STARS[0],ODOTS[0],STARS[1],ODOTS[1]])
     return c
 
-# ---------- 2: an old ward; depressed men sitting on its iron beds, a raining cloud over each head ----------
+# ---------- 2: an old ward; one depressed man at a time on his iron bed, the camera pushes in, then whips to the next ----------
+SHOTS=[(0,(320,1650,700)),(3,(565,1405,520)),(5,(320,1650,700)),(8,(565,1405,520))]   # man, bed spot in the ward
+SHOT=7.0/len(SHOTS)
 def s2(t,f):
-    c=wob(WARD,t,WZ)
-    c=tint(c,(90,110,130),0.22*ease(t,2,6))
-    ward(c,t,f,200)
-    scraps(c,t,f,FG,220,n=4,speed=100)
-    c=cam(c,1.0+0.06*ease(step(t),0,7),560,1250)
+    k=min(len(SHOTS)-1,int(t/SHOT)); u=t-k*SHOT; i,(x,feet,h)=SHOTS[k]
+    c=wob(WARD,t,WZ); c=tint(c,(90,110,130),0.14+0.04*k)
+    X,Y=wz(x,feet); hh=h*WZ
+    put_feet(c,sch(SAD[i],hh),X,Y,f,200+k,s=popin(u,0.0,0.4) or 1,px=1)
+    if u>=0.35: cloud(c,t,f,X,Y-hh-hh*0.13,hh*0.55,i,s=popin(u,0.35) or 1)
+    scraps(c,t,f,FG,220+k,n=3,speed=100)
+    z=1.1+0.38*ease(u,0.1,SHOT)
+    c=cam(c,z,X,Y-hh*0.78)
+    if k<len(SHOTS)-1 and u>SHOT-0.17:        # whip pan to the next bed
+        w=(u-(SHOT-0.17))/0.17; dx=int(W*0.5*w)
+        sh=Image.new('RGBA',c.size,(0,0,0,255)); sh.paste(c,(-dx,0)); c=sh.filter(ImageFilter.BoxBlur(int(4+30*w)))
     floats(c,t,f,230,[STARS[2],STARS[3],ODOTS[0]],w=70)
     return c
 
@@ -219,9 +227,10 @@ def s6(t,f):
 # ---------- 7: the see-saw: the little creatures climb off the pain side, wave, and it levels out ----------
 PLANK=SAW[0]
 SLANT=16.7                       # the plank on the sheet already rises ~17° to the right (measured on the 1060px cut)
-ON=[5,8,7,1]                     # tired, worried, asleep, clinging
-JUMP=[6,3,6,3]; WAVE=[2,4,2,4]
-PV=(540,1240)
+FUZZ=[L(f't4_fuzz{i}.png') for i in range(4)]   # the felt creatures from the earlier short: cheering, on a ladder, walking, holding a tag
+F_UP,F_LAD,F_WALK,F_TAG=FUZZ
+ON=[(F_TAG,False),(F_WALK,True),(F_TAG,True),(F_WALK,False)]
+PV=(600,1120)
 def onplank(d,ang):
     # a point on the plank's top surface, d px from its middle (d>0 = left), after rotating the cut-out by ang
     s=math.radians(SLANT); th=math.radians(ang)
@@ -233,16 +242,20 @@ def s7(t,f):
     pl=scw(PLANK,1060).rotate(ang,resample=Image.BICUBIC,expand=True)
     put(c,pl,PV[0],PV[1],f,700,px=1)
     for j in range(4):
-        x,y=onplank(430-j*100,ang); tilt=-(SLANT+ang)*0.5
-        tj=1.0+j*1.0
+        x,y=onplank(450-j*125,ang); tilt=-(SLANT+ang)*0.5
+        tj=1.0+j*1.0; gx=190+j*190; gy=1640
+        lx,ly=onplank(500,ang)            # the ladder goes down from the low end of the plank
         if t<tj:
-            put_feet(c,sch(SAW[ON[j]],230),x,y+10,f,710+j,rot=tilt)
-        elif t<tj+0.5:
-            u=(t-tj)/0.5; gy=1640
-            put_feet(c,sch(SAW[JUMP[j]],230),x-110*u,y+(gy-y)*u-220*math.sin(u*math.pi),f,710+j,rot=-15*u)
-        else:
-            u=ease(t,tj+0.5,tj+2.5)
-            put_feet(c,sch(SAW[WAVE[j]],240),x-110-u*(140+j*30)+j*20,1640,f,710+j,rot=math.sin(t*6+j)*6 if WAVE[j]==2 else 0)
+            im,fl=ON[j]; put_feet(c,sch(im,270),x,y+10,f,710+j,rot=tilt,flip=fl)
+        elif t<tj+0.6:                    # climbs down the ladder
+            u=(t-tj)/0.6; im=sch(F_LAD,380)
+            put_feet(c,im,lx+70,ly+150+(gy-ly-150)*u,f,710+j,px=1)
+        elif t<tj+1.4:                    # walks off to its spot
+            u=ease(t,tj+0.6,tj+1.4); bob=-12*abs(math.sin(u*math.pi*3))
+            put_feet(c,sch(F_WALK,270),lx+70+(gx-lx-70)*u,gy+bob,f,710+j,flip=gx<lx)
+        else:                             # waves goodbye from the floor
+            bob=-14*abs(math.sin((t-tj)*7+j))
+            put_feet(c,sch(F_UP,290),gx,gy+bob,f,710+j,rot=math.sin(t*5+j)*6,flip=j%2==1)
     x,y=onplank(-420,ang)   # the other pan: a little paper sun on the pleasure side
     put(c,scw(SUN[2],190),x,y-90,f,720,rot=-(f//2)*4)
     scraps(c,t,f,FG,730,n=5,speed=120)
