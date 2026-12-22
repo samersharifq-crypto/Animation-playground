@@ -62,13 +62,17 @@ def cloud(c,t,f,cx,cy,w,i,s=1.0,wet=True):
     if wet: rain(c,t,f,cx,cy,w*s,i)
     put(c,scw(CLOUD[i%10],int(w)),cx+math.sin(t*1.3+i)*6,cy+math.cos(t*1.7+i)*5,f,900+i,s=s,px=1.5)
 
-# a man sitting on the edge of an iron bed; returns the top of his head
-def onbed(c,t,f,x,feet,bw,i,seed,s=1.0,man=None):
-    b=scw(BED[i%3],bw); put(c,b,x,feet-b.height/2+bw*0.02,f,seed,px=1)
-    m=sch(SAD[i] if man is None else man,bw*0.92); put_feet(c,m,x,feet+bw*0.03,f,seed+1,s=s)
-    return feet-m.height*(s or 1)
-BACKROW=[(190,980,320,1),(540,980,320,5),(890,980,320,8)]
-FRONTROW=[(280,1720,540,0),(800,1720,540,3)]
+# men sit on the side of the ward's own beds (positions measured on the 1080x1920 ward background),
+# listed back to front: (x, feet y, figure height, man)
+WARDMEN=[(845,1195,265,8),(722,1268,345,5),(565,1405,480,3),(320,1650,700,0)]
+WZ=1.08     # wob() zoom used for the ward
+def wz(x,y): return 540+(x-540)*WZ, 960+(y-960)*WZ
+def ward(c,t,f,seed,clouds=True,pop0=0.0):
+    for j,(x,feet,h,i) in enumerate(WARDMEN):
+        X,Y=wz(x,feet); hh=h*WZ
+        put_feet(c,sch(SAD[i],hh),X,Y,f,seed+j*3,s=popin(t,pop0+0.3+j*0.3,0.4) or 1,px=1)
+        tc=pop0+1.8+j*0.25
+        if clouds and t>=tc: cloud(c,t,f,X,Y-hh-hh*0.13,hh*0.52,i,s=popin(t,tc) or 1)
 
 # ---------- 1: «a week?» Delilah holds up one finger; 7 squares light up, then the faded month ----------
 def s1(t,f):
@@ -94,23 +98,14 @@ def s1(t,f):
     floats(c,t,f,130,[STARS[0],ODOTS[0],STARS[1],ODOTS[1]])
     return c
 
-# ---------- 2: an old ward; depressed men on iron beds, a raining cloud over each head ----------
-def ward(c,t,f,seed,front=True,back=True,clouds=True,pop0=0.0):
-    if back:
-        for j,(x,feet,bw,i) in enumerate(BACKROW):
-            top=onbed(c,t,f,x,feet,bw,i,seed+j*3,s=popin(t,pop0+0.3+j*0.25,0.4) or 1)
-            if clouds and t>=pop0+1.6+j*0.2: cloud(c,t,f,x,top-70,210,i,s=popin(t,pop0+1.6+j*0.2) or 1)
-    if front:
-        for j,(x,feet,bw,i) in enumerate(FRONTROW):
-            top=onbed(c,t,f,x,feet,bw,i,seed+20+j*3,s=popin(t,pop0+1.0+j*0.25,0.4) or 1)
-            if clouds and t>=pop0+2.3+j*0.2: cloud(c,t,f,x,top-95,320,i,s=popin(t,pop0+2.3+j*0.2) or 1)
+# ---------- 2: an old ward; depressed men sitting on its iron beds, a raining cloud over each head ----------
 def s2(t,f):
-    c=wob(WARD,t,1.08)
-    c=tint(c,(90,110,130),0.18*ease(t,2,6))
+    c=wob(WARD,t,WZ)
+    c=tint(c,(90,110,130),0.22*ease(t,2,6))
     ward(c,t,f,200)
     scraps(c,t,f,FG,220,n=4,speed=100)
-    c=cam(c,1.0+0.04*ease(step(t),0,7),540,1100)
-    floats(c,t,f,230,DROPS[:2]+[STARS[2]],w=70)
+    c=cam(c,1.0+0.06*ease(step(t),0,7),560,1250)
+    floats(c,t,f,230,[STARS[2],STARS[3],ODOTS[0]],w=70)
     return c
 
 # ---------- 3: four weeks: no pills, no sessions; the bottles go; the calendar starts being crossed ----------
@@ -120,25 +115,28 @@ def pills(c,f,x,y,seed):
         d.ellipse((4,4,56,56),fill=(250,250,248,255),outline=(200,200,196,255),width=2); d.line((14,30,46,30),fill=(200,200,196,255),width=3)
         put(c,p,x+j*58-58,y+(j%2)*20,f,seed+j,rot=j*30,px=1)
 def s3(t,f):
-    c=wob(WARD,t+7,1.08); c=tint(c,(90,110,130),0.18)
+    c=wob(WARD,t+7,WZ); c=tint(c,(90,110,130),0.22)
     # bottles slide out from under the front beds, then fly off the frame
     for j in range(4):
-        bx=[175,395,690,905][j]; u=ease(t,4.8+j*0.25,5.6+j*0.25)
+        bx,by=[wz(380,1560),wz(620,1580),wz(720,1360),wz(840,1270)][j]; u=ease(t,4.8+j*0.25,5.6+j*0.25)
         if t<4.4: continue
-        out=ease(t,4.4,4.8)
-        x=bx+(1 if bx>540 else -1)*(u*900); y=1700-out*80-u*1200
+        out=ease(t,4.4,4.8); side=-1 if j%2==0 else 1
+        x=bx+side*(out*90+u*900); y=by+out*60-u*1300
         put(c,scw(BOT[j],95),x,y,f,300+j,rot=90*(1-out)+u*540*(1 if j%2 else -1),px=1)
-    ward(c,t,f,300,back=False,pop0=-3.0)
+    ward(c,t,f,300,pop0=-3.0)
     # pills + pill bottles, crossed out
     k=popin(t,2.2)
     if k:
-        put(c,scw(PILL[0],150),180,640,f,310,rot=-8,s=k); put(c,scw(PILL[1],140),340,660,f,311,rot=6,s=k); pills(c,f,260,820,312)
-        if t>=2.9: put(c,scw(XS[0],170),260,730,f,313,rot=-6,s=popin(t,2.9))
+        put(c,scw(PILL[0],140),170,560,f,310,rot=-8,s=k); put(c,scw(PILL[1],130),310,580,f,311,rot=6,s=k); pills(c,f,240,720,312)
+        if t>=2.9: put(c,scw(XS[0],160),240,640,f,313,rot=-6,s=popin(t,2.9))
     if t>=3.6:   # «no sessions»: an empty chair-shaped note with an X
-        note=lab_paper('جلسة',CREAMC,(60,60,70),330,size=100); put(c,note,250,1010,f,331,rot=4,s=popin(t,3.6))
-        if t>=4.0: put(c,scw(XS[2],130),400,1000,f,332,rot=5,s=popin(t,4.0))
+        note=lab_paper('جلسة',CREAMC,(60,60,70),330,size=100); put(c,note,470,560,f,331,rot=4,s=popin(t,3.6))
+        if t>=4.0:   # struck through with a red pen
+            k=ease(t,4.0,4.25); st=Image.new('RGBA',(note.width,note.height),(0,0,0,0))
+            ImageDraw.Draw(st).line((20,note.height*0.65,20+(note.width-40)*k,note.height*0.35),fill=RED+(255,),width=14)
+            put(c,st,470,560,f,331,rot=4,shadow=False)
     cells={i:('x',i,1.0) for i in range(28) if t>=5.6+i*0.12}
-    put(c,calsheet(470,cells),790,720,f,340,rot=3,s=popin(t,1.0))
+    put(c,calsheet(400,cells),850,600,f,340,rot=3,s=popin(t,1.0))
     scraps(c,t,f,FG,350,n=4,speed=100)
     c=cam(c,1.0,540,960)
     return c

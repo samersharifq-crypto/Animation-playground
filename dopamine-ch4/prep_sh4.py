@@ -7,7 +7,16 @@ src=open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'prep3.py')).re
 exec(src[:src.index('for n in')])  # only cutfg()
 S='assets/src/sh4/'; O='assets/cut/sh4/'; os.makedirs(O,exist_ok=True)
 cutfg(S+'sh4_finger.jpeg').save(O+'finger.png')
-cutfg(S+'sh4_doctor.jpeg').save(O+'doctor.png')
+# the doctor's white coat is nearly the sheet's white: only pure white joined to the edges counts as background
+def cutwhite(path,thr=246):
+    a=np.asarray(Image.open(path).convert('RGB')).astype(int)
+    bg=(a.min(2)>thr)&((a.max(2)-a.min(2))<10); lab,n=ndimage.label(bg)
+    edge=set(np.unique(np.concatenate([lab[0],lab[-1],lab[:,0],lab[:,-1]])))-{0}
+    fg=~np.isin(lab,list(edge)); fg=ndimage.binary_opening(fg,iterations=2)
+    l2,n2=ndimage.label(fg); sz=ndimage.sum(fg,l2,range(1,n2+1)); fg=ndimage.binary_fill_holes(l2==(np.argmax(sz)+1))
+    al=ndimage.gaussian_filter(fg.astype(float),0.8)
+    im=Image.fromarray(np.dstack([a,(al*255).astype(int)]).astype(np.uint8),'RGBA'); return im.crop(im.getbbox())
+cutwhite(S+'sh4_doctor.jpeg').save(O+'doctor.png')
 for n in ['g_cal','g_brain','g_tunnel']: cutfg(S+n+'.jpg').save(O+n[2:]+'.png')
 def split(path,name,minpx=3000,grp=3,rowgap=120):
     A=np.asarray(cutfg(path,keep_largest=False,crop=False)); m=A[...,3]>40
