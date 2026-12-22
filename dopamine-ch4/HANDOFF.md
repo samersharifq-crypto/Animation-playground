@@ -181,3 +181,8 @@
 - المستخدم اعتمد مسودة شورت ٣ («ممتاز جدا»). التالي: تسجيله للنص (مقطع واحد)، ثم التنظيف مثل clean2.py، وضبط التوقيت والمؤثرات مثل شورت ٢.
 - **تسجيل شورت ٣** وصل (`assets/voice/short3/raw_take.m4a`، 72.8 ث). التنظيف `assets/voice/short3/clean3.py` (نفس طريقة clean2؛ يكتب voice2_clean.wav في مجلد الإخراج، نسخناه باسم `voice3_clean.wav`). الإعادات: سطر ٩ مرتين (اخترنا الثانية الكاملة 38.8)، سطر ١٢ أول مرة «شهر من واحد» غلط (اخترنا 59.5). كُتم نفَس قبل «أظنّكِ». الناتج 55.75 ث، `lines.json`، `short3_voice_clean_v1.m4a`. تحقق whisper: كل الكلمات موجودة.
 - **شورت ٣ الصوتي** `short3_voice_v1.mp4` (59.25 ث): `sh3.py` مضبوط على الصوت (B/NF/WARP/VL مثل شورت ٢)، `sh3_mix.py` → `mix3_voice.wav` (المؤثرات 0.2 تحت الصوت)، ثم الشعار وبطاقة الراعي fr9b. ملاحظة: رندر كل المشاهد ياخذ أكثر من 10 دقايق، شغّله في الخلفية بمهلة طويلة.
+
+## Short 4 — «لماذا شهر بالضبط؟» (in progress)
+- vidIQ characters (48 credits) in assets/src/sh4: sh4_finger (Delilah, sweater, one finger, seated on chair), sh4_men_sad (10 men, pale-blue striped pajamas, seated, 2 rows of 5), sh4_men_happy (same 10 standing and smiling, same order), sh4_doctor (doctor's hand on a patient's shoulder, both seated).
+- Gemini prompts given (colour style): ward bg, orange bg, iron beds, 10 grey clouds, orange suns, unlabelled bottles/pills, 4×7 calendar, paper brain, see-saw + creatures, tunnel, dust. Waiting for user's uploads.
+- Ending must keep the fixed warning line «الكحول والمهدّئات: لا تتوقف فجأة بلا طبيب».
