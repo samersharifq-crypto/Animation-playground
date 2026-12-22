@@ -99,12 +99,13 @@ def s1(t,f):
     return c
 
 # ---------- 2: an old ward; one depressed man at a time on his iron bed, the camera pushes in, then whips to the next ----------
-SHOTS=[(0,(320,1650,700)),(3,(565,1405,520)),(5,(320,1650,700)),(8,(565,1405,520))]   # man, bed spot in the ward
+ROOMS=[BG(f't4_bg_room_{n}.jpg') for n in ('tiles','grey','pink','night')]
+SHOTS=[(0,0,(800,1480,650)),(3,1,(330,1420,750)),(5,2,(310,1490,780)),(8,3,(360,1400,750))]   # man, his own room, seat spot on the side of its bed
 SHOT=7.0/len(SHOTS)
 def s2(t,f):
-    k=min(len(SHOTS)-1,int(t/SHOT)); u=t-k*SHOT; i,(x,feet,h)=SHOTS[k]
-    c=wob(WARD,t,WZ); c=tint(c,(90,110,130),0.14+0.04*k)
-    X,Y=wz(x,feet); hh=h*WZ
+    k=min(len(SHOTS)-1,int(t/SHOT)); u=t-k*SHOT; i,r,(x,feet,h)=SHOTS[k]
+    c=wob(ROOMS[r],t,1.0); c=tint(c,(90,110,130),0.08)
+    X,Y=x,feet; hh=h
     put_feet(c,sch(SAD[i],hh),X,Y,f,200+k,s=popin(u,0.0,0.4) or 1,px=1)
     if u>=0.35: cloud(c,t,f,X,Y-hh-hh*0.13,hh*0.55,i,s=popin(u,0.35) or 1)
     scraps(c,t,f,FG,220+k,n=3,speed=100)
