@@ -18,7 +18,7 @@ BED=[L(f't4_bed{i}.png') for i in range(3)]; CLOUD=[L(f't4_cloud{i}.png') for i 
 SUN=[L(f't4_sun{i}.png') for i in range(4)]; BOT=[L(f't4_bot{i}.png') for i in (0,1,2,4)]; PILL=[L(f't4_pill{i}.png') for i in range(2)]
 SAW=[L(f't4_saw{i}.png') for i in range(9)]; DOTS=[L(f't4_dust{i}.png') for i in range(16)]
 MARKS=[L(f't3_marks{i}.png') for i in range(8)]; XS=MARKS[:5]; ARROW=MARKS[6]
-WARD=BG('t4_bg_ward.jpg'); ORANGE=BG('t4_bg_orange.jpg')
+WARD=BG('t4_bg_ward.jpg'); OFFICE=BG('t4_bg_office.jpg'); ORANGE=BG('t4_bg_orange.jpg')
 DROPS=DOTS[8:12]; STARS=DOTS[4:8]; ODOTS=DOTS[12:16]
 FG=[(255,150,60),(246,238,220),(170,186,206)]
 
@@ -265,14 +265,14 @@ def s7(t,f):
 
 # ---------- 8: one of the two who stayed grey sits with a doctor, a hand on his shoulder ----------
 def s8(t,f):
-    c=wob(WARD,t+25,1.15); c=c.filter(ImageFilter.GaussianBlur(3)); c=tint(c,(255,200,140),0.18)
-    im=scw(DOCTOR,1000); put(c,im,540,1250,f,800,s=popin(t,0.1,0.4) or 1)
-    cloud(c,t,f,540+0.15*1000,1250-im.height/2-40,230,7,s=1.0-0.4*ease(t,2.5,5))
+    c=wob(OFFICE,t+25,1.08); c=c.filter(ImageFilter.GaussianBlur(1.6))
+    im=scw(DOCTOR,1000); cy=1880-im.height/2; put(c,im,540,cy,f,800,s=popin(t,0.1,0.4) or 1)
+    cloud(c,t,f,540+0.15*1000,cy-im.height/2-60,230,7,s=1.0-0.4*ease(t,2.5,5))
     if t>=3.6:
         g=Image.new('RGBA',(W,H),(0,0,0,0)); k=ease(t,3.6,4.4)
-        ImageDraw.Draw(g).ellipse((180,700,900,1500),fill=(255,190,110,int(90*k))); c.alpha_composite(g.filter(ImageFilter.GaussianBlur(70)))
+        ImageDraw.Draw(g).ellipse((180,900,900,1700),fill=(255,190,110,int(90*k))); c.alpha_composite(g.filter(ImageFilter.GaussianBlur(70)))
     scraps(c,t,f,FG,810,n=4,speed=100)
-    c=cam(c,1.0+0.05*ease(step(t),0,5),540,1150)
+    c=cam(c,1.0+0.05*ease(step(t),0,5),540,1250)
     floats(c,t,f,820,[STARS[0],ODOTS[2],STARS[1],ODOTS[3]])
     return c
 
