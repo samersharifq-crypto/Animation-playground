@@ -184,5 +184,7 @@
 
 ## Short 4 — «لماذا شهر بالضبط؟» (in progress)
 - vidIQ characters (48 credits) in assets/src/sh4: sh4_finger (Delilah, sweater, one finger, seated on chair), sh4_men_sad (10 men, pale-blue striped pajamas, seated, 2 rows of 5), sh4_men_happy (same 10 standing and smiling, same order), sh4_doctor (doctor's hand on a patient's shoulder, both seated).
-- Gemini prompts given (colour style): ward bg, orange bg, iron beds, 10 grey clouds, orange suns, unlabelled bottles/pills, 4×7 calendar, paper brain, see-saw + creatures, tunnel, dust. Waiting for user's uploads.
+- Gemini uploads saved in assets/src/sh4 (bg_ward, bg_orange, g_beds, g_clouds, g_suns, g_bottles, g_cal, g_brain, g_seesaw, g_tunnel, g_dust).
+- prep_sh4.py -> assets/cut/sh4 (sad0-9/happy0-9 same men same order; bed0-2; cloud0-9 (rain drops are drawn from dust8-11); sun0-3; bot0-5 + pill0/1; saw0 plank + saw1-8 creatures; dust0-15; cal (grid CX/RY in sh4.py), brain, tunnel). Copied to the work dir as t4_*.
+- sh4.py: 9 scenes, DURS {5,7,7,8,4,5,6,5,5}, WARP identity and labels in local time until the voice is recorded. sh4_join.py adds the logo (fr8) with the fixed warning strip. render4.sh renders all + encodes short4_full_draft_v1.mp4. No sponsor card yet (ask).
 - Ending must keep the fixed warning line «الكحول والمهدّئات: لا تتوقف فجأة بلا طبيب».
