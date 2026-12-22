@@ -7,12 +7,13 @@ src,out=sys.argv[1],sys.argv[2]
 subprocess.run(["ffmpeg","-y","-loglevel","error","-i",src,"-af","pan=mono|c0=0.5*c0+0.5*c1,highpass=f=70","-ar",str(SR),"-c:a","pcm_f32le",f"{out}/mono.wav"],check=True)
 x=wavfile.read(f"{out}/mono.wav")[1].astype(np.float32)
 # chosen take per line (seconds in the raw take).
-# Short 4 take (86.0 s). Repeats: 4 «بقوا في المستشفى» said three times (19.2, 21.8, 24.4) -> the third, 24.4, which runs on into «أربعة أسابيع»
-LINES=[(1.50,5.75),(5.75,9.45),(9.85,18.00),(24.38,33.05),(34.20,40.20),(40.38,44.90),(45.95,52.85),
-       (53.35,60.60),(61.95,70.45),(70.60,79.85),(80.40,83.95)]
+# Short 4, second recording raw_take2.m4a (79.6 s): one clean take of every line, no repeats.
+# (First recording raw_take.m4a: line 4 «بقوا في المستشفى» was said 3x.)
+LINES=[(1.50,6.00),(6.00,8.95),(9.00,18.05),(18.10,27.55),(27.60,34.40),(34.40,38.10),(38.30,47.60),
+       (47.60,55.62),(55.90,65.30),(65.90,73.95),(74.20,77.60)]
 GAPS=[0,0.4,0.5,0.55,0.55,0.5,0.6,0.55,0.6,0.55,0.7]   # silence before each line
 MAXGAP=0.55
-KEEP=[(77.6,79.85),(82.7,83.95)]   # quiet «في الحلقة القادمة» and the end of «الحكاية»
+KEEP=[(71.7,73.95),(76.6,77.6)]   # quiet «في الحلقة القادمة» and the end of «الحكاية»
 def frames(x):
     n=(len(x)-WIN)//HOP; rms=np.zeros(n); voi=np.zeros(n)
     for k in range(n):
