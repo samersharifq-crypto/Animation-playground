@@ -201,3 +201,9 @@
 - Delivered: short4_voice_v1.mp4 (73.3 s: voice, vidIQ effects a step under the voice, logo + warning line, CHARTEX card). Title/description: SHORT4_PUBLISH.md. Script: SHORT4_SCRIPT.md.
 - Rebuild: setup_workdir.sh <dir>; cd <dir>; ./render4c.sh 1 2 3 4 5 6 7 8 9; python3 sh4_join.py; encode video; python3 sh4_mix.py; mux with mix4_voice.wav (see the commands in the history: libx264 main crf 28 yuv420p, AAC 192k stereo 44.1k, faststart).
 - Seen by the user and changed on request: each patient alone in his own room (assets/src/sh4/bg_room_*), doctor in his office (bg_office), the felt creatures from the earlier short on the see-saw (fuzz0-3).
+
+## Short 5 — «أسوأ… قبل أن يتحسّن» (started 2026-12-23)
+- Plan, scene table and the 9 Gemini prompts: SHORT5_PLAN.md (navy + slate in the tunnel → gold + cream in the sky).
+- vidIQ characters (36 credits, ~4 left) in assets/src/sh5: sh5_walk (hugging herself, walking, anxious), sh5_sky (cross-legged, looking up, calm smile), sh5_push (standing, pushing away with one hand). Cut with prep_sh5.py (cutwhite, keeps the torn paper border) → assets/cut/sh5. Preview: short5_characters_v1.jpg.
+- Reused (no credits): sit2 (open palms), s4_tense, s4_calm, doc1, sh4 saw0 + fuzz0-3, tunnel, pill0/1, clouds, DOPAMINE notebook, logo.
+- Next: user makes the Gemini images (bg_tunnel, bg_galaxy, bg_gold, g_swap, g_thoughts, g_strip, g_stars, g_counter, g_dust) → save to assets/src/sh5, split in prep_sh5.py, then build sh5.py scene by scene (contact sheet first).
