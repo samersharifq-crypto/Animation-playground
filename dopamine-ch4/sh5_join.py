@@ -6,7 +6,7 @@ import anim as A
 from sh5 import NF
 from sh2 import lab_paper, put
 WARN=lab_paper('الكحول والمهدّئات: لا تتوقف فجأة بلا طبيب',(196,60,40),(255,255,255),941,size=50,pad=22)
-seq=[(f's5fr{s}',NF[s]) for s in range(1,10)]+[('fr8',52)]   # logo (no sponsor card yet: ask)
+seq=[(f's5fr{s}',NF[s]) for s in range(1,10)]+[('fr8',52),('fr9b',36)]   # logo, then the sponsor card
 os.makedirs('s5join',exist_ok=True); n=0; prev=None
 for d,k in seq:
     for i in range(k):

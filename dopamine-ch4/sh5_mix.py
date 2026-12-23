@@ -15,7 +15,7 @@ def seg(n,start=None,L=None,fade=0.05):
     return y
 def fadein(y,d):
     y=y.copy(); f=int(d*SR); y[:f]*=np.linspace(0,1,f); return y
-TOT=(B[9]+52)/FPS
+TOT=(B[9]+52+36)/FPS
 o=np.zeros(int(TOT*SR))
 def add(y,t,g=1.0):
     i=int(t*SR)
@@ -78,6 +78,10 @@ add(seg('horror-heartbeat-pause-then-hit-1262'),53.3,0.35)
 # logo (same as Short 1)
 L0=S[9]; add(SW,L0+0.35,0.5); add(POP2,L0+0.75,0.7); add(POP,L0+0.8,0.6); add(POP,L0+0.95,0.5); add(POP2,L0+1.65,0.7); add(POP,L0+2.4,0.5)
 add(seg('click-pen-click-0552',L=0.3,fade=0.1),L0+3.0,0.5); add(seg('ding-hollow-cathedral-shimmer-0045',L=2.2,fade=0.8),L0+1.65,0.35)
+# sponsor card (as in Short 1)
+bd=load('boom-cinematic-impact-01'); pk=int(np.argmax(np.convolve(np.abs(bd),np.ones(2000)/2000,'same')))
+P0=L0+52/FPS; add(TEAR,P0,0.7); add(POP,P0+0.45,0.6); add(SW,P0+0.75,0.4)
+add(bd[max(0,pk-1500):],P0+0.95-1500/SR,0.35); add(POP2,P0+1.5,0.7); add(seg('ding-hollow-cathedral-shimmer-0045',L=1.4,fade=0.6),P0+1.5,0.3)
 sfx=o/np.abs(o).max()*0.89
 v=load(None,'voice5_clean.wav'); v*=0.89/np.abs(v).max()
 voice=np.zeros(len(sfx)); voice[:min(len(v),len(voice))]=v[:len(voice)]
