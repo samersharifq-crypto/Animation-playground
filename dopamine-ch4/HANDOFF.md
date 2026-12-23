@@ -1,6 +1,9 @@
 # تسليم المشروع — شورتات «أمة الدوبامين» (الفصل الرابع) لقناة بصيرة
 
-اقرأ هذا الملف أولًا في أي محادثة جديدة. فيه كل التعليمات والقرارات حتى 2026-12-18.
+اقرأ هذا الملف أولًا في أي محادثة جديدة. فيه كل التعليمات والقرارات حتى 2026-12-23.
+
+> **الحالة (2026-12-23):** الشورتات ١–٤ خلصت وتسلّمت (فيديو بصوت المستخدم + مؤثرات + بيانات النشر SHORTn_PUBLISH.md). **باقي ٣ شورتات (٥، ٦، ٧).** التالي: الشورت ٥، يجاوب سؤال نهاية الشورت ٤ «الأسبوعان الأوّلان هما الأصعب… فكيف تعبرهما؟». النص والمشاهد في ملف المشروع (Claude Doc) أدناه.
+> **البداية في محادثة جديدة:** `./dopamine-ch4/setup_workdir.sh <مجلد في scratchpad>` يبني مجلد العمل كله (السكربتات، القصاصات t3_/t4_، الخلفيات، sfxlib، الأصوات المنقّاة، إطارات الشعار fr8 وبطاقة الراعي fr9b). كل الريندر يشتغل من هذا المجلد، ثم انسخ السكربت اللي تعدّله منه للمستودع.
 
 ## 1. المشروع
 
@@ -17,7 +20,7 @@
     - المصادر.
     - حالة الإنتاج.
   - الملف طويل جدًا (حوالي 160 ألف حرف)، فلا تقرأه كاملًا. اقرأ المخطط (outline)، ثم ابحث داخله بـ`search`.
-- **الفرع:** `claude/magical-pascal-b5oeh6`. كل العمل موجود في هذا الفرع، وليس في `main`.
+- **الفرع:** آخر العمل (الشورت ٣ و٤ كاملين) في `claude/cool-darwin-r0zkoh`، وهو يحتوي كل ما في `claude/magical-pascal-b5oeh6`. ابدأ منه، وليس من `main`.
 
 ## 2. قواعد ثابتة طلبها صاحب القناة (طبّقها دائمًا بدون ما يعيدها)
 
@@ -193,3 +196,8 @@
 - Script: SHORT4_SCRIPT.md (11 lines). Voice: assets/voice/short4/raw_take.m4a (86 s) → clean4.py (same method as clean3; line 4 «بقوا في المستشفى» said 3×, third take used) → voice4_clean.wav / short4_voice_clean_v1.m4a (67.9 s), line times in lines.json. Sponsor card added (sh4_join.py), draft v4 delivered. Next: user approves the voice, then WARP/VL timing to the voice (fix label «الشرابُ» → «الشرابَ»), effects and mix like sh3_mix.py.
 - Second recording raw_take2.m4a (79.6 s, no repeats) → clean4.py → short4_voice_clean_v2.m4a (70.2 s), lines.json updated. This is the voice to time the video to.
 - Timed to the voice (B, WARP, VL absolute; label fixes «الشرابَ», «الأسبوعين الأوّلين», added «الأسبوعين الأوّلين» in 6 and «في الحلقة القادمة» in 9). sh4_mix.py (new vidIQ sounds: bottles, pills, thunder, rain, creak, chime, clink, wind, room tone) → short4_voice_v1.mp4 (73.3 s).
+
+### Short 4 — done (2026-12-23)
+- Delivered: short4_voice_v1.mp4 (73.3 s: voice, vidIQ effects a step under the voice, logo + warning line, CHARTEX card). Title/description: SHORT4_PUBLISH.md. Script: SHORT4_SCRIPT.md.
+- Rebuild: setup_workdir.sh <dir>; cd <dir>; ./render4c.sh 1 2 3 4 5 6 7 8 9; python3 sh4_join.py; encode video; python3 sh4_mix.py; mux with mix4_voice.wav (see the commands in the history: libx264 main crf 28 yuv420p, AAC 192k stereo 44.1k, faststart).
+- Seen by the user and changed on request: each patient alone in his own room (assets/src/sh4/bg_room_*), doctor in his office (bg_office), the felt creatures from the earlier short on the see-saw (fuzz0-3).
