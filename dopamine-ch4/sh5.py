@@ -279,10 +279,15 @@ VL={1:[(['أليس','عندكِ','حبّة؟'],[W_,W_,O_],[2.52,2.94,3.28],140,2
  9:[(['فماذا','حدث','لدليلا…'],[W_,W_,O_],[50.64,51.18,51.54],130,280,52.1),(['بعد','شهر؟'],[W_,D_],[52.18,52.68],170,280,53.6),
     (['في','الحلقة','القادمة'],[W_,W_,O_],[53.6,53.72,54.34],128,280,55.3)]}
 SCN={1:s1,2:s2,3:s3,4:s4,5:s5,6:s6,7:s7,8:s8,9:s9}
+from functools import lru_cache
+from anim import strip
+@lru_cache(None)
+def fit(w,cl,sz):            # shrink a strip that would run off the 1080 frame (rotation + the 1.07 pop included)
+    return int(sz*min(1,950/(strip(w,cl,sz).width*1.07)))
 def frame(sn,f):
     tl=f/FPS; t=float(np.interp(tl,*WARP[sn])); c=SCN[sn](t,f).convert('RGBA')
     T=B[sn-1]/FPS+tl                 # labels run on the voice's own clock
-    for w,cl,tm,sz,y,hd in VL[sn]: label(c,T,f,w,cl,tm,sz,y,hd)
+    for w,cl,tm,sz,y,hd in VL[sn]: label(c,T,f,w,cl,tm,fit(tuple(w),tuple(cl),sz),y,hd)
     arr=np.asarray(c.convert('RGB')).astype(float)+np.random.default_rng(f+sn*1000).normal(0,5,(H,W,1))
     Image.fromarray(np.clip(arr,0,255).astype(np.uint8)).save(f's5fr{sn}/{f:04d}.png')
 if __name__=='__main__':
