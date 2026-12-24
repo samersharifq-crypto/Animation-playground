@@ -155,7 +155,7 @@ def s4(t,f):
 def window_box(im):
     a=np.asarray(im).astype(int); m=(a[...,1]-a[...,0]>25)&(a[...,3]>200); ys,xs=np.where(m)
     return xs.min(),ys.min(),xs.max(),ys.max()
-POLW=600
+POLW=540
 POLS=[scw(p,POLW) for p in POL]; BOX=[window_box(p) for p in POLS]
 def fill(pol,box,draw):
     p=pol.copy(); x0,y0,x1,y1=box; inner=Image.new('RGBA',(x1-x0,y1-y0),(186,226,206,255)); draw(inner); p.alpha_composite(inner,(x0,y0)); return p
@@ -181,9 +181,9 @@ def pol_family(t,f):
 def s5(t,f):
     c=wob(MINT,t+11,1.06)
     T0=[0.3,2.4,4.6]
-    if t>=T0[0]: put(c,pol_school(t,f),330,600,f,500,rot=-7+math.sin(t)*1.5,s=popin(t,T0[0]) or 1,px=1.5)
-    if t>=T0[1]: put(c,pol_money(t,f,T0[1]),760,1030,f,510,rot=5+math.sin(t+1)*1.5,s=popin(t,T0[1]) or 1,px=1.5)
-    if t>=T0[2]: put(c,pol_family(t,f),370,1470,f,520,rot=-3+math.sin(t+2)*1.5,s=popin(t,T0[2]) or 1,px=1.5)
+    if t>=T0[0]: put(c,pol_school(t,f),330,780,f,500,rot=-7+math.sin(t)*1.5,s=popin(t,T0[0]) or 1,px=1.5)
+    if t>=T0[1]: put(c,pol_money(t,f,T0[1]),760,1140,f,510,rot=5+math.sin(t+1)*1.5,s=popin(t,T0[1]) or 1,px=1.5)
+    if t>=T0[2]: put(c,pol_family(t,f),360,1540,f,520,rot=-3+math.sin(t+2)*1.5,s=popin(t,T0[2]) or 1,px=1.5)
     for t0 in T0:
         if t0<=t<t0+0.4: glow(c,540,960,500,(255,248,226),90*(1-(t-t0)/0.4),90)
     scraps(c,t,f,FGM,530,n=4,speed=100)
