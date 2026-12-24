@@ -211,3 +211,8 @@
 - render5.sh <scenes>, then sh5_join.py (logo + warning line, no sponsor card yet: ask) and ffmpeg → short5_full_draft_v1.mp4.
 
 - Voice (Short 5): assets/voice/short5/raw_take.m4a → clean5.py (Short 4 method: breaths gated, warm chain) → voice5_clean.wav (59.3 s), lines.json. sh5.py B/WARP/VL timed to it (word times from whisper); labels auto-shrink to fit (fit()). sh5_mix.py: effects a step under the voice (gain 0.2, duck 0.7) → mix5_voice.wav. Versions: short5_voice_v1.mp4; v2 adds the sponsor card (fr9b, user asked).
+
+## Short 6 «لقد غادرني القلق» (started 2026-12-24)
+- Plan: SHORT6_PLAN.md (8 scenes, mint green, ~48 s; Delilah keeps the mustard sweater; the notebook circle reads «المَهرب ↔ القلق», no substance name).
+- vidIQ (36 credits, user approved, ~8 left): assets/src/sh6 sh6_sick (curled holding her stomach; rotate to lie on sh4 bed), sh6_window (side profile, wistful, hand on chest), sh6_school (at a school desk, smiling). prep_sh6.py → assets/cut/sh6 (setup_workdir copies them as t6_*). Preview short6_characters_v1.jpg.
+- Next: the user makes the 10 Gemini images (list in SHORT6_PLAN.md) → assets/src/sh6, split in prep_sh6.py, then sh6.py scene by scene (contact sheet first).
