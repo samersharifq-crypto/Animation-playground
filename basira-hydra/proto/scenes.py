@@ -2,7 +2,7 @@
 import math, sys, numpy as np, skia, paper as P
 from paper import *
 from actors import *
-DUR = 20.5
+DUR = 20.5; HIDE = []                   # HIDE: فترات يُخفى فيها عدّاد الزاوية
 CUT0 = .25; CUT2 = 4.67; SPLIT = 5.42; CUT3 = (6.5, 6.83)
 LABELS = [
  ("سيف في يدك", {2}, [.17, .5, .75], 1.6), ("وأمامك وحش بتسعة رؤوس", {2, 3}, [1.67, 2.0, 2.25, 2.67], 3.05), ("ماذا تفعل؟", {0, 1}, [3.08, 3.33], 4.05),
@@ -167,7 +167,7 @@ def draw(c, t):
     else: fn(c, t)
     labels(c, LABELS, t)
     cur = [(a, n) for a, n in COUNT if a <= t + 1e-6]
-    if cur: badge(c, cur[-1][1], t - cur[-1][0])
+    if cur and not any(a <= t < b for a, b in HIDE): badge(c, cur[-1][1], t - cur[-1][0])
 def render(f, out):
     P.F = f; t = f / FPS; s = skia.Surface(W, H); c = s.getCanvas()
     shake = max([math.exp(-(t - q) * 9) for q in (0, CUT2, *CUT3, SPLIT, FIRE, *FIRECUTS) if 0 <= t - q < .4] or [0]); r = rnd(f)

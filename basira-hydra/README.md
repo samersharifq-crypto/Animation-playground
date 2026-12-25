@@ -44,4 +44,11 @@
 
 - `proto/paper.py` الورق والظلال والكاميرا والشريط والعدّاد، `proto/actors.py` القصاصات، `proto/scenes.py` المشاهد والتوقيت (`LABELS`، `COUNT`، `SC`)، `proto/sound.py` المؤثرات.
 - المتطلبات: `pip install skia-python scipy pillow numpy` و`apt-get install libegl1 libgl1 libgles2`.
-- الإخراج من داخل `proto/`: `python3 scenes.py <frames_dir>` ثم `python3 sound.py mix.wav` ثم دمجهما بـ ffmpeg ‏(12 إطارًا في الثانية، CRF 30).
+- الإخراج من داخل `proto/`: `python3 scenes.py <frames_dir>` ثم `python3 sound.py mix.wav` (الصوت للنسخة الكاملة) ثم دمجهما بـ ffmpeg ‏(12 إطارًا في الثانية، CRF 30).
+
+## النسخة التجريبية الكاملة (`hydra_full_v1.mp4`، ٤٨ ثانية)
+
+الأسلوب نفسه من البداية إلى الختام، بقصاصات مرسومة وتوقيت تقديري وبلا تعليق. آخر نصف ثانية يتمزّق إلى الإطار الأول ليعيد نفسه.
+
+- `proto/modern.py` قصاصات الجزء الحديث (الغرفة، الجوال، المختبر، الدببة، الكتاب)، `proto/full.py` مشاهد الثواني ٢٠–٤٨ وكل توقيتاتها، و`proto/assets/` شعار القناة.
+- الإخراج: `python3 full.py <frames_dir>`، وللمعاينة أضف الأزمنة: `python3 full.py <frames_dir> 21.75 31 38`.

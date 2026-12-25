@@ -35,7 +35,7 @@ def bone(x0, y0, x1, y1, w0, w1):
 
 def piece(c, path, color, h=8, rough=2.2, seed=1, rim=True, seg=13):
     """قصاصة واحدة. h = ارتفاعها عن الورقة تحتها."""
-    pe = skia.DiscretePathEffect.Make(seg, rough, seed * 31 + (F // 3) % 3) if rough else None
+    pe = skia.DiscretePathEffect.Make(seg, rough, abs(int(seed)) * 31 + (F // 3) % 3) if rough else None
     def dr(co, dx=0, dy=0, a=255, blur=0):
         p = skia.Paint(AntiAlias=True, Color=col(co, a))
         if pe: p.setPathEffect(pe)
