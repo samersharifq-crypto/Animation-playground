@@ -6,7 +6,7 @@ R="$(cd "$(dirname "$0")" && pwd)"; D="${1:?work dir}"; mkdir -p "$D/sfxlib"
 cp "$R"/*.py "$R"/*.sh "$D"/
 cp "$R"/assets/cut/*.png "$R"/assets/cut/ReemKufi.ttf "$D"/
 cp "$R"/assets/src/*.jpg "$R"/assets/src/*.png "$D"/ 2>/dev/null || true
-for n in 3 4 5 6; do
+for n in 3 4 5 6 7; do
   for f in "$R"/assets/cut/sh$n/* "$R"/assets/src/sh$n/*; do b=$(basename "$f"); [ -f "$f" ] && cp "$f" "$D/t${n}_$b"; done
 done
 cp "$R"/assets/cut/sh2/* "$D"/ 2>/dev/null || true
