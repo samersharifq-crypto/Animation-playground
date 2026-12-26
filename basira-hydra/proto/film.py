@@ -102,8 +102,8 @@ VO = json.load(open(f"{D}/voice.json")); PH = VO["phrases"]; FULL = math.ceil(VO
 ANCH = [(1, 3, -.12, 1.4), (1, 6, 0, 2.6), (1, -1, 0, 3.6), (2, 0, 0, 4.17), (2, 1, .1, 4.67), (3, 0, 0, 5.12), (3, 1, 0, 5.42), (4, 0, 0, 6.17), (4, 1, 0, 6.5), (5, 0, 0, 7.05), (5, 1, 0, 7.42), (5, 1, .75, 8.4), (6, 0, -.1, 8.92), (6, 1, .1, 9.67), (7, 0, 0, 10.42),
   (8, 0, 0, 10.8), (8, 2, -.1, 11.17), (9, 0, 0, 12.1), (9, 1, 0, 12.42), (10, 0, 0, 13.45), (10, 1, 0, 14.0), (11, 0, 0, 15.0), (11, 2, .1, 15.67), (12, 0, 0, 16.42), (12, 3, .1, 17.35), (13, 0, 0, 18.1), (13, -1, -.1, 19.1), (14, 0, -.08, 20.0), (15, 0, 0, 20.95), (15, 2, 0, 21.5),
   (16, 0, -.08, 22.75), (16, 3, 0, 23.45), (17, 0, 0, 24.08), (17, 1, 0, 24.42), (18, 0, -.08, 25.67), (19, 0, 0, 26.92), (19, 2, 0, 27.67), (19, 5, 0, 28.42), (20, 0, 0, 29.6), (20, 2, 0, 30.2), (21, 0, -.08, 31.42), (21, 4, .1, 32.58), (22, 0, 0, 33.35), (23, 0, -.08, 34.75), (24, 0, 0, 35.2), (24, 2, .1, 36.0),
-  (25, 0, 0, 37.0), (25, 1, 0, 37.33), (26, 0, 0, 37.75), (26, 1, .1, 38.62), (27, 0, .05, 39.2), (27, 1, 0, 39.67), (28, 0, -.08, 40.75), (29, 0, 0, 42.2), (29, 1, 0, 42.5), (30, 0, -.08, 43.67), (30, 2, 0, 44.4), (31, 0, -.12, 45.5), (31, 0, .3, 46.0), (32, -1, .35, 47.5)]
-WX = [0, OPEN] + [PH[i][j][1] + o for i, j, o, _ in ANCH] + [FULL]; WY = [0, 0] + [a[3] for a in ANCH] + [47.98]
+  (25, 0, 0, 37.0), (25, 1, 0, 37.33), (26, 0, 0, 37.75), (26, 1, .1, 38.62), (27, 0, .05, 39.2), (27, 1, 0, 39.67), (28, 0, -.08, 40.75), (29, 0, 0, 42.2), (29, 1, 0, 42.5), (30, 0, -.08, 43.67), (30, 2, 0, 44.4), (31, 0, -.12, 45.5), (31, 0, .3, 46.0)]
+WX = [0, OPEN] + [PH[i][j][1] + o for i, j, o, _ in ANCH] + [FULL - .5, FULL]; WY = [0, 0] + [a[3] for a in ANCH] + [47.5, 47.98]
 def FT(v): return float(np.interp(v, WX, WY))
 def VT(f): return float(np.interp(f, WY[1:], WX[1:]))
 _G = {t: g for t, g, *_ in LABELS}; _S = [(0,), (1, 0, 3), (1, 3, 7), (2,), (3,), (4,), (5,), (6,), (7, 8), (9,), (10,), (11,), (12,), (13,), (14,), (15,), (16,), (17,), (18,), (19, 0, 2), (19, 2, 7), (20,), (21,), (22,), (23, 24), (25,), (26,), (27,), (28,), (29,), (30,)]
@@ -322,13 +322,34 @@ def s17(c, t):                                 # E1: السيف أم النار�
         with at(c, 540, 1430, 5 * math.sin(t * 4), k): c.drawString(q, -b.centerX(), -b.centerY(), g, skia.Paint(AntiAlias=True, Color=col(RED)))
 @functools.lru_cache(4)
 def logo(n): a = np.asarray(P.Image.open(f"{D}/assets/{n}").convert("RGBA")).copy(); a[..., :3] = (a[..., :3].astype(np.uint16) * a[..., 3:] // 255).astype(np.uint8); return sk(a).withDefaultMipmaps()
-def s18(c, t):                                 # الشعار على مسرح الستارة
-    u = t - 45.5; plate(c, 25, 1.04 + .03 * u, math.sin(t), .3, 0, 0, amp=30, k=1.1); s = {0: .8, 1: .8, 2: .9, 3: 1.05, 4: .985}.get(int(u * FPS + .01), 1.)
-    with at(c, 540, 930, -1, s, boil=81):
-        piece(c, rrect(-420, -520, 420, 520, 14), (214, 150, 60), 24, 5, 1); piece(c, rrect(-396, -496, 396, 496, 10), (241, 235, 223), 8, 4, 2)
-        k = step(t, 45.8, 46.1); v = step(t, 46.1, 46.4)
-        if k > 0: spr(c, None, 0, -230, 400 * k, img=logo("logo_mark.png"), sh=0)
-        if v > 0: c.save(); c.clipRect(skia.Rect.MakeLTRB(330 - 660 * v, -100, 340, 480)); spr(c, None, 0, 200, 600, img=logo("logo_word.png"), sh=0); c.restore()
+E1T = PH[31][0][1]; E2T = PH[32][0][1] - .08; E3T = PH[32][-1][1]      # صورة القناة على «بصيرة»، الهيدر على «نرى ما وراء الحكاية»، ثم كرت الراعي
+def hop(t, t0, up=(.6, 1.1, .96)): k = int((t - t0) * FPS + .01); return 0 if t < t0 else up[k] if k < 3 else 1.
+@functools.lru_cache(1)
+def spmark(): a = P.np.asarray(P.Image.open(f"{D}/assets/sponsor_chartex.png").convert("RGB")).astype(np.float32); a = (a * np.array((250, 246, 238)) / 255).astype(np.uint8); return sk(np.dstack([a, np.full(a.shape[:2], 255, np.uint8)])).withDefaultMipmaps()
+def line(c, txt, x, y, size, color):
+    f = P.ImageFont.truetype(P.FONT, size); w = int(f.getlength(txt)) + 40; im = P.Image.new("RGBA", (w, size * 2), color + (0,)); P.ImageDraw.Draw(im).text((w / 2, size), txt, font=f, fill=color + (255,), anchor="mm")
+    a = np.asarray(im).copy(); a[..., :3] = (a[..., :3].astype(np.uint16) * a[..., 3:] // 255).astype(np.uint8); c.drawImage(sk(a), x - w / 2, y - size)
+def s18(c, t):                                 # الختام: صورة قناة بصيرة وعليها أبطال القصة، ثم الهيدر، ثم كرت الراعي الرسمي
+    n = NT; c.clear(col((241, 235, 223))); k = step(n, E2T, E2T + .35); m = logo("channel_mark.png"); w = 704 + (321 - 704) * k; x = 540 + (860 - 540) * k; y = 830 + (663 - 830) * k; r = w / 704   # العلامة تنكمش إلى مكانها في الهيدر
+    if 0 < k < 1 or k == 0:
+        up = step(n, E1T - .05, E1T + .3) * (1 - step(n, E2T - .1, E2T + .12)); c.save(); c.clipRect(skia.Rect.MakeLTRB(0, 0, W, y - 112))
+        for d, q, hx in ((-1, 1, 385), (1, 3, 585)): head(c, q, hx, y - 40 + 520 * (1 - up), 330, n * 1.6, d * 2, d * 6)
+        c.restore()
+    spr(c, None, x, y, w, img=m, sh=0)
+    if k < 1: z = hop(n, E1T + .12) * (1 - step(n, E2T - .1, E2T + .12)); z and spr(c, "02_1", 470, y - 118, 175 * z, 2 * math.sin(n * 9), ay=.985, boil=3, sh=.5)
+    if k > 0:
+        v = step(n, E2T + .1, E2T + .5); q = skia.Paint(AntiAlias=True, Color=col((190, 181, 164)), StrokeWidth=3)
+        for ly in (330, 910): c.drawLine(540 - 480 * k, ly, 540 + 480 * k, ly, q)
+        if v > 0: c.save(); c.clipRect(skia.Rect.MakeLTRB(575 - 530 * v, 300, 600, 880)); spr(c, None, 314, 612, 509, img=logo("header_word.png"), sh=0); c.restore()
+    if n >= E3T - .12:
+        g = step(n, E3T - .12, E3T + .2)
+        with at(c, 540, 1275 + 900 * (1 - g), -1.2 + 5 * (1 - g), 1, boil=61):
+            e = rnd(77); pts = [(xx, -262 + e.normal(0, 5)) for xx in range(-330, 331, 30)] + [(330 + e.normal(0, 5), yy) for yy in range(-235, 250, 30)] + [(xx, 262 + e.normal(0, 5)) for xx in range(330, -331, -30)] + [(-330 + e.normal(0, 5), yy) for yy in range(235, -250, -30)]
+            piece(c, poly(pts), (250, 246, 238), 24, 4, 4)
+            with at(c, 0, -262, 0, hop(n, E3T + .16) or .001): piece(c, poly([(-205, -48), (208, -44), (200, 50), (-210, 46)]), (30, 27, 62), 12, 3, 6); line(c, "الراعي الرسمي", 0, 2, 58, CREAM)
+            z = hop(n, E3T + .32)
+            if z: spr(c, None, 0, 8, 290 * z, img=spmark(), sh=0)
+            if hop(n, E3T + .55): line(c, "chartex.sa", 0, 216, 42, (90, 88, 96))
 SC = [(0, s1, 0), (1.33, s2, 1), (4.0, s3, 1), (6.08, s4, 1), (7.92, s5, 0), (EYE, s6, 0), (11.17, s7, 1), (13.42, s8, 1), (14.92, s9, 1), (18.58, s10, 1),
       (20.0, s11, 1), (22.75, s12, 1), (25.67, s13, 1), (31.42, s14, 1), (34.75, s15, 1), (40.75, s16, 1), (43.67, s17, 1), (45.5, s18, 1), (47.5, lambda c, t: s0(c, 0), 1)]
 RIP = .42

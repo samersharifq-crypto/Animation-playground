@@ -93,7 +93,9 @@ p("page", 39.2, -26, 1.0, .4); p("cloth", 39.72, -24, rate=.7); p("squeak", 39.9
 p("lamp", 40.95, -20); p("powerdown", 40.95, -28, .2, 1.4, rate=.8, fo=.7); bed("city", 41.0, 44.1, -34, lp=1200); p("heart", 41.75, -23, .47, 1.0, rate=.85)
 hiss(EYE2, -.8, -18, 0); hiss(EYE2 + .1, .8, -18, 1, 1.1); p("growl2", EYE2, -18, .3, .9, rate=.85, fo=.4); p("boom2", EYE2, -15); p("squish2", EYE2, -24, .1, .5)
 bed("firebed", 43.7, 45.6, -31, pan=.5); hiss(43.95, -.7, -27, 3); p("inflate", 44.0, -22); p("popb", 44.05, -23); p("typing", 44.2, -25, .1, 1.1, fo=.2)
-p("curtain", 45.7, -23, .3, 1.2, hit=.5, pan=(.6, -.4)); p("logo", 45.8, -19, fo=.4); p("crumple", 46.1, -29, .2, .4)
+p("unsheath", 0, -27, 0, .45, at=E1T - .05); hiss(45.6, -.4, -25, 0); p("logo", 0, -19, at=E1T, fo=.4); p("popb", 0, -24, at=E1T + .12)
+p("curtain", 0, -24, .4, .9, hit=.4, at=E2T + .1, pan=(.5, -.4)); p("sparkle", 0, -25, at=E2T + .3)
+p("page", 0, -21, .75, .5, at=E3T - .1); p("cloth", 0, -23, at=E3T + .05, rate=.8); p("popb", 0, -22, at=E3T + .16); p("boom2", 0, -21, at=E3T + .32); p("lamp", 0, -24, at=E3T + .55); bed("city", 46.0, 47.6, -42, lp=900)
 p("riser", 47.98, -23, .3, 1.55, hit=1.4, fi=.3, fo=.05)
 
 x = signal.sosfilt(signal.butter(2, 35, "high", fs=SR, output="sos"), OUT, axis=0)
