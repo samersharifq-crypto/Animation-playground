@@ -63,3 +63,8 @@
 - `proto/film.py`: المشاهد كلها، والتوقيت في أعلاه (`LABELS`، `COUNT`، `SC`، وأسماء اللحظات). الإخراج من داخل `proto/`: `python3 film.py frames_dir` ثم `python3 sound.py mix.wav` (يقرأ التوقيت من `film.py`) ثم الدمج بـ ffmpeg مع `volume=13dB,alimiter=limit=0.7:level=false`.
 - `proto/cut.py` يقصّ أوراق القطع، و`proto/prep.py` يصنع `proto/depth/` (خرائط العمق) و`proto/pieces/` (القطع المقصوصة، الاسم = رقم الصورة_رقم القطعة)، و`proto/fix.py` يصنع `proto/fixed/` (حذف السيف الزائد من ٣٢ وتكبير ٣٠ و٣١).
 - قطعتا `07_1` و`07_5` أُعيد قصّهما منفردتين لأن القصّ الجماعي أسقط جزءًا من اليد.
+
+## مؤثرات vidIQ (`hydra_final_v2.mp4`)
+
+- الصورة نفسها، والمؤثرات من مكتبة vidIQ: `proto/sfx.py` يضع كل صوت على لحظته، و`sfx/LIST.tsv` اسم كل ملف ومعرّفه في vidIQ. لإعادة البناء: نزّل الأصوات بمعرّفاتها إلى `sfx/<الاسم>.flac` (أحادي، 48kHz) ثم `python3 sfx.py mix.wav` ثم الدمج بالفلتر `volume=-1dB,acompressor=threshold=0.2:ratio=2.5:attack=8:release=120,alimiter=limit=0.75:level=false`.
+- `proto/sound.py` (الأصوات المصنوعة بالكود) قديم ولا يُستخدم.
