@@ -95,6 +95,23 @@ LABELS = [
  ("إلا من أعطي فكرة بديلة", {3, 4}, [31.5, 31.67, 31.83, 32.25, 32.58], 33.35), ("يشغل بها ذهنه", set(), [33.42, 33.75, 34.0], 34.7),
  ("فالعادة لا يقتلها السيف وحده", {3}, [34.83, 35.17, 35.42, 35.92, 36.33], 36.95), ("بل النار", {1}, [37.0, 37.33], 38.05), ("عادة جديدة", {0, 1}, [38.08, 38.42], 39.2), ("تملأ مكانها", set(), [39.25, 39.67], 40.7),
  ("فما العادة التي قطعتها", {1}, [40.83, 41.08, 41.42, 41.67], 42.2), ("فعادت برأسين؟", {1}, [42.25, 42.5], 43.6), ("اكتبها في التعليقات", {2}, [43.75, 44.0, 44.17], 45.45)]
+# ================================================================ ربط الصورة بصوت سامر
+# المشاهد مكتوبة بزمن المسودة الصامتة (FT)، وANCH يربط كل لحظة فيها بكلمتها في التسجيل: (العبارة، الكلمة أو -1 لنهايتها، إزاحة، زمن المسودة)
+import json
+VO = json.load(open(f"{D}/voice.json")); PH = VO["phrases"]; FULL = math.ceil(VO["dur"] * FPS) / FPS; OPEN = .5
+ANCH = [(1, 3, -.12, 1.4), (1, 6, 0, 2.6), (1, -1, 0, 3.6), (2, 0, 0, 4.17), (2, 1, .1, 4.67), (3, 0, 0, 5.12), (3, 1, 0, 5.42), (4, 0, 0, 6.17), (4, 1, 0, 6.5), (5, 0, 0, 7.05), (5, 1, 0, 7.42), (5, 1, .75, 8.4), (6, 0, -.1, 8.92), (6, 1, .1, 9.67), (7, 0, 0, 10.42),
+  (8, 0, 0, 10.8), (8, 2, -.1, 11.17), (9, 0, 0, 12.1), (9, 1, 0, 12.42), (10, 0, 0, 13.45), (10, 1, 0, 14.0), (11, 0, 0, 15.0), (11, 2, .1, 15.67), (12, 0, 0, 16.42), (12, 3, .1, 17.35), (13, 0, 0, 18.1), (13, -1, -.1, 19.1), (14, 0, -.08, 20.0), (15, 0, 0, 20.95), (15, 2, 0, 21.5),
+  (16, 0, -.08, 22.75), (16, 3, 0, 23.45), (17, 0, 0, 24.08), (17, 1, 0, 24.42), (18, 0, -.08, 25.67), (19, 0, 0, 26.92), (19, 2, 0, 27.67), (19, 5, 0, 28.42), (20, 0, 0, 29.6), (20, 2, 0, 30.2), (21, 0, -.08, 31.42), (21, 4, .1, 32.58), (22, 0, 0, 33.35), (23, 0, -.08, 34.75), (24, 0, 0, 35.2), (24, 2, .1, 36.0),
+  (25, 0, 0, 37.0), (25, 1, 0, 37.33), (26, 0, 0, 37.75), (26, 1, .1, 38.62), (27, 0, .05, 39.2), (27, 1, 0, 39.67), (28, 0, -.08, 40.75), (29, 0, 0, 42.2), (29, 1, 0, 42.5), (30, 0, -.08, 43.67), (30, 2, 0, 44.4), (31, 0, -.12, 45.5), (31, 0, .3, 46.0), (32, -1, .35, 47.5)]
+WX = [0, OPEN] + [PH[i][j][1] + o for i, j, o, _ in ANCH] + [FULL]; WY = [0, 0] + [a[3] for a in ANCH] + [47.98]
+def FT(v): return float(np.interp(v, WX, WY))
+def VT(f): return float(np.interp(f, WY[1:], WX[1:]))
+_G = {t: g for t, g, *_ in LABELS}; _S = [(0,), (1, 0, 3), (1, 3, 7), (2,), (3,), (4,), (5,), (6,), (7, 8), (9,), (10,), (11,), (12,), (13,), (14,), (15,), (16,), (17,), (18,), (19, 0, 2), (19, 2, 7), (20,), (21,), (22,), (23, 24), (25,), (26,), (27,), (28,), (29,), (30,)]
+VL = []
+for s in _S:                                   # عبارات الشاشة: كل كلمة تظهر لحظة نطقها
+    w = [x for i in (s if len(s) != 3 else s[:1]) for x in PH[i][:-1]]; w = w[s[1]:s[2]] if len(s) == 3 else w; txt = " ".join(x[0] for x in w); VL.append([txt, _G[txt], [x[1] - .04 for x in w], 0])
+for a, b in zip(VL, VL[1:] + [["", 0, [PH[31][0][1] - .1]]]): a[3] = min(b[2][0] - .06, a[2][-1] + 1.35)
+VL[0][3] = VL[1][2][0] - .06
 # ارتفاع العبارة لكل فترة حتى لا تغطي وجهًا أو رأسًا
 LY = [(0, 210)]; BX, BY = 925, 385            # مكان العدّاد تحت العبارة
 FL = [1, 2, 3]; BURST = 5; CAR = "46_6"; CARF = 1; BUB = "48_1"; QB = 7   # أرقام القطع في الأوراق
@@ -119,6 +136,8 @@ def neck(c, x, y, w, t, t0, sp, seed=0, first=2):
         k = {0: .8, 1: 1.12, 2: .97}.get(int((t - sp - .17) * FPS + .01), 1.); spr(c, None, x, y, w * 1.95 * k, ay=1, img=swayed("11_4", t, 16, seed))
 def reeds(c, x, w, t, y=1960, seed=0, tint=None): spr(c, None, x, y, w, ay=1, img=swayed(REED, t, 14, seed), tint=tint, sh=.8)
 REED = "44_7"
+def s0(c, u):                                  # الافتتاح: فم الوحش ينقضّ على المشاهد
+    plate(c, 27, 2.5 + 1.1 * u, .8 * math.sin(u * 30), .5 * math.sin(u * 23), -6, 25 - 90, amp=30, k=.95)
 def s1(c, t):                                  # V6: أول إطار: الضربة تفجّر العنق
     z = 1.32 - .2 * step(t, .0, .5) + .05 * t; plate(c, 28, z, .8 * math.sin(t * 3), .4, -20, 60 - 60 * step(t, 0, .8), k=1.12 if t < .1 else 1.)
     k = step(t, .3, .6); X, Y = 470, 960
@@ -232,13 +251,13 @@ def s12(c, t):                                 # تقلبه وتُخفيه… ث
         elif t < TURN + .33: hands(c, 3, t, y=1975 + 60 * (t - TURN))
         else: hands(c, 4, t, w=1140)
         return
-    u = t - BACK; n = ([1] + [q for a, q in NOTE if a <= t])[-1]; plate(c, 39, 1.3 - .16 * step(t, BACK, BACK + .3) + .06 * u, math.sin(t * 1.8), .4, -30, 60, amp=30); px, py = PH
+    u = t - BACK; n = ([1] + [q for a, q in NOTE if a <= t])[-1]; plate(c, 39, 1.3 - .16 * step(t, BACK, BACK + .3) + .06 * u, math.sin(t * 1.8), .4, -30, 60, amp=30); px, py = PHN
     glow(c, px, py, 520 + 200 * step(t, 24.3, 25.1), (90, 170, 255), int(90 + 25 * math.sin(t * 23)))
     for i in range(12):
         q = 24.42 + i * .09; v = lin(t, q, q + 1.0)
         if 0 < v < 1: r = math.radians(-165 + (i * 53) % 150); red(c, 1, 1, px + 760 * v * math.cos(r), py + 720 * v * math.sin(r) + 240 * v * v, .38 + .16 * (i % 3), 30 * math.sin(i + t * 5), f"49_{1 + i % 8}")
     red(c, n, t - max(a for a, _ in [(0, 0)] + NOTE if a <= t), px + 90, py - 120, .8 + .5 * step(t, 24.33, 25.1))
-PH = (190, 850)
+PHN = (190, 850)
 BP = [(560, 800, 1.), (190, 1090, .8), (900, 1060, .84), (150, 1430, .8), (950, 1500, .8), (300, 740, .66), (840, 720, .66), (540, 1800, .9)]
 def bear(c, i, x, y, w, k=1.): spr(c, f"45_{1 + (i * 4 + 1) % 9}", x, y, w * k, boil=20 + i)
 def namecard(c, t):
@@ -311,10 +330,12 @@ def s18(c, t):                                 # الشعار على مسرح ا
         if k > 0: spr(c, None, 0, -230, 400 * k, img=logo("logo_mark.png"), sh=0)
         if v > 0: c.save(); c.clipRect(skia.Rect.MakeLTRB(330 - 660 * v, -100, 340, 480)); spr(c, None, 0, 200, 600, img=logo("logo_word.png"), sh=0); c.restore()
 SC = [(0, s1, 0), (1.33, s2, 1), (4.0, s3, 1), (6.08, s4, 1), (7.92, s5, 0), (EYE, s6, 0), (11.17, s7, 1), (13.42, s8, 1), (14.92, s9, 1), (18.58, s10, 1),
-      (20.0, s11, 1), (22.75, s12, 1), (25.67, s13, 1), (31.42, s14, 1), (34.75, s15, 1), (40.75, s16, 1), (43.67, s17, 1), (45.5, s18, 1), (47.5, lambda c, t: s1(c, 0), 1)]
+      (20.0, s11, 1), (22.75, s12, 1), (25.67, s13, 1), (31.42, s14, 1), (34.75, s15, 1), (40.75, s16, 1), (43.67, s17, 1), (45.5, s18, 1), (47.5, lambda c, t: s0(c, 0), 1)]
 RIP = .42
 def LYAT(t): return [y for a, y in LY if a <= t + 1e-6][-1]
+def hook(c): c.save(); c.translate(0, -190); labels(c, [(VL[0][0], VL[0][1], [-9, -9], 99)], NT, 1.9); c.restore()      # السؤال كبير من أول إطار
 def draw(c, t):
+    if NT < OPEN: s0(c, NT); hook(c); return
     i = max(k for k, s in enumerate(SC) if s[0] <= t + 1e-6); t0, fn, rip = SC[i]
     if rip and t - t0 < RIP:
         SC[i - 1][1](c, t); u = (t - t0 + .5 / FPS) / RIP; r = rnd(500 + P.F); xb = W + 120 - u * (W + 420)
@@ -327,10 +348,13 @@ def draw(c, t):
         q = lin(t, SLICE - .1, SLICE + .1); spr(c, "41_1", 640 + 60 * q, 900 - 200 * step(t, SLICE - .34, SLICE - .12) + 160 * q, 190, 8 - 20 * step(t, SLICE - .34, SLICE - .12) + 88 * q, ay=.95); slash(c, 900, 400, 26, 460, lin(t, SLICE - .09, SLICE + .25)); shards(c, 900, 400, SLICE, t, 18, 9, (RED, CREAM), 520)
     cur = [(a, n) for a, n in COUNT if a <= t + 1e-6]
     if cur and not any(a <= t < b for a, b in HIDE): red(c, cur[-1][1], t - cur[-1][0])
-    c.save(); c.translate(0, LYAT(t) - 400); labels(c, LABELS, t); c.restore()
+    if NT < VL[0][3]: hook(c); return
+    c.save(); c.translate(0, LYAT(t) - 400); labels(c, VL[1:], NT); c.restore()
+NT = 0.
 def render(f, out):
-    P.F = f; t = f / FPS + .004; s = skia.Surface(W, H); c = s.getCanvas()
-    shake = max([math.exp(-(t - q) * 9) for q in (0, CUT2, *CUT3, SPLIT, FIRE, *FIRECUTS, SLICE) if 0 <= t - q < .4] or [0]); r = rnd(f)
+    global NT
+    P.F = f; NT = f / FPS + .004; t = FT(NT); s = skia.Surface(W, H); c = s.getCanvas()
+    shake = max([math.exp(-(t - q) * 9) for q in (*([0] if NT >= OPEN else []), CUT2, *CUT3, SPLIT, FIRE, *FIRECUTS, SLICE) if 0 <= t - q < .4] or [0]); r = rnd(f)
     c.save(); c.translate(540, 960); c.scale(1 + .03 * shake, 1 + .03 * shake); c.translate(-540 + r.normal(0, 11) * shake, -960 + r.normal(0, 11) * shake); draw(c, t); c.restore()
     a = s.toarray(colorType=skia.kRGBA_8888_ColorType)[..., :3]; tex, v = texture(); q = rnd(f // 2).integers(0, 40, 2)      # الصور ورقية أصلًا، فاللمسة خفيفة
     a = np.clip(a * ((1 + (tex[q[1]:q[1] + H, q[0]:q[0] + W] - 1) * .4) * (1 + (v - 1) * .5))[..., None] * 1.04, 0, 255).astype(np.uint8); P.Image.fromarray(a).save(f"{out}/{f:05d}.png", compress_level=1)

@@ -81,11 +81,11 @@ def strip(text, gold, n, size=92):
         if i < n: d.text((x - ww, h / 2 + 6), wd, fill=(GOLD if i in gold else CREAM) + (255,), anchor="lm", **kw)
         x -= ww + sp
     return skia.Image.fromarray(np.ascontiguousarray(np.asarray(im)), colorType=skia.kRGBA_8888_ColorType)
-def labels(c, labs, t):
+def labels(c, labs, t, big=1.):
     for text, gold, times, hide in labs:
         if not times[0] - .05 <= t < hide: continue
-        im = strip(text, tuple(gold), sum(t >= x - .01 for x in times)); k = int((t - times[0] + .05) * FPS)
-        s = {0: .7, 1: 1.08, 2: .97}.get(k, 1.); s *= min(1, 960 / im.width())
+        im = strip(text, tuple(gold), max(1, sum(t >= x - .01 for x in times))); k = int((t - times[0] + .05) * FPS)
+        s = {0: .7, 1: 1.08, 2: .97}.get(k, 1.); s *= min(big, 960 / im.width())
         if any(0 <= (t - x) * FPS < 1 for x in times[1:]): s *= 1.035
         with at(c, 540, 400, -1.3, s, boil=52):
             sh = skia.Paint(ImageFilter=skia.ImageFilters.DropShadow(8, 14, 9, 9, col((4, 4, 16), 150)))

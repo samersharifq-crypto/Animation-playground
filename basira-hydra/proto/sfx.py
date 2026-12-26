@@ -1,4 +1,4 @@
-"""مؤثرات vidIQ مركّبة على لحظات film.py. python3 sfx.py out.wav
+"""مؤثرات vidIQ مركّبة على لحظات film.py. python3 sfx.py out.wav voice.wav
 الأصوات في ../sfx (الأسماء الأصلية في LIST.tsv). p(اسم، زمن الضربة على الشاشة، مستوى، بداية المقطع، طوله…)."""
 import sys, os, numpy as np, soundfile as sf
 from scipy import signal
@@ -6,9 +6,9 @@ from film import *
 SR = 48000; D0 = os.path.join(D, "../sfx"); OUT = np.zeros((int(SR * FULL), 2)); R = np.random.default_rng(4)
 @functools.lru_cache(None)
 def wav(n): x, sr = sf.read(f"{D0}/{n}.flac", always_2d=True); return x.mean(1)
-def p(n, t, db, a=0., d=None, hit=0., rate=1., pan=0., fi=.004, fo=.08, lp=0, hp=0, loop=False):
+def p(n, t, db, a=0., d=None, hit=0., rate=1., pan=0., fi=.004, fo=.08, lp=0, hp=0, loop=False, at=None):
     """t وقت الضربة، hit موضعها داخل المقطع (بعد a)، rate نغمة وسرعة، pan من -1 إلى 1 (أو زوج: من، إلى)."""
-    x = wav(n)[int(a * SR):]
+    t = VT(t) if at is None else at; x = wav(n)[int(a * SR):]
     if loop:
         need = int(d * SR * rate) + SR; k = int(.4 * SR); y = x.copy(); r = np.linspace(0, 1, k)
         while len(y) < need: y[-k:] = y[-k:] * np.sqrt(1 - r) + x[:k] * np.sqrt(r); y = np.concatenate([y, x[k:]])
@@ -23,7 +23,7 @@ def p(n, t, db, a=0., d=None, hit=0., rate=1., pan=0., fi=.004, fo=.08, lp=0, hp
     if i < 0: x = x[-i:]; i = 0
     x = x[:len(OUT) - i]; q = np.linspace(*pan, len(x)) if isinstance(pan, tuple) else pan; th = (np.asarray(q) * .7 + 1) * math.pi / 4
     OUT[i:i + len(x), 0] += x * np.cos(th) * 1.414; OUT[i:i + len(x), 1] += x * np.sin(th) * 1.414
-bed = lambda n, t0, t1, db, **k: p(n, t0, db, d=t1 - t0, loop=True, fi=k.pop("fi", .35), fo=k.pop("fo", .4), **k)
+bed = lambda n, t0, t1, db, **k: p(n, t0, db, d=VT(t1) - VT(t0), loop=True, fi=k.pop("fi", .35), fo=k.pop("fo", .4), **k)
 def tear(t, db=-23, i=0): p(*(("tear2", t + .02, db, .26, .5), ("tear1", t, db, .3, .55), ("tear1", t, db, 1.75, .6))[i % 3], pan=(.7, -.6), rate=1 + .06 * (i % 2))
 def cut(t, pan=0, big=0.):                    # سيف: هواء ثم حدّ ثم لحم ثم ثقل
     p("curtain", t, -26, .55, .45, hit=.3, rate=1.7, pan=(pan - .6, pan + .5)); p("metalwhoosh", t, -17 + big, hit=.1, pan=pan); p("slice1", t, -17 + big, .1, .22, hit=.03, rate=.85, pan=pan)
@@ -33,6 +33,8 @@ def hiss(t, pan=0, db=-24, i=0, rate=1.): n, a, d = HS[i % 4]; p(n, t, db, a, d,
 
 for i, (t0, _, rip) in enumerate(SC[1:]):
     if rip: tear(t0, i=i)
+# ---- الافتتاح: الفم ينقضّ
+p("dino", 0, -15, .3, .75, at=0, rate=.85, fo=.3); p("beast", 0, -19, 1.0, .7, at=0, fo=.3); p("curtain", 0, -22, .4, .5, at=.05, rate=1.4)
 # ---- ١: الضربة الأولى والوحش
 p("metalwhoosh", 0, -16, hit=.1); p("slice1", .01, -16, .1, .25, hit=.03, rate=.85); p("splat", .03, -17, rate=.8); p("boom1", 0, -14, .0, .9)
 p("squish2", .3, -21, .1, .7, rate=.85); hiss(.42, -.5, -21, 0); hiss(.55, .5, -22, 1)
@@ -94,5 +96,12 @@ bed("firebed", 43.7, 45.6, -31, pan=.5); hiss(43.95, -.7, -27, 3); p("inflate", 
 p("curtain", 45.7, -23, .3, 1.2, hit=.5, pan=(.6, -.4)); p("logo", 45.8, -19, fo=.4); p("crumple", 46.1, -29, .2, .4)
 p("riser", 47.98, -23, .3, 1.55, hit=1.4, fi=.3, fo=.05)
 
-n = np.sqrt((OUT ** 2).mean()); x = signal.sosfilt(signal.butter(2, 35, "high", fs=SR, output="sos"), OUT, axis=0)
-sf.write(sys.argv[1], x.astype(np.float32), SR, subtype="FLOAT"); print("peak", abs(x).max())
+x = signal.sosfilt(signal.butter(2, 35, "high", fs=SR, output="sos"), OUT, axis=0)
+v = sf.read(sys.argv[2])[0]; v = np.pad(v, (0, max(0, len(x) - len(v))))[:len(x)]
+k = int(.03 * SR); e = np.sqrt(np.convolve(v ** 2, np.ones(k) / k, "same")); g = np.clip(e / .03, 0, 1)   # المؤثرات تنخفض تحت الكلام وتعود في الفراغ
+q = g[::480]; h = np.zeros(len(q)); c = 0.
+for i in range(len(q)): c = max(q[min(len(q) - 1, i + 6)], c * .955); h[i] = c
+h = np.interp(np.arange(len(x)), np.arange(len(q)) * 480, signal.lfilter([.35], [1, -.65], h)).clip(0, 1); duck = 10 ** (-(1.5 + 12.5 * h) / 20)
+x = np.tanh(x * 1.2) / 1.2 * duck[:, None]; f = int(.12 * SR); x[-f:] *= np.linspace(1, 0, f)[:, None]
+sf.write(sys.argv[1], (x + v[:, None]).astype(np.float32), SR, subtype="FLOAT"); a = h > .6
+print("sfx under voice %.1f dB, in gaps %.1f, voice %.1f" % tuple(20 * np.log10(z.std()) for z in (x[a], x[~a], v[a])))
