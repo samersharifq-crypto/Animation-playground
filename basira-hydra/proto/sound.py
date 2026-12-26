@@ -2,7 +2,7 @@
 import sys, tempfile, os, numpy as np
 from scipy.io import wavfile
 import basira_sound as S
-from full import *; SC, LABELS, COUNT, DUR = A.SC, A.LABELS, A.COUNT, FULL
+from film import *; DUR = FULL
 d = tempfile.mkdtemp(); v = os.path.join(d, "sil.wav"); wavfile.write(v, S.SR, np.zeros(S.t2i(DUR + 1), np.float32))
 tl = S.Timeline(DUR, v, [], 0, 0)
 for t0, _, rip in SC[1:]:
@@ -42,4 +42,7 @@ tl.add(NAR, S.whoosh(.5, -14)); tl.add(NAR, S.rumble(1.1, -14)); tl.add(NAR, fir
 for i in (0, .17): tl.add(RIPB + i, S.tear(.35) * 1.5)
 tl.add(40.8, S.drone(2.8, -28)); tl.add(EYE2, hiss(1.0, -20)); tl.add(EYE2, S.rumble(.9, -17)); tl.add(43.8, S.tear(.3)); tl.add(43.85, hiss(.6, -22)); tl.add(44.0, S.ding(-22))
 tl.add(45.8, S.pop(-20)); tl.add(46.1, S.shuffle(-22)); tl.add(46.15, S.ding(-22))
+for q in (16.62, 17.3): tl.add(q, S.whoosh(.3, -20)); tl.add(q, hiss(.5, -18))
+for i in range(4): tl.add(26.92 + i * .125, S.pop(-22))
+tl.add(33.42, S.whoosh(1.2, -25)); tl.add(39.67, S.shuffle(-20))
 tl.mix(sys.argv[1])
